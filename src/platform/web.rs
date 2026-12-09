@@ -1,4 +1,5 @@
 //! Request logging and metrics, and the management routes that the ingress never serves.
+use super::config::Cidr;
 use super::logging::REQUEST_ID;
 use super::state::AppState;
 use axum::extract::{ConnectInfo, FromRequestParts, MatchedPath, Request, State};
@@ -39,11 +40,11 @@ impl FromRequestParts<AppState> for ClientIp {
 }
 
 /// The last address in the chain that no trusted proxy has.
-fn client_ip(peer: IpAddr, forwarded: &str, trusted: &[IpAddr]) -> IpAddr {
+fn client_ip(peer: IpAddr, forwarded: &str, trusted: &[Cidr]) -> IpAddr {
     let mut address = peer;
     for hop in forwarded.rsplit(',') {
         match hop.trim().parse() {
-            Ok(next) if trusted.contains(&address) => address = next,
+            Ok(next) if trusted.iter().any(|c| c.contains(address)) => address = next,
             _ => break,
         }
     }
@@ -164,7 +165,7 @@ mod tests {
     #[test]
     fn forwarded_addresses_count_only_from_trusted_proxies() {
         let ip = |a: &str| a.parse::<IpAddr>().unwrap();
-        let trusted = [ip("10.0.0.1")];
+        let trusted = [Cidr::parse("10.0.0.1").unwrap()];
         assert_eq!(client_ip(ip("9.9.9.9"), "1.1.1.1", &trusted), ip("9.9.9.9"));
         assert_eq!(client_ip(ip("10.0.0.1"), "1.1.1.1", &trusted), ip("1.1.1.1"));
         // the client's own claim, left of what the proxy saw, is not believed

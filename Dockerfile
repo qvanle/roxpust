@@ -21,12 +21,25 @@ COPY api api
 COPY assets/fonts assets/fonts
 # no rust-toolchain.toml here: the image's compiler is the pinned one, and rustup would download extras
 # one job at a time: Typst's crates do not fit two at once in a 2 GiB build VM
-RUN cargo build --release --locked --jobs 1
+ARG CARGO_JOBS=1
+RUN cargo build --release --locked --jobs ${CARGO_JOBS}
 
 FROM debian:bookworm-slim
-RUN useradd --system --uid 10001 roxpust
+# private CAs: mount a bundle or set SSL_CERT_FILE; the system store is trusted for OIDC, S3, Meilisearch and Postgres
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --uid 10001 roxpust
 COPY --from=build /src/target/release/roxpust /usr/local/bin/roxpust
 COPY --from=frontend /src/frontend/dist /app/static
+ARG VERSION=0.1.0
+ARG REVISION=unknown
+LABEL org.opencontainers.image.title="roxpust" \
+      org.opencontainers.image.description="A wiki and task tracker in one app" \
+      org.opencontainers.image.source="https://github.com/qvanle/roxpust" \
+      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.revision="${REVISION}"
 ENV ROX_STATIC_DIR=/app/static ROX_REQUIRE_BUILD_INFO=true
 USER roxpust
 EXPOSE 8080 9090

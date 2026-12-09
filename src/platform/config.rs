@@ -20,8 +20,8 @@ pub struct Config {
     /// Refuse to start without a frontend build.
     pub require_build_info: bool,
     pub cookie_secure: bool,
-    /// Peers whose `X-Forwarded-For` is believed.
-    pub trusted_proxies: Vec<IpAddr>,
+    /// Peers whose `X-Forwarded-For` is believed: addresses or ranges.
+    pub trusted_proxies: Vec<Cidr>,
     /// `None` when no provider is set.
     pub oidc: Option<Oidc>,
     /// Email and password accounts, alongside or instead of the provider.
@@ -114,6 +114,49 @@ pub struct Db {
     pub url: String,
     pub user: String,
     pub password: String,
+    /// Connections each instance keeps at most.
+    pub pool_size: u32,
+}
+
+/// An address range such as `10.0.0.0/8`, or one address.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cidr {
+    addr: IpAddr,
+    prefix: u8,
+}
+
+impl Cidr {
+    pub fn parse(text: &str) -> Option<Cidr> {
+        let (addr, prefix) = match text.split_once('/') {
+            Some((a, p)) => (a.parse::<IpAddr>().ok()?, Some(p.parse::<u8>().ok()?)),
+            None => (text.parse::<IpAddr>().ok()?, None),
+        };
+        let max = if addr.is_ipv4() { 32 } else { 128 };
+        let prefix = prefix.unwrap_or(max);
+        (prefix <= max).then_some(Cidr { addr, prefix })
+    }
+
+    pub fn contains(&self, ip: IpAddr) -> bool {
+        let bits = |ip: IpAddr| -> Option<u128> {
+            match (self.addr, ip) {
+                (IpAddr::V4(_), IpAddr::V4(v)) => Some(u128::from(u32::from(v)) << 96),
+                (IpAddr::V6(_), IpAddr::V6(v)) => Some(u128::from(v)),
+                // an IPv4 peer seen as ::ffff:a.b.c.d
+                (IpAddr::V4(_), IpAddr::V6(v)) => v.to_ipv4_mapped().map(|v| u128::from(u32::from(v)) << 96),
+                (IpAddr::V6(_), IpAddr::V4(_)) => None,
+            }
+        };
+        let (Some(net), Some(ip)) = (bits(self.addr), bits(ip)) else {
+            return false;
+        };
+        let mask = if self.prefix == 0 {
+            0
+        } else {
+            // both kinds of address sit in the top bits, so a prefix counts from the top either way
+            u128::MAX << (128 - u32::from(self.prefix))
+        };
+        net & mask == ip & mask
+    }
 }
 
 impl std::fmt::Debug for Db {
@@ -151,11 +194,23 @@ impl Config {
         });
         let trusted_proxies = list("ROX_TRUSTED_PROXIES", "127.0.0.1,::1")
             .iter()
-            .map(|a| {
-                a.parse()
-                    .map_err(|_| "ROX_TRUSTED_PROXIES is not a list of addresses".to_string())
+            .map(|a| Cidr::parse(a).ok_or_else(|| format!("ROX_TRUSTED_PROXIES: '{a}' is not an address or range")))
+            .collect::<Result<Vec<Cidr>, String>>()?;
+        let e2e = get("ROX_E2E", "") == "1";
+        let public_origin = get("ROX_PUBLIC_ORIGIN", "http://localhost:8080")
+            .trim_end_matches('/')
+            .to_string();
+        // the test switch lets anyone signed in move the clock: never on a server people reach
+        let local_origin = url::Url::parse(&public_origin)
+            .ok()
+            .and_then(|u| {
+                u.host_str()
+                    .map(|h| matches!(h, "localhost" | "127.0.0.1" | "[::1]") || h.ends_with(".localhost"))
             })
-            .collect::<Result<Vec<IpAddr>, String>>()?;
+            .unwrap_or(false);
+        if e2e && !local_origin && get("ROX_E2E_ALLOW_ANY", "") != "1" {
+            return Err("ROX_E2E is for test stacks on localhost; it is refused with this ROX_PUBLIC_ORIGIN".into());
+        }
         let endpoint = get("ROX_STORAGE_ENDPOINT", "").trim_end_matches('/').to_string();
         let storage = if endpoint.is_empty() {
             None
@@ -220,19 +275,21 @@ impl Config {
                 url: get("ROX_DB_URL", "postgresql://localhost:5432/roxpust"),
                 user: get("ROX_DB_USER", "roxpust"),
                 password: get("ROX_DB_PASSWORD", "roxpust"),
+                pool_size: match get("ROX_DB_POOL_SIZE", "10").parse::<u32>() {
+                    Ok(n) if (1..=500).contains(&n) => n,
+                    _ => return Err("ROX_DB_POOL_SIZE is not a number from 1 to 500".into()),
+                },
             },
             base_path: base_path(&get("ROX_BASE_PATH", "/"))?,
             port: port("ROX_PORT", "8080")?,
             management_port: port("ROX_MANAGEMENT_PORT", "9090")?,
-            public_origin: get("ROX_PUBLIC_ORIGIN", "http://localhost:8080")
-                .trim_end_matches('/')
-                .to_string(),
+            public_origin,
             role: match get("ROX_ROLE", "all") {
                 role if ["all", "web", "worker"].contains(&role.as_str()) => role,
                 _ => return Err("ROX_ROLE is not all, web or worker".into()),
             },
             json_logs: get("ROX_LOG_FORMAT", "ecs") == "ecs",
-            e2e: get("ROX_E2E", "") == "1",
+            e2e,
             static_dir: get("ROX_STATIC_DIR", ""),
             require_build_info: get("ROX_REQUIRE_BUILD_INFO", "") == "true",
         })
@@ -304,6 +361,37 @@ mod tests {
         .unwrap();
         assert_eq!(c.db.url, "postgresql://postgres:5432/roxpust");
         assert_eq!(c.base_path, "");
+    }
+
+    #[test]
+    fn proxies_are_addresses_or_ranges() {
+        let c = |t: &str| Cidr::parse(t).unwrap();
+        let ip = |t: &str| t.parse::<IpAddr>().unwrap();
+        assert!(c("10.0.0.0/8").contains(ip("10.42.1.7")));
+        assert!(!c("10.0.0.0/8").contains(ip("11.0.0.1")));
+        assert!(c("10.0.0.0/8").contains(ip("::ffff:10.1.2.3")));
+        assert!(c("127.0.0.1").contains(ip("127.0.0.1")) && !c("127.0.0.1").contains(ip("127.0.0.2")));
+        assert!(c("fd00::/8").contains(ip("fd12::1")) && !c("fd00::/8").contains(ip("fe80::1")));
+        assert!(c("0.0.0.0/0").contains(ip("8.8.8.8")) && !c("0.0.0.0/0").contains(ip("::1")));
+        for bad in ["10.0.0.0/33", "fd00::/129", "nope", "10.0.0.0/x"] {
+            assert!(Cidr::parse(bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_test_switch_is_only_for_localhost() {
+        let with = |origin: &'static str, allow: Option<&'static str>| {
+            Config::from_env(move |n| match n {
+                "ROX_E2E" => Some("1".into()),
+                "ROX_PUBLIC_ORIGIN" => Some(origin.into()),
+                "ROX_E2E_ALLOW_ANY" => allow.map(Into::into),
+                _ => None,
+            })
+        };
+        assert!(with("http://localhost:8080", None).is_ok());
+        assert!(with("http://keycloak.localhost:8080", None).is_ok());
+        assert!(with("https://roxpust.example.com", None).is_err());
+        assert!(with("https://roxpust.example.com", Some("1")).is_ok());
     }
 
     #[test]

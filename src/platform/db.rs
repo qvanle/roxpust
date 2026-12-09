@@ -10,12 +10,14 @@ pub static MIGRATOR: Migrator = sqlx::migrate!();
 pub async fn connect(db: &Db) -> Result<PgPool, String> {
     let options: PgConnectOptions = db.url.parse().map_err(|_| "ROX_DB_URL is not a Postgres URL".to_string())?;
     pool_options()
+        .max_connections(db.pool_size)
         .connect_with(options.username(&db.user).password(&db.password))
         .await
         .map_err(|e| format!("cannot connect to the database: {e}"))
 }
 
-/// Every session runs in UTC, whatever the server's default is.
+/// Every session runs in UTC, whatever the server's default is. TLS follows the URL's `sslmode` (and `sslrootcert`
+/// for a private CA); the system's CA store is trusted.
 pub fn pool_options() -> PgPoolOptions {
     PgPoolOptions::new()
         .max_connections(5)
