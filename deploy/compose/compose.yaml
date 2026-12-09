@@ -1,0 +1,75 @@
+# Roxpust on one machine: the app, Postgres and Meilisearch, with MinIO for files when you want it.
+#
+#   cp .env.example .env        # then fill in the secrets (the file says how)
+#   docker compose --profile minio up -d
+#
+# Without the minio profile, files need your own S3-compatible bucket (set ROX_STORAGE_* in .env), or stay off.
+name: roxpust
+
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 60
+
+services:
+  roxpust:
+    image: ${ROXPUST_IMAGE:-ghcr.io/qvanle/roxpust:0.1.0}
+    build:
+      context: ../..
+    env_file: [.env]
+    environment:
+      # inside the compose network; the browser-facing values come from .env
+      ROX_DB_URL: postgresql://postgres:5432/roxpust
+      ROX_DB_USER: roxpust
+      ROX_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      ROX_SEARCH_URL: http://meilisearch:7700
+      ROX_SEARCH_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env}
+    ports: ["${ROX_HTTP_PORT:-8080}:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      meilisearch: {condition: service_healthy}
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: roxpust
+      POSTGRES_USER: roxpust
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U roxpust -d roxpust"]
+    restart: unless-stopped
+
+  meilisearch:
+    # search; 512 MiB is the measured floor (256 MiB was killed during a full re-index)
+    image: getmeili/meilisearch:v1.60.0
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env}
+      MEILI_NO_ANALYTICS: "true"
+    mem_limit: 512m
+    volumes: [meilidata:/meili_data]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7700/health | grep -q available"]
+    restart: unless-stopped
+
+  minio:
+    # optional files store (profile minio). Browsers talk to it directly, so it listens on the port in .env.
+    profiles: [minio]
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-roxpust}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${ROX_PUBLIC_ORIGIN:?set ROX_PUBLIC_ORIGIN in .env}
+    ports: ["${MINIO_API_PORT:-9000}:9000"]
+    volumes: [miniodata:/data]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  meilidata:
+  miniodata:
