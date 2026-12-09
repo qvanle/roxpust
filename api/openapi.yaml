@@ -6,7 +6,7 @@ info:
     The one REST API for the React app, scripts and agents. Errors are application/problem+json with a
     stable `code`. Paths here are relative to `<base>/api`; versioned operations sit under `/v1`.
 servers:
-  - url: /pma/api
+  - url: /api
 tags:
   - name: platform
   - name: me

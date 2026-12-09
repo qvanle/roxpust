@@ -1,5 +1,13 @@
-// <base> is fixed at build time. Vite's BASE_URL is "/pma/" or "/".
-export const BASE: string = import.meta.env.BASE_URL;
+// The server writes <base href="/pma/"> (or "/") into every page; the app's paths hang off it.
+function readBase(): string {
+  const href = typeof document === 'undefined' ? null : document.querySelector('base')?.getAttribute('href');
+  if (!href) return '/';
+  const path = new URL(href, 'http://x').pathname;
+  return path.endsWith('/') ? path : `${path}/`;
+}
+
+/** "/pma/" or "/". */
+export const BASE: string = readBase();
 
 /** The router's basename: "/pma", or "" for a root build. */
 export const BASENAME = BASE === '/' ? '' : BASE.replace(/\/$/, '');

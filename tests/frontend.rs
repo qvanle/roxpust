@@ -7,39 +7,39 @@ use serde_json::json;
 use sqlx::PgPool;
 use std::path::PathBuf;
 
-/// A build for `base`, in its own folder.
-fn build(name: &str, base: &str) -> PathBuf {
+/// A frontend build in its own folder.
+fn build(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
     std::fs::create_dir_all(dir.join("assets")).unwrap();
     std::fs::write(dir.join("index.html"), "<title>app</title>").unwrap();
     std::fs::write(dir.join("assets/app.js"), "1").unwrap();
-    std::fs::write(dir.join("build-info.json"), json!({"basePath": base}).to_string()).unwrap();
+    std::fs::write(dir.join("build-info.json"), json!({"relative": true}).to_string()).unwrap();
     dir
 }
 
 #[test]
-fn a_build_for_another_base_path_is_refused() {
-    let pma = build("check-pma", "/pma/");
-    let pma = pma.to_str().unwrap();
-    assert!(spa::check(pma, "/pma", true).is_ok());
-    assert!(spa::check(pma, "", true).unwrap_err().contains("base path mismatch"));
-    let root = build("check-root", "/");
-    assert!(spa::check(root.to_str().unwrap(), "", true).is_ok());
-    assert!(spa::check("/nowhere", "/pma", true).is_err());
-    assert!(spa::check("", "/pma", false).is_ok());
+fn one_build_serves_any_base_path_but_one_is_required() {
+    let dir = build("check");
+    assert!(spa::check(dir.to_str().unwrap(), true).is_ok());
+    assert!(spa::check("/nowhere", true).is_err());
+    assert!(spa::check("", true).is_err());
+    assert!(spa::check("", false).is_ok());
 }
 
 #[sqlx::test]
 #[ignore = "needs Postgres"]
 async fn pages_files_and_old_keys(pool: PgPool) {
-    let dir = build("serve", "/pma");
+    let dir = build("serve");
     let w = World::new(pool, &[("ROX_STATIC_DIR", dir.to_str().unwrap())]);
     let nobody = Caller::default();
     let owner = w.user("olive", false).await;
     let owner = w.browser(owner).await;
 
     let page = w.get(&nobody, "/alpha/wiki/some-doc").await;
-    assert_eq!((page.status, page.text.as_str()), (200, "<title>app</title>"));
+    assert_eq!(
+        (page.status, page.text.as_str()),
+        (200, "<base href=\"/pma/\"><title>app</title>")
+    );
     assert_eq!(page.headers["x-frame-options"], "DENY");
     assert_eq!(page.headers["x-content-type-options"], "nosniff");
     assert!(page.headers["cache-control"].to_str().unwrap().contains("no-store"));

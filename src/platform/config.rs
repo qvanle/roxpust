@@ -194,7 +194,7 @@ impl Config {
                 user: get("ROX_DB_USER", "roxpust"),
                 password: get("ROX_DB_PASSWORD", "roxpust"),
             },
-            base_path: get("ROX_BASE_PATH", "/pma").trim_end_matches('/').to_string(),
+            base_path: base_path(&get("ROX_BASE_PATH", "/"))?,
             port: port("ROX_PORT", "8080")?,
             management_port: port("ROX_MANAGEMENT_PORT", "9090")?,
             public_origin: get("ROX_PUBLIC_ORIGIN", "http://localhost:8080")
@@ -237,6 +237,22 @@ fn bootstrap(get: &impl Fn(&str, &str) -> String) -> Result<Option<Bootstrap>, S
     Ok(Some(Bootstrap { user, hash }))
 }
 
+/// "/" or "/a/b": URL-safe segments only, because the value is written into every page's `<base href>`. Stored without
+/// the trailing slash, so "/" becomes "".
+fn base_path(raw: &str) -> Result<String, String> {
+    let trimmed = raw.trim_end_matches('/');
+    let ok = trimmed.is_empty()
+        || (trimmed.starts_with('/')
+            && trimmed[1..].split('/').all(|s| {
+                !s.is_empty() && s != "." && s != ".." && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"-._~".contains(&b))
+            }));
+    if ok {
+        Ok(trimmed.to_string())
+    } else {
+        Err(format!("ROX_BASE_PATH '{raw}' is not a path such as / or /roxpust"))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -246,7 +262,7 @@ mod tests {
         let c = Config::from_env(|_| None).unwrap();
         assert_eq!(
             (c.port, c.management_port, c.base_path.as_str(), c.json_logs),
-            (8080, 9090, "/pma", true)
+            (8080, 9090, "", true)
         );
         assert_eq!(c.db.url, "postgresql://localhost:5432/roxpust");
     }
@@ -261,6 +277,22 @@ mod tests {
         .unwrap();
         assert_eq!(c.db.url, "postgresql://postgres:5432/roxpust");
         assert_eq!(c.base_path, "");
+    }
+
+    #[test]
+    fn a_base_path_is_url_safe_segments() {
+        for (raw, kept) in [
+            ("/", ""),
+            ("", ""),
+            ("/pma", "/pma"),
+            ("/pma/", "/pma"),
+            ("/a/b-c_d.e~", "/a/b-c_d.e~"),
+        ] {
+            assert_eq!(base_path(raw).unwrap(), kept, "{raw}");
+        }
+        for bad in ["pma", "/a//b", "/a/../b", "/a b", "/a\"><script>", "/é"] {
+            assert!(base_path(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

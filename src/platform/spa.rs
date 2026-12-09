@@ -1,5 +1,8 @@
 //! The built frontend, served under the base path. A path with no file extension that is not one of the server's own
 //! is a page of the app, so deep links and reloads work. Nothing outside the base is answered.
+//!
+//! The build uses relative URLs, so one image serves any base path: each page gets `<base href="{base}/">`, and the
+//! browser resolves the build's files and the app's own links against it.
 use super::error::ApiError;
 use super::state::AppState;
 use super::web;
@@ -15,31 +18,32 @@ use tower_http::services::ServeDir;
 /// Paths the server owns, even when nothing answers them.
 const SERVER: [&str; 8] = ["api", "assets", "auth", "oauth2", "login", "logout", "error", "admin/login"];
 
-/// Refuses a frontend that was built for another base path.
-pub fn check(dir: &str, base_path: &str, required: bool) -> Result<(), String> {
-    let info = Path::new(dir).join("build-info.json");
-    let text = match std::fs::read_to_string(&info) {
-        Ok(text) if !dir.is_empty() => text,
-        _ if required => return Err("build-info.json is missing: there is no frontend build".into()),
-        _ => {
+/// Refuses to start without a frontend build when one is required (the image requires it).
+pub fn check(dir: &str, required: bool) -> Result<(), String> {
+    let found =
+        !dir.is_empty() && Path::new(dir).join("build-info.json").is_file() && Path::new(dir).join("index.html").is_file();
+    match (found, required) {
+        (true, _) => Ok(()),
+        (false, true) => Err(format!(
+            "there is no frontend build in '{dir}' (build-info.json and index.html)"
+        )),
+        (false, false) => {
             tracing::warn!("no frontend build found; only the API is served");
-            return Ok(());
+            Ok(())
         }
-    };
-    let built = serde_json::from_str::<serde_json::Value>(&text)
-        .ok()
-        .and_then(|v| v["basePath"].as_str().map(|b| b.trim_end_matches('/').to_string()))
-        .ok_or("build-info.json names no basePath")?;
-    if built != base_path {
-        let shown = |p: &str| if p.is_empty() { "/".to_string() } else { p.to_string() };
-        return Err(format!(
-            "base path mismatch: the frontend was built for '{}' but ROX_BASE_PATH is '{}'. Rebuild the image with \
-             that base path, or start it with the one it was built for.",
-            shown(&built),
-            shown(base_path)
-        ));
     }
-    Ok(())
+}
+
+/// The page with `<base href>` for this base path: right after `<head>`, or first when the page has none.
+pub fn with_base(index: &str, base_path: &str) -> String {
+    let tag = format!("<base href=\"{base_path}/\">");
+    match index.find("<head>") {
+        Some(at) => {
+            let at = at + "<head>".len();
+            format!("{}{tag}{}", &index[..at], &index[at..])
+        }
+        None => format!("{tag}{index}"),
+    }
 }
 
 /// A page of the app, which the browser routes itself.
@@ -79,7 +83,7 @@ pub async fn serve(State(state): State<AppState>, request: Request) -> Response 
             return (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, location)]).into_response();
         }
         return match tokio::fs::read_to_string(Path::new(dir).join("index.html")).await {
-            Ok(index) => Html(index).into_response(),
+            Ok(index) => Html(with_base(&index, base)).into_response(),
             Err(_) => ApiError::not_found().into_response(),
         };
     }
@@ -136,6 +140,16 @@ pub async fn protect(request: Request, next: Next) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_page_gets_its_base() {
+        let page = "<!doctype html><html><head><title>x</title></head></html>";
+        assert_eq!(
+            with_base(page, "/pma"),
+            "<!doctype html><html><head><base href=\"/pma/\"><title>x</title></head></html>"
+        );
+        assert_eq!(with_base("<title>x</title>", ""), "<base href=\"/\"><title>x</title>");
+    }
 
     #[test]
     fn what_is_a_page_of_the_app() {

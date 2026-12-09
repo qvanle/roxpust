@@ -33,8 +33,15 @@ pub fn assert_schema(name: &str, body: &Value) {
     assert!(errors.is_empty(), "{name}: {errors:?} in {body}");
 }
 
+/// The tests serve the app under /pma unless they set ROX_BASE_PATH: it proves a sub-path works.
 pub fn config(vars: &[(&str, &str)]) -> Config {
-    Config::from_env(|name| vars.iter().find(|(n, _)| *n == name).map(|(_, v)| v.to_string())).unwrap()
+    Config::from_env(|name| {
+        vars.iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, v)| v.to_string())
+            .or_else(|| (name == "ROX_BASE_PATH").then(|| "/pma".to_string()))
+    })
+    .unwrap()
 }
 
 /// A state whose database cannot be reached, for tests that need none.

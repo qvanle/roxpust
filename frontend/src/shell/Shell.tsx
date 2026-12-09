@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate, useParams } from 'react-router';
 import { useMe } from '../app/me';
 import { useProjectEvents, type LiveState } from '../app/events';
 import { useTheme } from '../app/theme';
-import { url } from '../app/base';
+import { BASE, url } from '../app/base';
 import { api, getCsrfToken } from '../api/client';
 import { NewProjectDialog } from '../pages/NewProjectDialog';
 import { Bell } from './Bell';
@@ -68,7 +68,7 @@ export function Shell() {
   return (
     <div className={s.app}>
       <header className={s.topbar}>
-        <NavLink to="/" className={s.brand}><img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" width="22" height="22" />Roxpust</NavLink>
+        <NavLink to="/" className={s.brand}><img src={`${BASE}favicon.png`} alt="" width="22" height="22" />Roxpust</NavLink>
         {user && <ProjectSwitcher current={key} onNew={() => setCreating(true)} />}
         {key && (
           <nav aria-label="Project tabs" className={s.tabs}>

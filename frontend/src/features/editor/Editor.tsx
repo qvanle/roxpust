@@ -23,6 +23,7 @@ import { SyncClient, type Presence, type Status } from './sync';
 import { colorOf, presencePlugin, spotOf, type Peer } from './presence';
 import * as store from './store';
 import { useMe } from '../../app/me';
+import { BASENAME } from '../../app/base';
 import { useSearchParams } from 'react-router';
 import type { EditorView } from '@tiptap/pm/view';
 import type { PluginKey } from '@tiptap/pm/state';
@@ -155,9 +156,8 @@ function LiveEditor({ projectKey, docId, editable, canComment = false, owner = '
   const menuRef = useRef<{ items: Item[] | MentionChoice[]; trigger: Trigger | null; active: number }>({ items: [], trigger: null, active: 0 });
 
   const client = useMemo(() => {
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    return new SyncClient(`${proto}://${location.host}${base}/api/v1/sync?project=${encodeURIComponent(projectKey)}&${owner}=${encodeURIComponent(docId)}`);
+    return new SyncClient(`${proto}://${location.host}${BASENAME}/api/v1/sync?project=${encodeURIComponent(projectKey)}&${owner}=${encodeURIComponent(docId)}`);
   }, [projectKey, docId, owner]);
 
   const editor = useEditor({

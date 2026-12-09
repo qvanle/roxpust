@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Providers } from './providers';
 import { routes } from './router';
 import { navigation } from '../api/client';
-import { currentAppPath, signInUrl } from './base';
+import { BASENAME, currentAppPath, signInUrl } from './base';
 
 const ME = { id: '1', handle: 'member1', displayName: 'Mai Member', siteAdmin: false, bootstrap: false, csrfToken: 'tok' };
 const project = (key: string, extra: object = {}) => ({
@@ -234,7 +234,7 @@ describe('app shell', () => {
 
 describe('base path helpers', () => {
   it('builds sign-in URLs that return to the current page', () => {
-    const loc = { pathname: `${import.meta.env.BASE_URL.replace(/\/$/, '')}/alpha/wiki/doc`, search: '?x=1' } as Location;
+    const loc = { pathname: `${BASENAME}/alpha/wiki/doc`, search: '?x=1' } as Location;
     expect(currentAppPath(loc)).toBe('/alpha/wiki/doc?x=1');
     expect(signInUrl('/alpha/wiki/doc')).toMatch(/\/auth\/login\?return=%2Falpha%2Fwiki%2Fdoc$/);
   });

@@ -17,7 +17,7 @@ async fn main() -> std::process::ExitCode {
 
 async fn run(config: Result<Config, String>) -> Result<(), String> {
     let config = config?;
-    spa::check(&config.static_dir, &config.base_path, config.require_build_info)?;
+    spa::check(&config.static_dir, config.require_build_info)?;
     let pool = db::connect(&config.db).await?;
     db::migrate(&pool).await?;
     let metrics = web::install_metrics()?;
