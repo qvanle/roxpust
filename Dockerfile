@@ -11,7 +11,7 @@ COPY frontend frontend
 COPY helper/src/markdown.ts helper/src/markdown.ts
 RUN npm --workspace frontend run build
 
-FROM rust:1.95-slim-bookworm AS build
+FROM rust:1.100-slim-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock build.rs ./
 COPY src src
