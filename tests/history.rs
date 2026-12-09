@@ -292,7 +292,11 @@ async fn daily_snapshots_are_hidden_kept_30_days_and_restored_by_admins(pool: Pg
 async fn the_scheduled_snapshot_waits_for_midnight_in_the_project(pool: PgPool) {
     let h = history(pool).await;
     let doc = h.create("Notes", "words\n", None).await;
-    // the project is in Ho Chi Minh City, 7 hours ahead of UTC: go to half past noon there
+    // the project is in Ho Chi Minh City, 7 hours ahead of UTC (new projects default to UTC): go to half past noon there
+    sqlx::query("update projects set time_zone = 'Asia/Ho_Chi_Minh'")
+        .execute(&h.w.state.pool)
+        .await
+        .unwrap();
     let local = h.w.state.clock.now() + Duration::hours(7);
     let into_day = i64::from(local.time().num_seconds_from_midnight());
     h.w.state

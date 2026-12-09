@@ -40,7 +40,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       # the MinIO and Meilisearch tests skip without those services here; the e2e workflow runs them with the stack
-      - run: cargo test --locked -- --ignored
+      # no fail-fast: one failing test binary must not hide the others
+      - run: cargo test --locked --no-fail-fast -- --ignored
 
   frontend:
     name: "Frontend: lint, test, build"
