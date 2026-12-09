@@ -1,0 +1,12 @@
+{
+  "name": "@roxpro/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "lint": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}

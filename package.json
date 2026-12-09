@@ -1,0 +1,7 @@
+{
+  "name": "roxpust",
+  "private": true,
+  "type": "module",
+  "workspaces": ["frontend", "e2e"],
+  "engines": { "node": ">=22" }
+}

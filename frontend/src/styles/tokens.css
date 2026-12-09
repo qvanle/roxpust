@@ -1,0 +1,74 @@
+/* Design tokens, ported from example/prototype/css/tokens.css (SPEC.md §3). Light by default; [data-theme="dark"] overrides. */
+:root {
+  --canvas: #FAFAF9;
+  --surface: #FFFFFF;
+  --subtle: #F5F5F4;
+  --border: #E7E5E4;
+  --border-strong: #D6D3D1;
+  --text-2: #57534E;
+  --text-3: #6F6863;
+  --ink: #1C1917;
+  --on-ink: #FAFAF9;
+
+  --danger-text: #B91C1C;
+  --danger-bg: #FEF2F2;
+
+  /* status: text / background / dot */
+  --st-green-t: #166534; --st-green-b: #DCFCE7; --st-green-d: #16A34A;
+  --st-blue-t: #1E40AF;  --st-blue-b: #DBEAFE;  --st-blue-d: #2563EB;
+  --st-ember-t: #9A3412; --st-ember-b: #FFEDD5;
+  --st-amber-t: #92400E; --st-amber-b: #FEF3C7; --st-amber-d: #D97706;
+  --st-red-t: #B91C1C;   --st-red-b: #FEF2F2;
+  --st-grey-t: #57534E;  --st-grey-b: #F5F5F4;
+
+  /* team hues: ring / text / tint */
+  --indigo: #4F46E5; --indigo-t: #3730A3; --indigo-b: #EEF2FF;
+  --teal: #0F766E;   --teal-t: #115E59;   --teal-b: #F0FDFA;
+  --ember: #C2410C;  --ember-t: #9A3412;  --ember-b: #FFF7ED;
+  --rose: #BE185D;   --rose-t: #9D174D;   --rose-b: #FDF2F8;
+  --violet: #7C3AED; --violet-t: #5B21B6; --violet-b: #F5F3FF;
+  --moss: #4D7C0F;   --moss-t: #3F6212;   --moss-b: #F7FEE7;
+
+  --r-tag: 4px; --r-control: 6px; --r-card: 10px; --r-panel: 12px; --r-pill: 999px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+
+  --font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow: 0 1px 2px rgba(28,25,23,.06), 0 4px 16px rgba(28,25,23,.06);
+  --shadow-lg: 0 8px 32px rgba(28,25,23,.16);
+  --focus: 0 0 0 2px var(--canvas), 0 0 0 4px var(--indigo);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #141312;
+  --surface: #1C1A19;
+  --subtle: #252321;
+  --border: #2E2B29;
+  --border-strong: #44403C;
+  --text-2: #A8A29E;
+  --text-3: #A8A29E;
+  --ink: #F5F5F4;
+  --on-ink: #1C1917;
+
+  --danger-text: #FCA5A5;
+  --danger-bg: #3B1414;
+
+  --st-green-t: #86EFAC; --st-green-b: #14301F; --st-green-d: #22C55E;
+  --st-blue-t: #93C5FD;  --st-blue-b: #172554;  --st-blue-d: #3B82F6;
+  --st-ember-t: #FDBA74; --st-ember-b: #3A1D0E;
+  --st-amber-t: #FCD34D; --st-amber-b: #3A2A0A; --st-amber-d: #F59E0B;
+  --st-red-t: #FCA5A5;   --st-red-b: #3B1414;
+  --st-grey-t: #A8A29E;  --st-grey-b: #252321;
+
+  --indigo: #818CF8; --indigo-t: #C7D2FE; --indigo-b: #23224A;
+  --teal: #2DD4BF;   --teal-t: #99F6E4;   --teal-b: #0F2E2B;
+  --ember: #FB923C;  --ember-t: #FED7AA;  --ember-b: #3A1D0E;
+  --rose: #F472B6;   --rose-t: #FBCFE8;   --rose-b: #3B1328;
+  --violet: #A78BFA; --violet-t: #DDD6FE; --violet-b: #2A1B4A;
+  --moss: #A3E635;   --moss-t: #D9F99D;   --moss-b: #1F2A0E;
+
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.5);
+  color-scheme: dark;
+}

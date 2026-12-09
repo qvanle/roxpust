@@ -1,0 +1,165 @@
+//! The built frontend, served under the base path. A path with no file extension that is not one of the server's own
+//! is a page of the app, so deep links and reloads work. Nothing outside the base is answered.
+use super::error::ApiError;
+use super::state::AppState;
+use super::web;
+use crate::{identity, project, wiki};
+use axum::extract::{Request, State};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
+use axum::middleware::Next;
+use axum::response::{Html, IntoResponse, Response};
+use std::path::Path;
+use tower::ServiceExt;
+use tower_http::services::ServeDir;
+
+/// Paths the server owns, even when nothing answers them.
+const SERVER: [&str; 8] = ["api", "assets", "auth", "oauth2", "login", "logout", "error", "admin/login"];
+
+/// Refuses a frontend that was built for another base path.
+pub fn check(dir: &str, base_path: &str, required: bool) -> Result<(), String> {
+    let info = Path::new(dir).join("build-info.json");
+    let text = match std::fs::read_to_string(&info) {
+        Ok(text) if !dir.is_empty() => text,
+        _ if required => return Err("build-info.json is missing: there is no frontend build".into()),
+        _ => {
+            tracing::warn!("no frontend build found; only the API is served");
+            return Ok(());
+        }
+    };
+    let built = serde_json::from_str::<serde_json::Value>(&text)
+        .ok()
+        .and_then(|v| v["basePath"].as_str().map(|b| b.trim_end_matches('/').to_string()))
+        .ok_or("build-info.json names no basePath")?;
+    if built != base_path {
+        let shown = |p: &str| if p.is_empty() { "/".to_string() } else { p.to_string() };
+        return Err(format!(
+            "base path mismatch: the frontend was built for '{}' but ROX_BASE_PATH is '{}'. Rebuild the image with \
+             that base path, or start it with the one it was built for.",
+            shown(&built),
+            shown(base_path)
+        ));
+    }
+    Ok(())
+}
+
+/// A page of the app, which the browser routes itself.
+fn is_page(path: &str) -> bool {
+    let path = path.trim_start_matches('/');
+    let own = SERVER.iter().any(|p| {
+        path.strip_prefix(p)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    });
+    !own && !path.rsplit('/').next().unwrap_or("").contains('.')
+}
+
+/// Whatever no route answers.
+pub async fn serve(State(state): State<AppState>, request: Request) -> Response {
+    let base = &state.config.base_path;
+    let Some(path) = request.uri().path().strip_prefix(base.as_str()).map(str::to_string) else {
+        return ApiError::not_found().into_response();
+    };
+    let dir = &state.config.static_dir;
+    let reads = matches!(*request.method(), Method::GET | Method::HEAD);
+    // `/pmax` begins with `/pma` but is outside it
+    if !(path.is_empty() || path.starts_with('/')) || !reads || dir.is_empty() {
+        return ApiError::not_found().into_response();
+    }
+    if path.is_empty() {
+        return web::found(&format!("{base}/"));
+    }
+    if path == "/" || path == "/index.html" || is_page(&path) {
+        if let Some(location) = moved(
+            &state,
+            request.headers().clone(),
+            request.uri().query().map(str::to_string),
+            &path,
+        )
+        .await
+        {
+            return (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, location)]).into_response();
+        }
+        return match tokio::fs::read_to_string(Path::new(dir).join("index.html")).await {
+            Ok(index) => Html(index).into_response(),
+            Err(_) => ApiError::not_found().into_response(),
+        };
+    }
+    // a file of the build: the path from here, so ServeDir cannot see the base
+    let mut inner = Request::new(axum::body::Body::empty());
+    *inner.method_mut() = request.method().clone();
+    *inner.headers_mut() = request.headers().clone();
+    match path.parse() {
+        Ok(uri) => *inner.uri_mut() = uri,
+        Err(_) => return ApiError::not_found().into_response(),
+    }
+    match ServeDir::new(dir)
+        .append_index_html_on_directories(false)
+        .oneshot(inner)
+        .await
+    {
+        Ok(response) if response.status() != StatusCode::NOT_FOUND => response.into_response(),
+        _ => ApiError::not_found().into_response(),
+    }
+}
+
+/// A page under an old project key, or a doc page under an old slug, lives at the new address, for a signed-in reader
+/// who may see it.
+async fn moved(state: &AppState, headers: HeaderMap, query: Option<String>, path: &str) -> Option<String> {
+    let rest = path.strip_prefix('/')?;
+    let (key, rest) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    if key.is_empty() || key == "index.html" {
+        return None;
+    }
+    let session = identity::session::load(state, &headers).await.ok()??;
+    let actor = identity::auth::session_actor(state, &session).await.ok()??;
+    let query = query.map(|q| format!("?{q}")).unwrap_or_default();
+    let base = state.config.base_url();
+    if let Some(new) = project::keys::successor(state, &actor, key).await {
+        return Some(format!("{base}/{new}{rest}{query}"));
+    }
+    let slug = rest.strip_prefix("/wiki/").filter(|s| !s.is_empty() && !s.contains('/'))?;
+    let new = wiki::successor(state, &actor, key, slug).await?;
+    Some(format!("{base}/{key}/wiki/{new}{query}"))
+}
+
+/// The prototype's headers: no sniffing, no framing, and no caching unless a response says otherwise.
+pub async fn protect(request: Request, next: Next) -> Response {
+    let mut response = next.run(request).await;
+    let headers = response.headers_mut();
+    headers.insert(header::X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    headers.insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    headers
+        .entry(header::CACHE_CONTROL)
+        .or_insert(HeaderValue::from_static("no-cache, no-store, max-age=0, must-revalidate"));
+    response
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_a_page_of_the_app() {
+        for page in [
+            "/alpha",
+            "/alpha/wiki/some-doc",
+            "/profile",
+            "/apiary",
+            "/admin/users",
+            "/x.y/z",
+        ] {
+            assert!(is_page(page), "{page}");
+        }
+        for own in [
+            "/api",
+            "/api/v1/me",
+            "/assets/x",
+            "/auth/login",
+            "/admin/login",
+            "/logout",
+            "/favicon.ico",
+            "/a/b.js",
+        ] {
+            assert!(!is_page(own), "{own}");
+        }
+    }
+}

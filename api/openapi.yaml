@@ -1,0 +1,5482 @@
+openapi: 3.1.0
+info:
+  title: roxpust API
+  version: 1.0.0
+  description: |
+    The one REST API for the React app, roxctl and agents (TD-3). Errors are application/problem+json with a
+    stable `code`. Paths here are relative to `<base>/api`; versioned operations sit under `/v1`.
+servers:
+  - url: /pma/api
+tags:
+  - name: platform
+  - name: me
+  - name: events
+  - name: projects
+  - name: members
+  - name: gates
+  - name: tokens
+  - name: comments
+    description: Comment threads on docs (FR-2.4.6 to FR-2.4.9)
+  - name: versions
+    description: Versions, compare and daily snapshots of docs (FR-2.5.1 to FR-2.5.7)
+  - name: trash
+    description: Archive and Trash (FR-2.5.8 to FR-2.5.10)
+  - name: notifications
+  - name: admin
+  - name: docs
+  - name: stories
+    description: Stories, sub-tasks and links (FR-3.1, FR-3.6, FR-3.7)
+  - name: labels
+    description: Project labels (FR-3.1.5)
+  - name: approvals
+    description: Gate approvals and the Waiting list (FR-3.2)
+  - name: sprints
+    description: Sprints made from cycle docs (FR-3.4)
+  - name: filters
+    description: Saved filters (FR-3.3.5)
+  - name: imports
+    description: Markdown and CSV imports with a preview (FR-2.9, FR-3.8)
+  - name: search
+    description: Full-text search over docs and stories (FR-2.7.1 to FR-2.7.3)
+  - name: files
+    description: Attachments on docs and stories (FR-2.7.5 to FR-2.7.7, FR-2.7.10, FR-3.1.9)
+security:
+  - session: []
+  - bearer: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [platform]
+      summary: Liveness of the web role
+      description: Answers 200 under <base>/api/health (FR-1.8.2). No sign-in needed.
+      security: []
+      responses:
+        '200':
+          description: Up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /v1/me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: The signed-in user
+      description: The current user, the site admin flag and the CSRF token that cookie calls send as X-CSRF-Token (FR-1.2, TD-3).
+      responses:
+        '200':
+          description: The current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateMe
+      tags: [me]
+      summary: Change my handle, theme or time zone
+      description: Name and email come from the provider and cannot be changed here (FR-1.2.4). Fields left out stay as they are.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeUpdate'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/me/sign-out-everywhere:
+    post:
+      operationId: signOutEverywhere
+      tags: [me]
+      summary: End all my sessions on every device
+      description: 'Deletes every server-side session of the caller, on every device.'
+      responses:
+        '204':
+          description: Every session ended
+  /v1/me/prefs/{key}:
+    put:
+      operationId: putProjectPrefs
+      tags: [projects]
+      summary: Remember my last tab and visit in a project
+      description: Feeds the switcher order (FR-1.4.8) and where <base>/<key> opens (FR-1.4.4).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectPrefs'
+      responses:
+        '204':
+          description: Saved
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/me/tokens:
+    get:
+      operationId: listTokens
+      tags: [tokens]
+      summary: My API tokens
+      description: Name, prefix, scope, created, expires and last used; never the secret (FR-1.7.7).
+      responses:
+        '200':
+          description: Tokens, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenList'
+    post:
+      operationId: createToken
+      tags: [tokens]
+      summary: Create an API token
+      description: The only response that contains the secret (FR-1.7.4). Tokens cannot create tokens (FR-1.7.9).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenCreate'
+      responses:
+        '201':
+          description: Created; show the secret once
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenCreated'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/me/tokens/{tokenId}:
+    delete:
+      operationId: revokeToken
+      tags: [tokens]
+      summary: Revoke a token
+      description: Its next call gets 401 (FR-1.7.6).
+      parameters:
+        - name: tokenId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Revoked
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/me/notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: My in-app notices
+      description: 'Any user, for their own notices.'
+      parameters:
+        - name: unread
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Newest first, at most 100
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationList'
+  /v1/me/notifications/read:
+    post:
+      operationId: markNotificationsRead
+      tags: [notifications]
+      summary: Mark some or all notices read
+      description: 'Send ids, or all=true.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkRead'
+      responses:
+        '204':
+          description: Marked
+  /v1/projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: My projects, last visited first
+      description: Only projects I belong to, with my role (FR-1.4.8). Archived projects only with archived=true.
+      parameters:
+        - name: archived
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: My projects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectList'
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a project; I become its only Owner
+      description: 'Any signed-in user; the bootstrap admin gets 403 (FR-1.3.3). Bad keys get 422 key.invalid, key.reserved or key.taken.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: A project and my role in it
+      description: 'Guest, or a site admin read-only; a site admin''s visit is audit-logged.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The project
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Rename, change the key or set the time zone
+      description: A new key keeps every old one; old keys stay reserved 90 days (FR-1.4.5, FR-1.4.6). Send If-Match with the version.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectUpdate'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/archive:
+    post:
+      operationId: archiveProject
+      tags: [projects]
+      summary: Archive; the project becomes read-only (FR-1.6.1)
+      description: 'Admin or site admin. Writes by every role then get 409 project.archived.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Archived
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/restore:
+    post:
+      operationId: restoreProject
+      tags: [projects]
+      summary: Restore an archived project (FR-1.6.2)
+      description: 'Admin or site admin; content, members and keys are unchanged.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Active again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/delete:
+    post:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Start deletion of an archived project; erased after 7 days (FR-1.6.3)
+      description: 'Owner or site admin. An active project gets 409 "Archive the project first"; a wrong confirmKey gets 422 confirm.mismatch.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectDelete'
+      responses:
+        '200':
+          description: Pending deletion
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/cancel-deletion:
+    post:
+      operationId: cancelProjectDeletion
+      tags: [projects]
+      summary: Back to archived within 7 days (FR-1.6.5)
+      description: 'Owner or site admin, within 7 days of the request.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Archived again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/audit:
+    get:
+      operationId: listProjectAudit
+      tags: [projects]
+      summary: The project's audit log, newest first
+      description: 'Admin. Cursor paged; entries made through a token name it.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: Members with role, added by and added at (FR-1.5.7)
+      description: 'Guest. Each row has name, handle, role, date added and who added them.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: addMember
+      tags: [members]
+      summary: Add by handle or email; an email with no account becomes an invite (FR-1.2.7, FR-1.2.8)
+      description: 'Admin; Owner to add an Owner. A user already in the project gets 409; an unknown email becomes an invite valid 14 days.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberAdd'
+      responses:
+        '201':
+          description: A member, or an invite
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberAdded'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/members/{userId}:
+    patch:
+      operationId: changeMemberRole
+      tags: [members]
+      summary: Change a member's role (FR-1.5.2)
+      description: 'Admin; Owner for changes to or from Owner. Leaving zero Owners gets 422 owner.last. Tokens get 403.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberRoleChange'
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeMember
+      tags: [members]
+      summary: Remove a member, or leave when it is me (FR-1.5.4)
+      description: 'Admin, or the member themselves to leave. Leaving zero Owners gets 422 owner.last.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204':
+          description: Removed
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/invites:
+    get:
+      operationId: listInvites
+      tags: [members]
+      summary: Open and expired invites (FR-1.2.8)
+      description: 'Admin. Open invites, and expired ones marked expired.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Invites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteList'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/invites/{inviteId}:
+    delete:
+      operationId: cancelInvite
+      tags: [members]
+      summary: Cancel an invite
+      description: 'Admin.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: inviteId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Cancelled
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/gates:
+    get:
+      operationId: listGates
+      tags: [gates]
+      summary: The owner of each gate 0 to 6 (FR-3.2.3)
+      description: 'Guest. Seven rows, gates 0 to 6.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Seven gates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/gates/{gateNo}:
+    put:
+      operationId: setGateOwner
+      tags: [gates]
+      summary: Set or clear a gate owner; the owner must be a member
+      description: 'Admin. The owner must be a member of the project.'
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: gateNo
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 6
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GateUpdate'
+      responses:
+        '200':
+          description: Set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Gate'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      summary: Every user (site admins)
+      description: 'Site admins and the bootstrap admin only; tokens get 403 (FR-1.7.9).'
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserList'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/users/{userId}:
+    patch:
+      operationId: updateUser
+      tags: [admin]
+      summary: Set or clear site admin; disable or enable (FR-1.2.5)
+      description: 'Site admins and the bootstrap admin only; tokens get 403. Disabling ends the user''s sessions and tokens at once.'
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserUpdate'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/projects:
+    get:
+      operationId: listAllProjects
+      tags: [admin]
+      summary: Every project on the site (site admins)
+      description: 'Site admins and the bootstrap admin only (FR-1.4, role matrix).'
+      responses:
+        '200':
+          description: Projects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProjectList'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /v1/me/events:
+    get:
+      operationId: streamMyEvents
+      tags: [events]
+      summary: My own live notices, from every project
+      description: |
+        Server-Sent Events for the signed-in user (pma #168): a `notification` event when a notice for them is
+        written or read, from any project or none (token expiry), and an `approval` event when an approval they
+        own is requested, decided, cancelled or handed over. The bell refetches on each instead of polling.
+        Reconnect with `Last-Event-ID` to replay up to 24 hours; a comment line every 25 seconds keeps proxies open.
+        Served by a hand-written controller, since generators do not model text/event-stream.
+      parameters:
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: An event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/events:
+    get:
+      operationId: streamProjectEvents
+      tags: [events]
+      summary: Live notices for one project
+      description: |
+        Server-Sent Events (TD-3 Live channels). The SSE `id` is the events table ID; reconnect with `Last-Event-ID`
+        to replay up to 24 hours. A comment line every 25 seconds keeps proxies open. Events the caller may not see
+        are filtered out. Served by a hand-written controller, since generators do not model text/event-stream.
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: An event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/tree:
+    get:
+      operationId: getDocTree
+      tags: [docs]
+      summary: The whole doc tree in one call
+      description: >-
+        Guest. Every active doc with ID, parent, area, type, title, slug, status and order; no content (FR-2.1.1, TD-3).
+        Archived and deleted docs are left out. `expanded` is the caller's open nodes (FR-2.1.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The tree, siblings in order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocTree'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/expanded:
+    put:
+      operationId: putExpandedDocs
+      tags: [docs]
+      summary: Remember which tree nodes I left open
+      description: Guest. Per user and project (FR-2.1.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocIds'
+      responses:
+        '204':
+          description: Saved
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/recent:
+    get:
+      operationId: listRecentDocs
+      tags: [docs]
+      summary: My last 10 opened docs, newest first
+      description: Guest. Opening a doc in the app records it; reads through a token do not (FR-2.1.8).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Recent docs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocNodeList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs:
+    post:
+      operationId: createDoc
+      tags: [docs]
+      summary: Create a doc
+      description: >-
+        Member. Under `parentId`, or at the `root` of the chain or the free area. Without `type` the doc gets the one
+        its parent allows (FR-2.2.1). The guard refuses a doc that may not sit there with 422 `guard.parent_type`,
+        naming the rule (FR-2.2.2). Plan and cycle numbers are assigned by the server (FR-2.2.6).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}:
+    get:
+      operationId: getDoc
+      tags: [docs]
+      summary: One doc's metadata, or its content as Markdown
+      description: >-
+        Guest. `{doc}` is an ID, a slug (an old slug works too) or a URL-encoded title path such as
+        `Reliability%2FSelf-serve%20ops%2FRunbooks` (FR-2.8.5). With `Accept: text/markdown` the body is the doc as
+        Markdown, after a YAML front matter of id, slug, title, type, parent, status, version and updated (FR-2.8.2);
+        the `ETag` names this read for a later `PUT /content`, and the server keeps it 24 hours. A doc in Trash has no
+        Markdown (404).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '200':
+          description: The doc
+          headers:
+            ETag:
+              description: The doc's version (JSON), or the Markdown read's tag (Markdown)
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+            text/markdown:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateDoc
+      tags: [docs]
+      summary: Rename a doc, or change its type
+      description: >-
+        Member. A new title gives a new slug and keeps the old one as a redirect (FR-2.1.2). A type change must still
+        fit the doc's place (FR-2.2.12). Plans and cycles keep their number; fixed sub-docs keep their name. Send
+        If-Match with the doc's version to refuse a stale change with 409.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocUpdate'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteDoc
+      tags: [docs]
+      summary: Move a doc and its children to Trash
+      description: >-
+        Member. Owners and Admins restore it from Trash within 7 days; after that it is erased (FR-2.5.9, FR-2.5.10).
+        Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '204':
+          description: In Trash
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/export:
+    get:
+      operationId: exportDoc
+      tags: [docs]
+      summary: Export a doc as Markdown or PDF
+      description: >-
+        Guest (FR-2.7.8, FR-2.7.9). Markdown is one .md file, or a .zip when the doc has files or children are
+        included: a folder per doc mirroring the tree, with its files beside it and links pointing at them. A PDF keeps
+        headings, lists, tables, images and Vietnamese text; with children, they follow the doc in tree order. At most
+        200 docs (413 export.too_large); two PDFs are made at once per instance, and a third waits (429 export.busy
+        with Retry-After). Lists and quotes nested past 12 levels are drawn flat, and an image that does not decode
+        shows its alt text (card #225).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [md, pdf]
+        - name: children
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: The file, as an attachment
+          content:
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+            application/zip:
+              schema:
+                type: string
+                format: binary
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/content:
+    put:
+      operationId: writeDocContent
+      tags: [docs]
+      summary: Write a doc's content as Markdown
+      description: >-
+        Member. The Markdown is three-way merged into the live doc from the read the `If-Match` ETag names: what
+        people typed since that read stays, and the change lands as edits open editors see at once (FR-2.8.3,
+        FR-2.4.5, TD-4). A block changed in its structure since the read is left as it is and listed in `skipped`.
+        428 `etag.required` without `If-Match`; 412 `etag.expired` when the ETag is unknown or older than 24 hours. A
+        change through a token is recorded "via token" (FR-2.8.6).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - name: If-Match
+          in: header
+          required: false
+          description: The ETag of the Markdown read the change started from
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          text/markdown:
+            schema:
+              type: string
+              maxLength: 1048576
+      responses:
+        '200':
+          description: Merged; the new content and an ETag for the next write
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocContentWrite'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/move:
+    post:
+      operationId: moveDoc
+      tags: [docs]
+      summary: Move or reorder a doc
+      description: >-
+        Member. To `parentId`, or the `root` of an area, after the sibling `afterId` (none means first). The guard
+        checks the new place (FR-2.1.5); its children go with it.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocMove'
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/activity:
+    get:
+      operationId: listDocActivity
+      tags: [docs]
+      summary: The doc's history, newest first
+      description: Guest. Every audited change to the doc, such as created, renamed, moved, archived and restored.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: A page of entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/dailies:
+    post:
+      operationId: createDaily
+      tags: [docs]
+      summary: Add the next Daily NN to a cycle
+      description: Member. The cycle's next daily, from the daily template, placed before Review (FR-2.2.4).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '201':
+          description: The new daily
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/ratify:
+    post:
+      operationId: ratifyDoc
+      tags: [docs]
+      summary: Ratify a Draft chain doc
+      description: >-
+        The Gate 0 owner ratifies pillars, strategies, tactics and plans; the Gate 1 owner ratifies cycles (FR-2.2.10).
+        Anyone else gets 403 `ratify.not_gate_owner`. A "Ratified" version is saved (FR-2.5.5). Any later edit returns
+        the doc to Draft (FR-2.2.11).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ratified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/archive:
+    post:
+      operationId: archiveDoc
+      tags: [docs]
+      summary: Archive a doc and its children
+      description: >-
+        Member. The doc and every doc under it leave the tree, become read-only and are listed in Archive (FR-2.5.8).
+        Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '200':
+          description: Archived
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/unarchive:
+    post:
+      operationId: unarchiveDoc
+      tags: [docs]
+      summary: Bring an archived doc and its children back to the tree
+      description: >-
+        Member. Only the doc that was archived (the root of what went to Archive) can be brought back; its children
+        come with it (FR-2.5.8). 409 `doc.parent_archived` while its parent is still archived.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '200':
+          description: Back in the tree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/archived:
+    get:
+      operationId: listArchive
+      tags: [trash]
+      summary: Archived docs
+      description: Guest. The docs that were archived, each with what went with it (FR-2.5.8).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Archived docs, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BinList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/trash:
+    get:
+      operationId: listTrash
+      tags: [trash]
+      summary: Docs in Trash
+      description: >-
+        Owner or Admin. Each deleted doc with what went with it and when it is erased: 7 days after deletion
+        (FR-2.5.9, FR-2.5.10), and each deleted story (FR-3.1.10).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Trash, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BinList'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: emptyTrash
+      tags: [trash]
+      summary: Empty Trash now
+      description: Owner or Admin. Erases every doc in Trash with its versions and snapshots (FR-2.5.9), and every story (FR-3.1.10).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '204':
+          description: Emptied
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/trash/{id}/restore:
+    post:
+      operationId: restoreFromTrash
+      tags: [trash]
+      summary: Restore a doc from Trash
+      description: >-
+        Owner or Admin. The doc and what went to Trash with it return to their place (FR-2.5.9). 409
+        `trash.parent_deleted` while its parent is itself in Trash.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/versions:
+    get:
+      operationId: listVersions
+      tags: [versions]
+      summary: A doc's versions, newest first
+      description: Guest. Named versions and the automatic "Ratified" and "Before restore" ones; never snapshots (FR-2.5.2).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '200':
+          description: Versions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocVersionList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: saveVersion
+      tags: [versions]
+      summary: Save a named version
+      description: Member. Stores the full doc, its title and its author, with an optional note (FR-2.5.1).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VersionCreate'
+      responses:
+        '201':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocVersion'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/versions/{version}:
+    get:
+      operationId: getVersion
+      tags: [versions]
+      summary: One version, as Markdown
+      description: Guest (FR-2.5.2).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: The version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocVersionContent'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/versions/{version}/restore:
+    post:
+      operationId: restoreVersion
+      tags: [versions]
+      summary: Restore a version
+      description: >-
+        Owner, Admin or Member. The live doc becomes the version for everyone at once; the state before is saved first
+        as "Before restore" (FR-2.5.4). Open editors reload.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/diff:
+    get:
+      operationId: diffDoc
+      tags: [versions]
+      summary: Compare two versions, or a version and the live doc
+      description: Guest. Word by word, as parts kept, added and removed (FR-2.5.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - name: from
+          in: query
+          required: true
+          description: A version ID, or `live`
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: true
+          description: A version ID, or `live`
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The changes from `from` to `to`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocDiff'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/snapshots:
+    get:
+      operationId: listSnapshots
+      tags: [versions]
+      summary: A doc's daily snapshots, newest first
+      description: Owner or Admin. One a day for a day the doc changed, kept 30 days (FR-2.5.6, FR-2.5.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '200':
+          description: Snapshots
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocSnapshotList'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/snapshots/{snapshot}:
+    get:
+      operationId: getSnapshot
+      tags: [versions]
+      summary: One snapshot, as Markdown, to preview
+      description: Owner or Admin (FR-2.5.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/SnapshotId'
+      responses:
+        '200':
+          description: The snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocSnapshotContent'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/snapshots/{snapshot}/restore:
+    post:
+      operationId: restoreSnapshot
+      tags: [versions]
+      summary: Restore a snapshot
+      description: Owner or Admin. Saves "Before restore" first, as a version restore does (FR-2.5.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/SnapshotId'
+      responses:
+        '200':
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Doc'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/templates:
+    get:
+      operationId: listTemplates
+      tags: [docs]
+      summary: The project's doc templates
+      description: >-
+        Guest. One per doc type and per cycle sub-doc kind (FR-2.2.7): the project's edited copy, or else the
+        built-in.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Every template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocTemplateList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/templates/{template}:
+    put:
+      operationId: saveTemplate
+      tags: [docs]
+      summary: Edit a template
+      description: Owner or Admin. Applies to docs created from now on (FR-2.2.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocTemplateUpdate'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocTemplate'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: resetTemplate
+      tags: [docs]
+      summary: Reset a template to built-in
+      description: Owner or Admin. The project's copy is deleted (FR-2.2.8).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: The built-in template
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocTemplate'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/threads:
+    get:
+      operationId: listThreads
+      tags: [comments]
+      summary: A doc's comment threads
+      description: >-
+        Guest. Open and detached threads first, then resolved (FR-2.4.9). A thread whose anchored text was deleted is
+        `detached` (FR-2.4.8).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      responses:
+        '200':
+          description: Every thread with its comments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThreadList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createThread
+      tags: [comments]
+      summary: Comment on selected text, or on the whole doc
+      description: >-
+        Guest. `anchor` names a block and Yjs relative positions for the start and end of the text; leave it out to
+        comment on the whole doc (FR-2.4.6). Mentions in the body notify those members (FR-2.4.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadCreate'
+      responses:
+        '201':
+          description: The new thread
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/threads/{thread}/comments:
+    post:
+      operationId: replyToThread
+      tags: [comments]
+      summary: Reply in a thread
+      description: Guest. Earlier participants are notified of the reply; mentioned members of the mention.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/ThreadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: The thread with the reply
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/threads/{thread}/resolve:
+    post:
+      operationId: resolveThread
+      tags: [comments]
+      summary: Resolve a thread
+      description: Guest. It leaves the margin and is listed under Resolved (FR-2.4.9).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/ThreadId'
+      responses:
+        '200':
+          description: Resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/docs/{doc}/threads/{thread}/reopen:
+    post:
+      operationId: reopenThread
+      tags: [comments]
+      summary: Reopen a resolved thread
+      description: Guest.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/DocRef'
+        - $ref: '#/components/parameters/ThreadId'
+      responses:
+        '200':
+          description: Open again
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories:
+    get:
+      operationId: listStories
+      tags: [stories]
+      summary: Stories in rank order
+      description: >-
+        Guest. The backlog (`sprint=none`), one sprint's stories, or every story, in rank order (FR-3.3.1, FR-3.7.5).
+        Filters narrow the list and never change the rank (FR-3.3.3). Paged with `cursor`.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: sprint
+          in: query
+          required: false
+          description: A sprint ID, or `none` for the backlog; omit for every story
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/StoryStatus'
+        - name: priority
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/StoryPriority'
+        - name: label
+          in: query
+          required: false
+          description: Label IDs or names
+          schema:
+            type: array
+            items:
+              type: string
+        - name: assignee
+          in: query
+          required: false
+          description: User IDs or handles, or `none` for unassigned
+          schema:
+            type: array
+            items:
+              type: string
+        - name: tactic
+          in: query
+          required: false
+          description: Tactic doc IDs, or `none`
+          schema:
+            type: array
+            items:
+              type: string
+        - name: q
+          in: query
+          required: false
+          description: Words in the title, or a story ID such as ALPHA-12
+          schema:
+            type: string
+        - name: filter
+          in: query
+          required: false
+          description: A saved filter's ID; other filters narrow it further
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: One page of stories
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryPage'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createStory
+      tags: [stories]
+      summary: Create a story
+      description: >-
+        Member. The story starts in Idea with the next number (FR-3.1.1), at the bottom of the backlog or sprint unless
+        `after` names a story to sit under, or `top` (FR-3.3.7). An unknown field is refused (FR-3.1.2).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryCreate'
+      responses:
+        '201':
+          description: Created
+          headers:
+            ETag:
+              description: The story's version
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/export.csv:
+    get:
+      operationId: exportStories
+      tags: [stories]
+      summary: The backlog as CSV
+      description: >-
+        Guest (FR-3.8.8). Columns title, description, status, assignee (handle), priority, labels, due_date, tactic and
+        vikunja_id, in backlog order: the same columns a CSV import reads, so the file imports back.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The CSV, as a download
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/summary:
+    get:
+      operationId: getStorySummary
+      tags: [stories]
+      summary: How many stories, by status and priority
+      description: >-
+        Guest. Counts of live stories in the backlog (`sprint=none`), in one sprint, or in the whole project (no
+        `sprint`), for the Task overview.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: sprint
+          in: query
+          description: A sprint id, or `none` for the backlog; leave out for every story
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorySummary'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/activity:
+    get:
+      operationId: listProjectActivity
+      tags: [stories]
+      summary: What changed lately in the project's stories
+      description: >-
+        Guest. Every story's history entries across the project, newest first; entries of deleted stories are left out
+        (Task overview).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Activity, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryActivityPage'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}:
+    get:
+      operationId: getStory
+      tags: [stories]
+      summary: One story with its sub-tasks, links and description
+      description: >-
+        Guest. A story in Trash answers with `state: deleted`; an erased one is 404 (FR-3.1.11).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      responses:
+        '200':
+          description: The story
+          headers:
+            ETag:
+              description: The story's version
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '404':
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateStory
+      tags: [stories]
+      summary: Change a story's fields
+      description: >-
+        Member. A JSON Merge Patch of `title`, `assigneeId`, `priority`, `labels` (IDs), `dueDate` and `tacticId`;
+        null clears a field. Any other field is refused with 422 `validation.unknown_field` (FR-3.1.2). Status,
+        sprint and rank have their own operations. Send If-Match with the story's version to refuse a stale change
+        with 409 (FR-3.4.15).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryPatch'
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/StoryPatch'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteStory
+      tags: [stories]
+      summary: Move a story to Trash
+      description: Owner or Admin. It can be restored for 7 days, then it is erased; its number is never reused (FR-3.1.10).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      responses:
+        '204':
+          description: In Trash
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/restore:
+    post:
+      operationId: restoreStory
+      tags: [stories]
+      summary: Bring a story back from Trash
+      description: Owner or Admin, within 7 days of deletion; it returns with every field (FR-3.1.10).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      responses:
+        '200':
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/description:
+    get:
+      operationId: getStoryDescription
+      tags: [stories]
+      summary: Read a story's description as Markdown
+      description: Guest. The description as Markdown, with an ETag for the next write (FR-3.7.4).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      responses:
+        '200':
+          description: The description
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            text/markdown:
+              schema:
+                type: string
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: writeStoryDescription
+      tags: [stories]
+      summary: Write a story's description as Markdown
+      description: >-
+        Member. Merged into the live description as a doc's content is (FR-3.7.4, FR-2.8.3): what people typed since
+        the read the `If-Match` ETag names stays. 428 `etag.required` without `If-Match`; 412 `etag.expired` when the
+        ETag is unknown or older than 24 hours; 409 `sprint.closed` in a closed sprint.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - name: If-Match
+          in: header
+          required: false
+          description: The ETag of the Markdown read the change started from
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          text/markdown:
+            schema:
+              type: string
+              maxLength: 1048576
+      responses:
+        '200':
+          description: Merged; the new description and an ETag for the next write
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocContentWrite'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '412':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+        '428':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/activity:
+    get:
+      operationId: listStoryActivity
+      tags: [stories]
+      summary: A story's history
+      description: Guest. Every field change, move, gate request and decision, newest first; it cannot be changed (FR-3.6.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Activity, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryActivityPage'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/subtasks:
+    post:
+      operationId: createSubtask
+      tags: [stories]
+      summary: Add a sub-task
+      description: Member. At the end of the list (FR-3.1.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubtaskCreate'
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subtask'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/subtasks/{subtask}:
+    patch:
+      operationId: updateSubtask
+      tags: [stories]
+      summary: Change a sub-task
+      description: >-
+        Member. A JSON Merge Patch of `title`, `assigneeId` (null clears), `done`, and `after`: a sub-task ID to sit
+        under, or `top` (FR-3.1.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SubtaskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubtaskPatch'
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/SubtaskPatch'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subtask'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteSubtask
+      tags: [stories]
+      summary: Remove a sub-task
+      description: Member.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SubtaskId'
+      responses:
+        '204':
+          description: Removed
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/links:
+    post:
+      operationId: createStoryLink
+      tags: [stories]
+      summary: Link two stories
+      description: >-
+        Member. `blocks`, `blocked_by` or `relates` another story of this project, named by number or ID such as
+        ALPHA-13. Each link shows on both stories (FR-3.1.6). A link to a story in Trash or erased shows it as deleted
+        (FR-3.1.11).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryLinkCreate'
+      responses:
+        '201':
+          description: Linked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoryLink'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/links/{link}:
+    delete:
+      operationId: deleteStoryLink
+      tags: [stories]
+      summary: Remove a link
+      description: Member.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: link
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/labels:
+    get:
+      operationId: listLabels
+      tags: [labels]
+      summary: The project's labels
+      description: Guest. By name (FR-3.1.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Labels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabelList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createLabel
+      tags: [labels]
+      summary: Create a label
+      description: Owner or Admin (FR-3.1.5). Names are unique in the project, case ignored.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelWrite'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Label'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/labels/{label}:
+    patch:
+      operationId: updateLabel
+      tags: [labels]
+      summary: Rename or recolour a label
+      description: Owner or Admin (FR-3.1.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/LabelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelWrite'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Label'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteLabel
+      tags: [labels]
+      summary: Delete a label
+      description: Owner or Admin. It comes off every story (FR-3.1.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/LabelId'
+      responses:
+        '204':
+          description: Deleted
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/statuses:
+    get:
+      operationId: listStatuses
+      tags: [stories]
+      summary: The seven statuses and their gates
+      description: Guest. The same fixed list in every project; there is no way to add one (FR-3.2.1).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Statuses in order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/move:
+    post:
+      operationId: moveStory
+      tags: [stories]
+      summary: Move a story to another status
+      description: >-
+        Member. Forward one step at a time (422 `status.one_step`, "Move one step at a time", FR-3.2.2). The gate's
+        owner moves at once, logged self-approved (200, FR-3.2.6); while the gate has no owner, so do Owners and Admins
+        (FR-3.2.8). Anyone else's forward move waits for the owner: 202 with the pending approval, and the story keeps
+        its status (FR-3.2.4, FR-3.7.2); a second while one waits is 409 `approval.pending` (FR-3.2.13). Back to any
+        earlier status needs a `comment` (422 `move.comment_required`) and cancels a waiting approval (FR-3.2.7,
+        FR-3.2.14). Send If-Match with the story's version: the first of two moves wins and the other gets 409
+        `version.conflict` with the story as it is now (FR-3.4.15).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryMove'
+      responses:
+        '200':
+          description: Moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveResult'
+        '202':
+          description: Waiting for the gate owner's approval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveResult'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/threads:
+    get:
+      operationId: listStoryThreads
+      tags: [stories]
+      summary: Comment threads on a story
+      description: Guest. Oldest first (FR-3.6.4).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      responses:
+        '200':
+          description: The threads
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThreadList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createStoryThread
+      tags: [stories]
+      summary: Comment on a story
+      description: >-
+        Guest: anyone with comment rights (FR-3.6.4). `@handle` or `@[name](user:id)` mentions notify in the app only
+        (FR-3.6.6).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: The new thread
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/threads/{thread}/replies:
+    post:
+      operationId: replyToStoryThread
+      tags: [stories]
+      summary: Reply in a story's thread
+      description: Guest. The thread's other people are told (FR-3.6.4).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - $ref: '#/components/parameters/ThreadId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '201':
+          description: The thread with the reply
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentThread'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/comments/{comment}:
+    patch:
+      operationId: editStoryComment
+      tags: [stories]
+      summary: Edit my comment
+      description: Its author only, Owners and Admins included (FR-3.6.4, FR-3.6.9).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - $ref: '#/components/parameters/CommentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+      responses:
+        '200':
+          description: Edited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteStoryComment
+      tags: [stories]
+      summary: Delete a comment
+      description: Its author, or an Owner or Admin for anyone's (FR-3.6.9).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - $ref: '#/components/parameters/CommentId'
+      responses:
+        '204':
+          description: Deleted
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/rank:
+    post:
+      operationId: rankStory
+      tags: [stories]
+      summary: Re-rank a story in its own list
+      description: >-
+        Member. Exactly one of `before` (a story to sit right above), `after` (right under), or `to: top | bottom`
+        (FR-3.3.2, FR-3.4.9). The story stays in its backlog or sprint; a story named in another list is 422
+        `story.rank`. A rank made under a filter places the story in the full order beside the story named
+        (FR-3.3.3). Guests are refused (AC-3.3.3). If-Match with the story's version, as for moves (FR-3.4.15).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryRank'
+      responses:
+        '200':
+          description: Ranked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/stories/{story}/plan:
+    post:
+      operationId: planStory
+      tags: [stories]
+      summary: Put a story in a sprint, or back in the backlog
+      description: >-
+        Member. `sprintId` names a sprint that is not closed (409 `sprint.closed`); null sends the story back to the
+        backlog (FR-3.3.4). It goes to the bottom of its new list unless `after` names a story there, or `top`. Its
+        status and any pending approval stay with it (FR-3.4.14).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/StoryRef'
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoryPlan'
+      responses:
+        '200':
+          description: Planned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Story'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/sprints:
+    get:
+      operationId: listSprints
+      tags: [sprints]
+      summary: Sprints, for the calendar and Move to sprint
+      description: >-
+        Guest. Every sprint of a cycle doc that is not deleted, ordered by start date then cycle number (FR-3.4.5).
+        Name, dates, goal and plan are the cycle doc's (FR-2.6.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/SprintState'
+        - name: plan
+          in: query
+          required: false
+          description: A plan doc ID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The sprints
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createSprint
+      tags: [sprints]
+      summary: New sprint, made with its cycle doc
+      description: >-
+        Member (FR-2.6.1, FR-2.6.2). Makes the plan's next cycle doc, titled "Cycle N: YYMMDD-slug", with its sub-docs,
+        and its Planned sprint, in one transaction. A sprint is never made without a cycle doc: without a plan this is
+        refused. The name is the YYMMDD-slug; without one it is the start date (or today) followed by "-sprint".
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintCreate'
+      responses:
+        '201':
+          description: The sprint and its cycle doc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sprint'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/sprints/{sprint}:
+    get:
+      operationId: getSprint
+      tags: [sprints]
+      summary: A sprint's header
+      description: >-
+        Guest. Name, dates, goal and plan are the cycle doc's and read-only here (FR-3.4.1); days left, done of
+        total and a link to the cycle doc (FR-3.4.6). `closeDefault` is where Close sends open stories unless told
+        otherwise: the plan's next Planned sprint, else the backlog (FR-3.4.11).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SprintId'
+      responses:
+        '200':
+          description: The sprint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sprint'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/sprints/{sprint}/start:
+    post:
+      operationId: startSprint
+      tags: [sprints]
+      summary: Start a Planned sprint
+      description: >-
+        Owner or Admin (FR-3.4.2). The cycle doc must be Ratified (422 `sprint.not_ratified`); only a Planned sprint
+        starts (409 `sprint.state`). Any number may be Active at once (FR-3.4.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SprintId'
+      responses:
+        '200':
+          description: Active
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sprint'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/sprints/{sprint}/close:
+    post:
+      operationId: closeSprint
+      tags: [sprints]
+      summary: Close an Active sprint, placing its open stories
+      description: >-
+        Owner or Admin (FR-3.4.2). Each story not Done goes where `placements` says: a sprint that is not closed, or
+        null for the backlog; a story left out goes to `closeDefault` (FR-3.4.11). Pending approvals travel with their
+        stories (FR-3.4.14). The sprint is read-only afterwards (FR-3.4.12).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SprintId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SprintClose'
+      responses:
+        '200':
+          description: Closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sprint'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/sprints/{sprint}/burndown:
+    get:
+      operationId: getBurndown
+      tags: [sprints]
+      summary: Open stories per day, and the sprint's summary
+      description: >-
+        Guest. One point per day from the start date to today (or the end date), counted at the end of each day in the
+        project's time zone, which it follows when it changes (FR-3.5.1, FR-3.5.8). Stories that join after the start
+        show as `added` (FR-3.5.2). A closed sprint answers with its burndown as it stood at close (FR-3.5.5). The
+        summary has done, carried over, returned, and the average days from Ready to Done (FR-3.5.7).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SprintId'
+      responses:
+        '200':
+          description: The burndown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Burndown'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/sprints/{sprint}/reports:
+    get:
+      operationId: listSprintReports
+      tags: [sprints]
+      summary: The cycle's Kickoff, Daily NN and Review docs
+      description: Guest. In tree order, with type, date, author and link (FR-3.5.4, FR-2.6.6).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/SprintId'
+      responses:
+        '200':
+          description: The reports
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SprintReportList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/plans/{plan}/velocity:
+    get:
+      operationId: getVelocity
+      tags: [sprints]
+      summary: Stories done in the plan's last 6 closed sprints
+      description: Guest. In date order, with the average to one decimal (FR-3.5.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: plan
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The velocity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Velocity'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/board-prefs:
+    get:
+      operationId: getBoardPrefs
+      tags: [sprints]
+      summary: My board settings in this project
+      description: Guest. Swimlanes by assignee, kept per user (FR-3.4.8).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardPrefs'
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: putBoardPrefs
+      tags: [sprints]
+      summary: Keep my board settings
+      description: Guest.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BoardPrefs'
+      responses:
+        '200':
+          description: Kept
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardPrefs'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/filters:
+    get:
+      operationId: listFilters
+      tags: [filters]
+      summary: Saved filters
+      description: Guest. Shared by every member, by name (FR-3.3.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The filters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedFilterList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createFilter
+      tags: [filters]
+      summary: Save a filter
+      description: Member. Names are unique per project (409 `filter.name_taken`).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavedFilterCreate'
+      responses:
+        '201':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedFilter'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/filters/{filter}:
+    patch:
+      operationId: updateFilter
+      tags: [filters]
+      summary: Rename a filter or change its query
+      description: Member.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/FilterId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SavedFilterPatch'
+      responses:
+        '200':
+          description: Changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedFilter'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteFilter
+      tags: [filters]
+      summary: Delete a filter
+      description: Member. Task list blocks that used it say the filter is gone (FR-2.3.8).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/FilterId'
+      responses:
+        '204':
+          description: Deleted
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/approvals:
+    get:
+      operationId: listApprovals
+      tags: [approvals]
+      summary: Gate approvals; the Waiting list
+      description: >-
+        Guest. `state=pending` (the default) is the Waiting list: gate, story, move, who asked, the owner and when it was
+        asked (FR-3.2.9, FR-3.7.3). A blocked story's approval names its blockers (FR-3.2.15).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, approved, rejected, cancelled, self_approved, all]
+            default: pending
+        - name: story
+          in: query
+          required: false
+          description: Only this story's approvals
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Approvals, oldest request first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalList'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/approvals/{approval}/approve:
+    post:
+      operationId: approveApproval
+      tags: [approvals]
+      summary: Approve a waiting move
+      description: >-
+        The gate's owner; while the gate has no owner, an Owner or Admin (FR-3.2.5, FR-3.2.8). The story moves.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/ApprovalId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecision'
+      responses:
+        '200':
+          description: Approved; the story moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveResult'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/approvals/{approval}/reject:
+    post:
+      operationId: rejectApproval
+      tags: [approvals]
+      summary: Reject a waiting move
+      description: >-
+        The gate's owner; while the gate has no owner, an Owner or Admin. The story stays; the note is posted as the
+        rejecter's comment on it (FR-3.2.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/ApprovalId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalDecision'
+      responses:
+        '200':
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveResult'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/imports:
+    post:
+      operationId: startImport
+      tags: [imports]
+      summary: Upload a file to import, and get its preview
+      description: >-
+        Markdown (FR-2.9): Member; one .md file, a .zip of folders and .md files, or pasted text, under a parent doc or
+        the root of an area. CSV (FR-3.8): Owner or Admin; a Vikunja export of stories. Nothing is written but the
+        preview, which lists what would be made and every refusal (FR-2.9.5, FR-3.8.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind:
+                  $ref: '#/components/schemas/ImportKind'
+                file:
+                  type: string
+                  format: binary
+                text:
+                  type: string
+                  description: Pasted Markdown, instead of a file
+                parentId:
+                  type: string
+                  format: uuid
+                root:
+                  type: string
+                  enum: [chain, free]
+      responses:
+        '201':
+          description: The preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/imports/{import}:
+    get:
+      operationId: getImport
+      tags: [imports]
+      summary: An import's preview, or its result
+      description: The same roles as the import's kind needs.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/ImportId'
+      responses:
+        '200':
+          description: The import
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        '404':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: cancelImport
+      tags: [imports]
+      summary: Cancel a preview
+      description: Nothing is written; the import is marked cancelled (FR-2.9.5).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/ImportId'
+      responses:
+        '204':
+          description: Cancelled
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/imports/{import}/mapping:
+    put:
+      operationId: mapImport
+      tags: [imports]
+      summary: Map a CSV's columns to story fields, and see the preview again
+      description: Owner or Admin (FR-3.8.2). Keys are story fields; values are column names.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/ImportId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportMapping'
+      responses:
+        '200':
+          description: The preview with this mapping
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/imports/{import}/commit:
+    post:
+      operationId: commitImport
+      tags: [imports]
+      summary: Write the import
+      description: >-
+        All or nothing (FR-2.9.6, FR-3.8.4): any refusal, or a failing row that is not skipped, writes nothing and is
+        named in a 422 import.refused. CSV rows can be skipped by number.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/ImportId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportCommit'
+      responses:
+        '200':
+          description: Written; the result lists what was made
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Import'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/search:
+    get:
+      operationId: search
+      tags: [search]
+      summary: Search the project's docs and stories
+      description: >-
+        Guest. Full text over titles and bodies, ranked title-first, with highlighted snippets (FR-2.7.1). Vietnamese
+        matches with or without marks. Hits are checked again against the database, so archived or deleted docs never
+        show unless asked for (FR-2.7.2). A story ID with an old key finds the story while the key is in its 90 days
+        (FR-3.1.12). Writes are searchable within 10 seconds (FR-2.7.3).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 200
+        - name: type
+          in: query
+          description: A doc type (pillar, strategy, tactic, plan, cycle, subdoc, free) or story
+          schema:
+            type: string
+        - name: author
+          in: query
+          description: The author's handle
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: A doc status (draft, ratified) or a story status
+          schema:
+            type: string
+        - name: archived
+          in: query
+          description: Archived docs instead of active ones
+          schema:
+            type: boolean
+            default: false
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Hits, best first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/files:
+    get:
+      operationId: listFiles
+      tags: [files]
+      summary: The files attached to a doc or story
+      description: Guest. Newest first; detached files are not listed (FR-2.7.5, FR-3.1.9).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - name: ownerType
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/FileOwnerType'
+        - name: ownerId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Files
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentList'
+        '404':
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createUploadSlot
+      tags: [files]
+      summary: Start an upload to a doc or story
+      description: >-
+        Member. Records a pending file and returns a URL, valid 15 minutes, where the browser PUTs the bytes straight
+        to private object storage with the given headers; the app never sees them and sets no size limit (card #221,
+        FR-2.7.5, FR-3.1.9). Then POST /files/{file}/complete. A slot never completed is dropped with its object.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadSlotCreate'
+      responses:
+        '201':
+          description: Where to send the file
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadSlot'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/files/{file}:
+    get:
+      operationId: downloadFile
+      tags: [files]
+      summary: Where to read the file
+      description: >-
+        Guest. After the access check, a 302 to a storage URL valid 5 minutes; 404 for anyone who may not read the
+        project, so storage is never linked to (FR-2.7.6). Images and PDFs are shown inline, other files download.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/FileId'
+      responses:
+        '302':
+          description: To the signed storage URL
+          headers:
+            Location:
+              schema:
+                type: string
+        '404':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: detachFile
+      tags: [files]
+      summary: Detach a file
+      description: Member. The Orphan files job erases it 30 days later (FR-2.7.10).
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/FileId'
+      responses:
+        '204':
+          description: Detached
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/projects/{key}/files/{file}/complete:
+    post:
+      operationId: completeUpload
+      tags: [files]
+      summary: Say the upload has arrived
+      description: >-
+        Member who started it. Checks storage has the object and records its real size; the file is then listed and
+        readable. 409 file.not_uploaded when nothing arrived, 404 once the slot has expired. Repeating it returns the
+        same file.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/FileId'
+      responses:
+        '200':
+          description: Attached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attachment'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: ROXSESSION
+      description: Browser session; calls that change data also send X-CSRF-Token (from GET /v1/me).
+    bearer:
+      type: http
+      scheme: bearer
+      description: Personal API token `rox_<prefix>_<secret>` (FR-1.7).
+  schemas:
+    SprintCreate:
+      type: object
+      properties:
+        planId:
+          type: string
+          format: uuid
+          description: Required; the plan the new cycle sits under
+        name:
+          type: string
+          description: The YYMMDD-slug part of the cycle's title
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        goal:
+          type: string
+    ImportKind:
+      type: string
+      enum: [markdown, csv]
+    Import:
+      type: object
+      required: [id, kind, state, fileName, createdAt, docs, refusals, brokenLinks, created]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          $ref: '#/components/schemas/ImportKind'
+        state:
+          type: string
+          enum: [preview, committed, failed, cancelled]
+        fileName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        docs:
+          type: array
+          description: 'Markdown: every doc the import makes, parents before children'
+          items:
+            $ref: '#/components/schemas/ImportDoc'
+        refusals:
+          type: array
+          description: Files that cannot be imported, with the reason; any refusal stops the commit
+          items:
+            $ref: '#/components/schemas/ImportProblem'
+        brokenLinks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportProblem'
+        csv:
+          $ref: '#/components/schemas/CsvPreview'
+        created:
+          type: array
+          description: After commit, what was made
+          items:
+            $ref: '#/components/schemas/ImportCreated'
+    ImportDoc:
+      type: object
+      required: [path, title, type, depth, files]
+      properties:
+        path:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        depth:
+          type: integer
+        files:
+          type: integer
+          description: Images and files it links to inside the upload
+    ImportProblem:
+      type: object
+      required: [file, message]
+      properties:
+        file:
+          type: string
+        message:
+          type: string
+    ImportCreated:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        slug:
+          type: string
+        ref:
+          type: string
+    CsvPreview:
+      type: object
+      required: [columns, mapping, rows, total, failing]
+      properties:
+        columns:
+          type: array
+          items:
+            type: string
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/CsvRow'
+        total:
+          type: integer
+        failing:
+          type: integer
+    CsvRow:
+      type: object
+      required: [row, title, status, duplicate]
+      properties:
+        row:
+          type: integer
+          description: The line's number among the data rows, from 1
+        title:
+          type: string
+        status:
+          type: string
+        assignee:
+          type: string
+        labels:
+          type: array
+          items:
+            type: string
+        newLabels:
+          type: array
+          items:
+            type: string
+        error:
+          type: string
+        duplicate:
+          type: boolean
+          description: A live story already has this title (FR-3.8.9)
+    ImportMapping:
+      type: object
+      required: [mapping]
+      properties:
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+    ImportCommit:
+      type: object
+      properties:
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+        skip:
+          type: array
+          items:
+            type: integer
+    SearchResults:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHit'
+    SearchHit:
+      type: object
+      required: [kind, id, title, type, archived, snippet]
+      properties:
+        kind:
+          type: string
+          enum: [doc, story]
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        type:
+          type: string
+          description: The doc type, or story
+        status:
+          type: string
+        archived:
+          type: boolean
+        slug:
+          type: string
+          description: A doc's slug, for its link
+        ref:
+          type: string
+          description: A story's ID with the current key
+        snippet:
+          type: array
+          description: The best matching passage, cut into plain text parts; hit marks the matched words
+          items:
+            $ref: '#/components/schemas/SnippetPart'
+        updatedAt:
+          type: string
+          format: date-time
+    SnippetPart:
+      type: object
+      required: [text, hit]
+      properties:
+        text:
+          type: string
+        hit:
+          type: boolean
+    FileOwnerType:
+      type: string
+      enum: [doc, story]
+    UploadSlotCreate:
+      type: object
+      additionalProperties: false
+      required: [ownerType, ownerId, name, size]
+      properties:
+        ownerType:
+          $ref: '#/components/schemas/FileOwnerType'
+        ownerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          description: The file's name; only its last path part is kept, at most 255 characters
+        mime:
+          type: string
+          maxLength: 255
+          description: The type the browser reports; application/octet-stream when empty
+        size:
+          type: integer
+          format: int64
+          minimum: 0
+          description: The declared size; the stored size is read from storage on complete
+    UploadSlot:
+      type: object
+      required: [id, url, method, headers, expiresAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+          description: Signed storage URL; send the bytes as the whole body
+        method:
+          type: string
+          enum: [PUT]
+        headers:
+          type: object
+          additionalProperties:
+            type: string
+          description: Headers the PUT must carry exactly (Content-Type)
+        expiresAt:
+          type: string
+          format: date-time
+    Attachment:
+      type: object
+      required: [id, ownerType, ownerId, name, mime, size, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerType:
+          $ref: '#/components/schemas/FileOwnerType'
+        ownerId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        mime:
+          type: string
+        size:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          $ref: '#/components/schemas/UserBrief'
+    AttachmentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+    StatusList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [status, label]
+            properties:
+              status:
+                $ref: '#/components/schemas/StoryStatus'
+              label:
+                type: string
+              gate:
+                type: integer
+                description: The gate a story crosses to enter this status; absent for Idea
+
+    StoryMove:
+      type: object
+      required: [toStatus]
+      properties:
+        toStatus:
+          $ref: '#/components/schemas/StoryStatus'
+        comment:
+          type: string
+          maxLength: 20000
+          description: Why; required to move back (FR-3.2.7)
+
+    Approval:
+      type: object
+      required: [id, gate, story, fromStatus, toStatus, state, requestedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        gate:
+          type: integer
+        story:
+          $ref: '#/components/schemas/StoryBrief'
+        fromStatus:
+          $ref: '#/components/schemas/StoryStatus'
+        toStatus:
+          $ref: '#/components/schemas/StoryStatus'
+        state:
+          type: string
+          enum: [pending, approved, rejected, cancelled, self_approved]
+        requestedBy:
+          $ref: '#/components/schemas/UserBrief'
+        requestedVia:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        owner:
+          $ref: '#/components/schemas/UserBrief'
+        decidedBy:
+          $ref: '#/components/schemas/UserBrief'
+        decidedAt:
+          type: string
+          format: date-time
+        note:
+          type: string
+        blocked:
+          type: boolean
+        blockedBy:
+          type: array
+          description: Stories not yet Done that block this one (FR-3.2.15)
+          items:
+            $ref: '#/components/schemas/StoryBrief'
+        canDecide:
+          type: boolean
+          description: The caller may approve or reject it
+
+    ApprovalList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Approval'
+
+    ApprovalDecision:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 2000
+
+    StoryRank:
+      type: object
+      description: Exactly one of `before`, `after` or `to`
+      properties:
+        before:
+          type: string
+          description: A story (number, ID or UUID) in the same list to sit right above
+        after:
+          type: string
+          description: A story in the same list to sit right under
+        to:
+          type: string
+          enum: [top, bottom]
+
+    StoryPlan:
+      type: object
+      properties:
+        sprintId:
+          type: string
+          format: uuid
+          description: The sprint; null or absent for the backlog
+        after:
+          type: string
+          description: A story in the new list to sit right under, or `top`; without it, the bottom
+
+    SprintState:
+      type: string
+      enum: [planned, active, closed]
+
+    Sprint:
+      type: object
+      required: [id, cycleId, number, title, slug, planId, state, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cycleId:
+          type: string
+          format: uuid
+          description: The cycle doc this sprint comes from
+        number:
+          type: integer
+          description: The cycle's number (Cycle 14)
+        title:
+          type: string
+          description: The cycle doc's title
+        slug:
+          type: string
+        planId:
+          type: string
+          format: uuid
+        state:
+          $ref: '#/components/schemas/SprintState'
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        goal:
+          type: string
+        ratified:
+          type: boolean
+          description: The cycle doc is Ratified, so the sprint may start
+        changedSinceRatified:
+          type: boolean
+          description: The cycle doc was ratified, then edited back to Draft; the sprint goes on (FR-2.6.10)
+        daysLeft:
+          type: integer
+          description: Days from today (project time) to the end date; absent once closed or without an end date
+        done:
+          type: integer
+          description: Stories Done in the sprint
+        total:
+          type: integer
+          description: Stories in the sprint; for a closed sprint, as it stood at close
+        closeDefault:
+          type: string
+          format: uuid
+          description: The plan's next Planned sprint, where Close sends open stories by default; absent means the backlog
+        canManage:
+          type: boolean
+          description: The caller may Start and Close it (Owner or Admin)
+        version:
+          type: integer
+          format: int64
+
+    Burndown:
+      type: object
+      required: [sprintId, zone, scope, points, frozen, summary]
+      properties:
+        sprintId:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        zone:
+          type: string
+          description: The time zone the days are counted in
+        scope:
+          type: integer
+          description: Open stories when the sprint started; the ideal line runs from here to 0 at the end date
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/BurndownPoint'
+        frozen:
+          type: boolean
+          description: The sprint is closed and this is the burndown as it stood at close
+        summary:
+          $ref: '#/components/schemas/SprintSummary'
+
+    BurndownPoint:
+      type: object
+      required: [day, open, added]
+      properties:
+        day:
+          type: string
+          format: date
+        open:
+          type: integer
+          description: Stories open at the end of the day
+        added:
+          type: integer
+          description: Stories that joined the sprint that day, after it started
+
+    SprintSummary:
+      type: object
+      required: [done]
+      properties:
+        done:
+          type: integer
+        carried:
+          type: integer
+          description: Sent to another sprint at close
+        returned:
+          type: integer
+          description: Sent back to the backlog at close
+        readyToDoneDays:
+          type: number
+          description: The average days from Ready to Done of the stories done in this sprint
+
+    SprintReport:
+      type: object
+      required: [id, kind, title, slug, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [kickoff, daily, review]
+        title:
+          type: string
+        slug:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        author:
+          $ref: '#/components/schemas/UserBrief'
+
+    SprintReportList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SprintReport'
+
+    Velocity:
+      type: object
+      required: [planId, items, average]
+      properties:
+        planId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VelocityBar'
+        average:
+          type: number
+
+    VelocityBar:
+      type: object
+      required: [sprintId, number, title, done]
+      properties:
+        sprintId:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        title:
+          type: string
+        end:
+          type: string
+          format: date
+        done:
+          type: integer
+
+    SprintClose:
+      type: object
+      required: [placements]
+      properties:
+        placements:
+          type: array
+          items:
+            $ref: '#/components/schemas/SprintPlacement'
+
+    SprintPlacement:
+      type: object
+      required: [story]
+      properties:
+        story:
+          type: string
+          description: A story in the sprint that is not Done (number, ID or UUID)
+        sprintId:
+          type: string
+          format: uuid
+          description: A sprint that is not closed; absent or null for the backlog
+
+    BoardPrefs:
+      type: object
+      required: [swimlanes]
+      properties:
+        swimlanes:
+          type: boolean
+
+    SprintList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sprint'
+
+    SavedFilterQuery:
+      type: object
+      description: The same filters as the story list (FR-3.3.3); label, assignee and tactic take IDs, names or `none`
+      properties:
+        status:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoryStatus'
+        priority:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoryPriority'
+        label:
+          type: array
+          items:
+            type: string
+        assignee:
+          type: array
+          items:
+            type: string
+        tactic:
+          type: array
+          items:
+            type: string
+        q:
+          type: string
+          maxLength: 200
+
+    SavedFilter:
+      type: object
+      required: [id, name, query]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        query:
+          $ref: '#/components/schemas/SavedFilterQuery'
+        createdBy:
+          $ref: '#/components/schemas/UserBrief'
+
+    SavedFilterList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedFilter'
+
+    SavedFilterCreate:
+      type: object
+      required: [name, query]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        query:
+          $ref: '#/components/schemas/SavedFilterQuery'
+
+    SavedFilterPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        query:
+          $ref: '#/components/schemas/SavedFilterQuery'
+
+    MoveResult:
+      type: object
+      required: [story]
+      properties:
+        story:
+          $ref: '#/components/schemas/Story'
+        approval:
+          $ref: '#/components/schemas/Approval'
+
+    StoryStatus:
+      type: string
+      description: The seven fixed statuses, in order (FR-3.2.1)
+      enum: [idea, refining, ready, specifying, implementing, review, done]
+
+    StoryPriority:
+      type: string
+      enum: [urgent, high, medium, low]
+
+    Label:
+      type: object
+      required: [id, name, color]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        color:
+          type: string
+          description: '#rrggbb'
+
+    LabelList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+
+    LabelWrite:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+
+    DocLinkRef:
+      type: object
+      description: A wiki doc a story links to, with its state, so an archived or deleted one is marked (FR-3.1.8)
+      required: [id, title, state]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        slug:
+          type: string
+        state:
+          type: string
+          enum: [active, archived, deleted]
+
+    StoryBrief:
+      type: object
+      description: Another story as a link shows it; `title` is absent once it is erased (FR-3.1.11)
+      required: [id, number, ref, state]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        ref:
+          type: string
+          description: The story ID with the current key, such as ALPHA-13
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/StoryStatus'
+        state:
+          type: string
+          enum: [active, deleted]
+
+    StoryLink:
+      type: object
+      required: [id, kind, story]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          description: Read from this story's side; "blocked_by" is the other side of "blocks" (FR-3.1.6)
+          enum: [blocks, blocked_by, relates]
+        story:
+          $ref: '#/components/schemas/StoryBrief'
+
+    StoryLinkCreate:
+      type: object
+      required: [kind, to]
+      properties:
+        kind:
+          type: string
+          enum: [blocks, blocked_by, relates]
+        to:
+          type: string
+          description: The other story's number, ID (ALPHA-13) or UUID
+
+    Subtask:
+      type: object
+      required: [id, title, done]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        assignee:
+          $ref: '#/components/schemas/UserBrief'
+        done:
+          type: boolean
+
+    SubtaskCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        assigneeId:
+          type: string
+          format: uuid
+
+    SubtaskPatch:
+      type: object
+      description: >-
+        JSON Merge Patch: `title`, `assigneeId` (null clears), `done`, and `after` (a sub-task ID, or `top`).
+      additionalProperties: true
+
+    Story:
+      type: object
+      required: [id, number, ref, title, status, priority, labels, version, state, createdAt, updatedAt,
+                 subtasksDone, subtasksTotal, blocked, canEdit, canDelete]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        ref:
+          type: string
+          description: '`<KEY>-<n>` with the current key (FR-3.1); old keys still resolve (FR-3.1.12)'
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/StoryStatus'
+        sprintId:
+          type: string
+          format: uuid
+          description: Absent when the story is in the backlog
+        rank:
+          type: string
+          description: Its order key in the backlog or its sprint
+        assignee:
+          $ref: '#/components/schemas/UserBrief'
+        priority:
+          $ref: '#/components/schemas/StoryPriority'
+        dueDate:
+          type: string
+          format: date
+        overdue:
+          type: boolean
+          description: Past its due date and not Done (FR-3.1.2)
+        tactic:
+          $ref: '#/components/schemas/DocLinkRef'
+        labels:
+          type: array
+          items:
+            $ref: '#/components/schemas/Label'
+        reporter:
+          $ref: '#/components/schemas/UserBrief'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        lastEditor:
+          $ref: '#/components/schemas/UserBrief'
+        lastEditVia:
+          type: string
+          description: The token's name when the last change came through one
+        version:
+          type: integer
+          format: int64
+        state:
+          type: string
+          enum: [active, deleted]
+        deletedAt:
+          type: string
+          format: date-time
+        subtasksDone:
+          type: integer
+        subtasksTotal:
+          type: integer
+          description: '"done of total" on cards and rows (FR-3.1.4)'
+        blocked:
+          type: boolean
+          description: A story that blocks this one is not Done (FR-3.1.7)
+        subtasks:
+          type: array
+          description: In order; on a single story only
+          items:
+            $ref: '#/components/schemas/Subtask'
+        links:
+          type: array
+          description: On a single story only
+          items:
+            $ref: '#/components/schemas/StoryLink'
+        mentionedIn:
+          type: array
+          description: On a single story only; docs whose body mentions it (FR-2.6.7, FR-3.6.1)
+          items:
+            $ref: '#/components/schemas/DocLinkRef'
+        description:
+          type: string
+          description: The description as Markdown; on a single story only (FR-3.7.4)
+        waiting:
+          $ref: '#/components/schemas/Approval'
+        canEdit:
+          type: boolean
+        canDelete:
+          type: boolean
+
+    StoryPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Story'
+        nextCursor:
+          type: string
+
+    StoryCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          description: Markdown
+        sprintId:
+          type: string
+          format: uuid
+          description: Into this sprint; without it the story goes to the backlog
+        after:
+          type: string
+          description: A story (number, ID or UUID) to sit right under, or `top`; without it, the bottom
+        assigneeId:
+          type: string
+          format: uuid
+        priority:
+          $ref: '#/components/schemas/StoryPriority'
+        labels:
+          type: array
+          items:
+            type: string
+            format: uuid
+        dueDate:
+          type: string
+          format: date
+        tacticId:
+          type: string
+          format: uuid
+
+    StoryPatch:
+      type: object
+      description: >-
+        JSON Merge Patch: `title`, `assigneeId`, `priority`, `labels` (label IDs), `dueDate` and `tacticId`; null
+        clears. Any other field is refused (FR-3.1.2).
+      additionalProperties: true
+
+    StoryActivity:
+      type: object
+      required: [id, kind, at, data]
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          description: >-
+            created, updated (data.changes), status (from, to), approval_requested, approved, rejected, cancelled,
+            self_approved, moved_back (comment), planned (sprint), ranked, deleted, restored, imported, subtask.*,
+            link.*
+        at:
+          type: string
+          format: date-time
+        actor:
+          $ref: '#/components/schemas/UserBrief'
+        via:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        story:
+          description: The story it is about; set in the project-wide list
+          allOf:
+            - $ref: '#/components/schemas/StoryBrief'
+
+    StorySummary:
+      type: object
+      required: [total, byStatus, byPriority]
+      properties:
+        total:
+          type: integer
+        byStatus:
+          type: object
+          description: Count per status; a status with none is 0
+          additionalProperties:
+            type: integer
+        byPriority:
+          type: object
+          description: Count per priority; a priority with none is 0
+          additionalProperties:
+            type: integer
+
+    StoryActivityPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoryActivity'
+        nextCursor:
+          type: string
+
+    Problem:
+      type: object
+      description: RFC 9457 problem details with a stable code clients switch on (TD-3 Auth and errors).
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          description: <base>/errors/<code>
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+          description: Stable, for example auth.required, role.forbidden, not_found, version.conflict
+        detail:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, code]
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+
+    Health:
+      type: object
+      required: [status, role]
+      properties:
+        status:
+          type: string
+          enum: [up]
+        role:
+          type: string
+          enum: [web, worker, all]
+
+    Me:
+      type: object
+      required: [id, handle, displayName, siteAdmin, bootstrap, csrfToken]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Absent meaning for the bootstrap admin, which has no user row; the nil UUID is sent
+        handle:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        avatarUrl:
+          type: string
+        siteAdmin:
+          type: boolean
+        bootstrap:
+          type: boolean
+          description: True for the break-glass admin from .env (FR-1.3)
+        csrfToken:
+          type: string
+          description: Send as X-CSRF-Token on cookie calls that change data
+        theme:
+          type: string
+          enum: [light, dark, system]
+        timeZone:
+          type: string
+
+    Role:
+      type: string
+      enum: [owner, admin, member, guest]
+
+    ProjectState:
+      type: string
+      enum: [active, archived, deletion_pending]
+
+    UserBrief:
+      type: object
+      required: [id, handle, displayName, deactivated]
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+        deactivated:
+          type: boolean
+          description: The account is disabled; its content stays under its name (FR-1.2.6)
+
+    MeUpdate:
+      type: object
+      properties:
+        handle:
+          type: string
+          pattern: '^[a-z0-9][a-z0-9._-]{1,31}$'
+        theme:
+          type: string
+          enum: [light, dark, system]
+        timeZone:
+          type: string
+
+    ProjectPrefs:
+      type: object
+      required: [lastTab]
+      properties:
+        lastTab:
+          type: string
+          enum: [wiki, task, agent, plugin, settings]
+
+    Project:
+      type: object
+      required: [key, name, state, timeZone, version, createdAt]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/ProjectState'
+        role:
+          $ref: '#/components/schemas/Role'
+        siteAdminView:
+          type: boolean
+          description: True when a site admin who is not a member is looking, read-only (FR-1.4.7)
+        lastTab:
+          type: string
+        timeZone:
+          type: string
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        archivedAt:
+          type: string
+          format: date-time
+        purgeAt:
+          type: string
+          format: date-time
+          description: When a project pending deletion is erased
+
+    ProjectSummary:
+      type: object
+      required: [key, name, state, role]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/ProjectState'
+        role:
+          $ref: '#/components/schemas/Role'
+        lastVisitedAt:
+          type: string
+          format: date-time
+
+    ProjectList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectSummary'
+
+    ProjectCreate:
+      type: object
+      required: [name, key]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        key:
+          type: string
+
+    ProjectUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        key:
+          type: string
+        timeZone:
+          type: string
+
+    ProjectDelete:
+      type: object
+      required: [confirmKey]
+      properties:
+        confirmKey:
+          type: string
+          description: The project key, typed to confirm (FR-1.6.3)
+
+    Member:
+      type: object
+      required: [user, role, addedAt]
+      properties:
+        user:
+          $ref: '#/components/schemas/UserBrief'
+        role:
+          $ref: '#/components/schemas/Role'
+        addedAt:
+          type: string
+          format: date-time
+        addedBy:
+          $ref: '#/components/schemas/UserBrief'
+
+    MemberList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+
+    MemberAdd:
+      type: object
+      required: [role]
+      description: Give a handle or an email
+      properties:
+        handle:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+
+    MemberAdded:
+      type: object
+      properties:
+        member:
+          $ref: '#/components/schemas/Member'
+        invite:
+          $ref: '#/components/schemas/Invite'
+
+    MemberRoleChange:
+      type: object
+      required: [role]
+      properties:
+        role:
+          $ref: '#/components/schemas/Role'
+
+    Invite:
+      type: object
+      required: [id, email, role, createdAt, expiresAt, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        invitedBy:
+          $ref: '#/components/schemas/UserBrief'
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [open, expired]
+
+    InviteList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invite'
+
+    Gate:
+      type: object
+      required: [gateNo]
+      properties:
+        gateNo:
+          type: integer
+        owner:
+          $ref: '#/components/schemas/UserBrief'
+
+    GateList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gate'
+
+    GateUpdate:
+      type: object
+      properties:
+        ownerUserId:
+          type: string
+          format: uuid
+          description: Leave out to clear the owner
+
+    Token:
+      type: object
+      required: [id, name, prefix, access, allProjects, projects, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        prefix:
+          type: string
+          description: The visible start, e.g. rox_ab12cd34 (FR-1.7.4)
+        access:
+          type: string
+          enum: [read, read_write]
+        allProjects:
+          type: boolean
+        projects:
+          type: array
+          items:
+            type: string
+          description: Project keys when allProjects is false
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: Absent for a token with no expiry, which the list flags (FR-1.7.5)
+        lastUsedAt:
+          type: string
+          format: date-time
+        expiresSoon:
+          type: boolean
+          description: Expires within 7 days by the server's clock; Profile names it in a warning (FR-1.7.10)
+
+    TokenList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Token'
+
+    TokenCreate:
+      type: object
+      required: [name, access, allProjects]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        expiresInDays:
+          type: integer
+          enum: [30, 90, 365]
+          description: Leave out for no expiry; the app preselects 90 (FR-1.7.5)
+        noExpiry:
+          type: boolean
+        access:
+          type: string
+          enum: [read, read_write]
+        allProjects:
+          type: boolean
+        projects:
+          type: array
+          items:
+            type: string
+
+    TokenCreated:
+      type: object
+      required: [token, secret]
+      properties:
+        token:
+          $ref: '#/components/schemas/Token'
+        secret:
+          type: string
+          description: The whole token, shown once
+
+    Notification:
+      type: object
+      required: [id, kind, createdAt, read]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        projectKey:
+          type: string
+        text:
+          type: string
+        link:
+          type: string
+          description: Where the notice points in the app, under the project's current key, e.g. /alpha/wiki/<id>?thread=<id>
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    NotificationList:
+      type: object
+      required: [items, unread, approvalsWaiting]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        unread:
+          type: integer
+        approvalsWaiting:
+          type: integer
+          description: Approvals waiting on me as gate owner, across my active projects (pma #168)
+
+    MarkRead:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        all:
+          type: boolean
+
+    AuditEntry:
+      type: object
+      required: [id, at, actorType, action]
+      properties:
+        id:
+          type: integer
+          format: int64
+        at:
+          type: string
+          format: date-time
+        actorType:
+          type: string
+          enum: [user, token, bootstrap, system]
+        actor:
+          $ref: '#/components/schemas/UserBrief'
+        viaToken:
+          type: string
+          description: The token's name when the action came through a token (FR-1.7.8)
+        action:
+          type: string
+        targetType:
+          type: string
+        targetId:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        sourceIp:
+          type: string
+
+    AuditPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+        nextCursor:
+          type: string
+
+    AdminUser:
+      type: object
+      required: [id, handle, displayName, siteAdmin, disabled, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        handle:
+          type: string
+        displayName:
+          type: string
+        email:
+          type: string
+        siteAdmin:
+          type: boolean
+        disabled:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminUserList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        siteAdmin:
+          type: boolean
+        disabled:
+          type: boolean
+
+    AdminProject:
+      type: object
+      required: [key, name, state, members, createdAt]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        state:
+          $ref: '#/components/schemas/ProjectState'
+        members:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminProjectList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminProject'
+    DocType:
+      type: string
+      enum: [pillar, strategy, tactic, plan, cycle, subdoc, free]
+
+    DocNode:
+      type: object
+      required: [id, area, type, title, slug, state, sortKey, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        parentId:
+          type: string
+          format: uuid
+          description: Absent at the root of an area
+        area:
+          type: string
+          enum: [chain, free]
+        type:
+          $ref: '#/components/schemas/DocType'
+        subdocKind:
+          type: string
+          enum: [brief, scope, team, risks, kickoff, daily, review]
+        number:
+          type: integer
+          description: Plan N, Cycle N or Daily NN
+        title:
+          type: string
+        slug:
+          type: string
+        status:
+          type: string
+          enum: [draft, ratified]
+          description: Chain docs only (FR-2.2.9)
+        state:
+          type: string
+          enum: [active, archived]
+        sortKey:
+          type: string
+          description: Order among siblings; compare as bytes
+        version:
+          type: integer
+          format: int64
+
+    DocTree:
+      type: object
+      required: [items, expanded]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocNode'
+        expanded:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    DocNodeList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocNode'
+
+    DocContentWrite:
+      type: object
+      required: [markdown, etag, skipped]
+      properties:
+        markdown:
+          type: string
+          description: The doc or story description after the merge, as a Markdown read returns it
+        etag:
+          type: string
+        skipped:
+          type: array
+          description: Blocks the merge left alone, and why
+          items:
+            type: object
+            required: [blockId, reason]
+            properties:
+              blockId:
+                type: string
+              reason:
+                type: string
+                enum: [block.gone, version.conflict]
+
+    DocVersion:
+      type: object
+      required: [id, kind, name, title, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [named, ratified, before_restore]
+        name:
+          type: string
+        note:
+          type: string
+        title:
+          type: string
+          description: The doc's title when the version was saved
+        createdBy:
+          $ref: '#/components/schemas/UserBrief'
+        createdVia:
+          type: string
+          description: The token's name when saved through a token
+        createdAt:
+          type: string
+          format: date-time
+
+    DocVersionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocVersion'
+
+    DocVersionContent:
+      type: object
+      required: [version, markdown]
+      properties:
+        version:
+          $ref: '#/components/schemas/DocVersion'
+        markdown:
+          type: string
+
+    VersionCreate:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        note:
+          type: string
+          maxLength: 2000
+
+    DocDiff:
+      type: object
+      required: [parts]
+      properties:
+        parts:
+          type: array
+          items:
+            type: object
+            required: [op, text]
+            properties:
+              op:
+                type: string
+                enum: [eq, ins, del]
+              text:
+                type: string
+
+    DocSnapshot:
+      type: object
+      required: [id, day, title, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        day:
+          type: string
+          format: date
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    DocSnapshotList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocSnapshot'
+
+    DocSnapshotContent:
+      type: object
+      required: [snapshot, markdown]
+      properties:
+        snapshot:
+          $ref: '#/components/schemas/DocSnapshot'
+        markdown:
+          type: string
+
+    BinItem:
+      type: object
+      description: A doc in Archive or Trash with what went with it, or a story in Trash (FR-3.1.10)
+      required: [id, kind, title, at, children]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [doc, story]
+        title:
+          type: string
+        slug:
+          type: string
+        ref:
+          type: string
+          description: A story's ID, such as ALPHA-12
+        at:
+          type: string
+          format: date-time
+          description: When it was archived or deleted
+        by:
+          $ref: '#/components/schemas/UserBrief'
+        children:
+          type: integer
+          description: How many docs under it went with it
+        purgeAt:
+          type: string
+          format: date-time
+          description: In Trash, when it is erased
+
+    BinList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BinItem'
+
+    DocIds:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          maxItems: 5000
+          items:
+            type: string
+            format: uuid
+
+    DocCrumb:
+      type: object
+      required: [id, title, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        slug:
+          type: string
+
+    Doc:
+      type: object
+      required: [id, area, type, title, slug, state, version, path, createdAt, updatedAt, canEdit]
+      properties:
+        id:
+          type: string
+          format: uuid
+        parentId:
+          type: string
+          format: uuid
+        area:
+          type: string
+          enum: [chain, free]
+        type:
+          $ref: '#/components/schemas/DocType'
+        subdocKind:
+          type: string
+          enum: [brief, scope, team, risks, kickoff, daily, review]
+        number:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        status:
+          type: string
+          enum: [draft, ratified]
+        state:
+          type: string
+          enum: [active, archived, deleted]
+          description: >-
+            `deleted` while the doc is in Trash: a link to it reads as deleted rather than breaking (FR-2.5.11); its
+            content is not served.
+        version:
+          type: integer
+          format: int64
+        path:
+          type: array
+          description: The ancestors, root first (FR-2.1.3)
+          items:
+            $ref: '#/components/schemas/DocCrumb'
+        owner:
+          $ref: '#/components/schemas/UserBrief'
+        lastEditor:
+          $ref: '#/components/schemas/UserBrief'
+        lastEditVia:
+          type: string
+          description: The token's name when the last change came through a token (FR-2.8.6)
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        ratifiedBy:
+          $ref: '#/components/schemas/UserBrief'
+        ratifiedAt:
+          type: string
+          format: date-time
+        draftedBy:
+          $ref: '#/components/schemas/UserBrief'
+        draftedAt:
+          type: string
+          format: date-time
+          description: When an edit returned the ratified doc to Draft, and by whom (FR-2.2.11)
+        archivedAt:
+          type: string
+          format: date-time
+        deletedAt:
+          type: string
+          format: date-time
+        canEdit:
+          type: boolean
+        canManage:
+          type: boolean
+          description: The caller is an Owner or Admin, who open Snapshots (FR-2.5.7)
+        canRatify:
+          type: boolean
+          description: The caller owns the gate that ratifies this doc (FR-2.2.10)
+        cycle:
+          $ref: '#/components/schemas/CycleFields'
+
+    DocCreate:
+      type: object
+      properties:
+        parentId:
+          type: string
+          format: uuid
+        root:
+          type: string
+          enum: [chain, free]
+          description: Where the doc goes when there is no parent
+        type:
+          $ref: '#/components/schemas/DocType'
+        title:
+          type: string
+          description: For a plan, an optional name after "Plan N"; for a cycle, the YYMMDD-slug after "Cycle N:"
+        markdown:
+          type: string
+          description: The body; without it the doc starts from its type's template (FR-2.2.1)
+        cycle:
+          $ref: '#/components/schemas/CycleFields'
+
+    DocUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        type:
+          $ref: '#/components/schemas/DocType'
+        cycle:
+          $ref: '#/components/schemas/CycleFields'
+
+    CycleFields:
+      type: object
+      description: >-
+        A cycle doc's dates and goal, which its sprint reads (FR-2.6.3). Cycles only. On update the object replaces all
+        three; a missing field clears it.
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        goal:
+          type: string
+          maxLength: 2000
+
+    DocTemplate:
+      type: object
+      required: [id, docType, label, markdown, edited]
+      properties:
+        id:
+          type: string
+          description: The doc type, or `subdoc-<kind>` for a cycle sub-doc, e.g. `cycle` or `subdoc-daily`.
+        docType:
+          $ref: '#/components/schemas/DocType'
+        subdocKind:
+          type: string
+          enum: [brief, scope, team, risks, kickoff, daily, review]
+        label:
+          type: string
+        markdown:
+          type: string
+        edited:
+          type: boolean
+          description: True when the project has its own copy; false for the built-in.
+        updatedBy:
+          $ref: '#/components/schemas/UserBrief'
+        updatedAt:
+          type: string
+          format: date-time
+    DocTemplateList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocTemplate'
+    DocTemplateUpdate:
+      type: object
+      required: [markdown]
+      properties:
+        markdown:
+          type: string
+          maxLength: 200000
+
+    CommentAnchor:
+      type: object
+      required: [blockId, start, end]
+      properties:
+        blockId:
+          type: string
+          format: uuid
+        start:
+          type: string
+          description: Yjs relative position (base64) of the first anchored character
+        end:
+          type: string
+          description: Yjs relative position (base64) just after the last
+    Comment:
+      type: object
+      required: [id, author, bodyMd, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/UserBrief'
+        bodyMd:
+          type: string
+        viaToken:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        editedAt:
+          type: string
+          format: date-time
+          description: Set once its author edits it
+    CommentThread:
+      type: object
+      required: [id, state, createdAt, comments]
+      properties:
+        id:
+          type: string
+          format: uuid
+        anchor:
+          $ref: '#/components/schemas/CommentAnchor'
+        quote:
+          type: string
+          description: The anchored text when the thread began
+        state:
+          type: string
+          enum: [open, resolved, detached]
+        createdBy:
+          $ref: '#/components/schemas/UserBrief'
+        createdAt:
+          type: string
+          format: date-time
+        resolvedBy:
+          $ref: '#/components/schemas/UserBrief'
+        resolvedAt:
+          type: string
+          format: date-time
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+    CommentThreadList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommentThread'
+    ThreadCreate:
+      type: object
+      required: [body]
+      properties:
+        anchor:
+          $ref: '#/components/schemas/CommentAnchor'
+        quote:
+          type: string
+          maxLength: 2000
+        body:
+          type: string
+          minLength: 1
+          maxLength: 20000
+    CommentCreate:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 20000
+
+    DocMove:
+      type: object
+      properties:
+        parentId:
+          type: string
+          format: uuid
+        root:
+          type: string
+          enum: [chain, free]
+        afterId:
+          type: string
+          format: uuid
+          description: The sibling to place it after; absent means first
+
+  parameters:
+    ImportId:
+      name: import
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    FileId:
+      name: file
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SprintId:
+      name: sprint
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    FilterId:
+      name: filter
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ApprovalId:
+      name: approval
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    StoryRef:
+      name: story
+      in: path
+      required: true
+      description: A story's number (142), ID with the current or an old key (ALPHA-142), or UUID
+      schema:
+        type: string
+    SubtaskId:
+      name: subtask
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LabelId:
+      name: label
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Key:
+      name: key
+      in: path
+      required: true
+      description: The project key; an old key resolves to the project with Deprecation and Link headers
+      schema:
+        type: string
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+    TemplateId:
+      name: template
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^(pillar|strategy|tactic|plan|cycle|free|subdoc-(brief|scope|team|risks|kickoff|daily|review))$'
+    VersionId:
+      name: version
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SnapshotId:
+      name: snapshot
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CommentId:
+      name: comment
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    ThreadId:
+      name: thread
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DocRef:
+      name: doc
+      in: path
+      required: true
+      description: A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5)
+      schema:
+        type: string
+  responses:
+    Problem:
+      description: >-
+        An error; switch on `code`, never on the message. Sent as application/problem+json; listed under
+        application/json too, so a client that accepts only JSON can still call operations with no body (204).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'

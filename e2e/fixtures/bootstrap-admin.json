@@ -1,0 +1,5 @@
+{
+  "user": "root",
+  "password": "t-vtlMpA7IBliPZpVU",
+  "note": "Test-only; its bcrypt hash is in deploy/compose.env"
+}

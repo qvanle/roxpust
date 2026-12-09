@@ -1,0 +1,19 @@
+.wrap { position: relative; }
+.trigger { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 180px; z-index: 30; padding: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); box-shadow: var(--shadow);
+}
+.menu button { display: block; width: 100%; text-align: left; padding: 6px 10px; border: 0; background: none; border-radius: var(--r-control); cursor: pointer; }
+.menu button:hover, .menu button:focus-visible { background: var(--subtle); }
+.danger { color: var(--danger-text); }
+.menu { min-width: 220px; box-shadow: var(--shadow-lg); }
+.menu button { font: inherit; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.menu .danger { color: var(--danger-text); }
+.heading { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-3); padding: 8px 10px 4px; }
+.sep { height: 1px; background: var(--border); margin: 4px 0; }
+.check { color: var(--text-2) !important; }
+.box { width: 14px; height: 14px; border: 1px solid var(--border-strong); border-radius: 3px; display: inline-grid; place-items: center; font-size: 10px; line-height: 1; color: var(--ink); }
+.iconTrigger { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--text-2); cursor: pointer; }
+.iconTrigger:hover { background: var(--subtle); color: var(--ink); }
+.iconTrigger:focus-visible { box-shadow: var(--focus); outline: none; }

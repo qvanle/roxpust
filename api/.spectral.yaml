@@ -1,0 +1,25 @@
+# API lint rules (TD-3 conventions). `make api` fails on warnings.
+extends: [[spectral:oas, recommended]]
+rules:
+  # this server URL is the production base; the root build serves the same paths without it
+  oas3-api-servers: off
+  info-contact: off
+  operation-operationId: error
+  operation-tags: error
+  rox-camel-case-properties:
+    description: Body fields are camelCase (TD-3)
+    severity: error
+    given: $..properties[*]~
+    then:
+      function: casing
+      functionOptions:
+        type: camel
+  rox-errors-are-problems:
+    description: Every 4xx and 5xx response is application/problem+json (TD-3)
+    severity: error
+    given: $.paths[*][*].responses[?(@property >= '400')]
+    then:
+      field: $ref
+      function: pattern
+      functionOptions:
+        match: '#/components/responses/Problem$'

@@ -1,0 +1,65 @@
+{
+  "realm": "test2",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 43200,
+  "clients": [
+    {
+      "clientId": "pma",
+      "name": "roxpust (local test stack)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "local-test-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "redirectUris": [
+        "http://localhost:8080/pma/login/oauth2/code/oidc",
+        "http://localhost:8080/login/oauth2/code/oidc"
+      ],
+      "webOrigins": [
+        "http://localhost:8080"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8080/pma/##http://localhost:8080/"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "email",
+        "roles",
+        "basic"
+      ],
+      "optionalClientScopes": [
+        "offline_access"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-0000000002a3",
+      "username": "member1",
+      "email": "member1@example.test",
+      "emailVerified": true,
+      "firstName": "Mai",
+      "lastName": "Member",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-QLZX2zGA0EzHcBWQ",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "duplicateEmailsAllowed": true,
+  "loginWithEmailAllowed": false
+}

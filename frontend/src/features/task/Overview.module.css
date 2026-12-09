@@ -1,0 +1,39 @@
+/* Task overview (design canvas: "Task: Overview"): sprint cards, then three cards, then recent activity. */
+.page { max-width: 1240px; margin: 0 auto; padding: var(--s5) var(--s5) 80px; display: flex; flex-direction: column; gap: 20px; }
+.heading { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.heading h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+.muted { color: var(--text-3); font-size: 13px; }
+.sprints { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-panel); padding: 20px; display: flex; flex-direction: column; gap: 12px; color: var(--ink); text-decoration: none; }
+a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); text-decoration: none; }
+.cardTop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sprintName { font-size: 16px; }
+.left { margin-left: auto; font-size: 13px; color: var(--text-2); }
+.goal { margin: 0; font-size: 13px; color: var(--text-2); }
+.badge { font-size: 11px; font-weight: 600; letter-spacing: .04em; border-radius: var(--r-pill); padding: 2px 8px; text-transform: uppercase; }
+.badge[data-tone="green"] { color: var(--st-green-t); background: var(--st-green-b); }
+.badge[data-tone="amber"] { color: var(--st-amber-t); background: var(--st-amber-b); text-transform: none; }
+.bar { display: flex; height: 10px; border-radius: var(--r-pill); overflow: hidden; background: var(--subtle); }
+.bar span[data-tone="green"], .legend i[data-tone="green"] { background: var(--st-green-d); }
+.bar span[data-tone="blue"], .legend i[data-tone="blue"] { background: var(--st-blue-d); }
+.bar span[data-tone="amber"], .legend i[data-tone="amber"] { background: var(--st-amber-d); }
+.bar span[data-tone="grey"], .legend i[data-tone="grey"] { background: var(--border-strong); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.count { margin-left: auto; color: var(--ink); font-weight: 500; }
+.h { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0; display: flex; align-items: center; gap: 8px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--subtle); font-size: 14px; }
+.list li:first-child { border-top: 0; }
+.list a { color: var(--ink); display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ref { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+.more { font-size: 13px; margin-top: auto; }
+.planned { width: 8px; height: 8px; border-radius: 50%; border: 1.5px dashed var(--st-blue-d); box-sizing: border-box; display: inline-block; }
+.warn { font-size: 13px; color: var(--st-amber-t); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.stats div { display: flex; flex-direction: column-reverse; }
+.stats dd { margin: 0; font-size: 26px; font-weight: 700; }
+.stats dd[data-tone="red"] { color: var(--danger-text); }
+.stats dt { font-size: 12px; color: var(--text-2); }

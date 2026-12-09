@@ -1,0 +1,56 @@
+/* Task calendar (design canvas "Task: Calendar"): toolbar, saved views, custom form, then a timeline or an agenda. */
+.page { max-width: none; padding: var(--s4) var(--s5) 80px; display: flex; flex-direction: column; gap: 14px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.title { margin: 0 8px; font-size: 20px; letter-spacing: -.01em; }
+.views { margin-left: auto; display: flex; gap: 2px; background: var(--subtle); border-radius: 8px; padding: 3px; flex-wrap: wrap; }
+.view { border: 0; background: none; padding: 6px 12px; border-radius: var(--r-control); font: inherit; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.view:hover { color: var(--ink); }
+.view[aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(28, 25, 23, .12); }
+.view:focus-visible { box-shadow: var(--focus); outline: none; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
+.muted { color: var(--text-3); font-size: 13px; }
+.chip { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--r-pill); background: var(--surface); overflow: hidden; }
+.chip button { border: 0; background: none; font: inherit; font-size: 12px; padding: 4px 10px; color: var(--ink); cursor: pointer; }
+.chip button + button { padding: 4px 8px 4px 2px; color: var(--text-3); }
+.legend { display: flex; gap: 14px; list-style: none; margin: 0 0 0 auto; padding: 0; color: var(--text-2); flex-wrap: wrap; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.swatchPlanned { width: 14px; height: 8px; border-radius: 3px; border: 1.5px dashed var(--text-2); }
+.custom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-panel); padding: 14px 16px; }
+.custom label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); }
+.custom input, .custom select { border: 1px solid var(--border-strong); border-radius: var(--r-control); padding: 6px 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; }
+.custom fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 12px; align-items: center; font-size: 13px; color: var(--ink); }
+.custom fieldset legend { font-size: 12px; color: var(--text-2); padding: 0 0 6px; float: left; width: 100%; }
+.custom fieldset label { flex-direction: row; align-items: center; gap: 4px; color: var(--ink); font-size: 13px; }
+.custom .name { margin-left: auto; }
+.timeline { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-panel); overflow-x: auto; }
+.grid { --lane: 130px; position: relative; min-width: 860px; }
+.cols { display: flex; border-bottom: 1px solid var(--border); }
+.colRow { flex: 1; display: flex; min-width: 0; }
+.col { flex-basis: 0; min-width: 0; padding: 8px 6px; font-size: 12px; color: var(--text-2); border-left: 1px solid var(--subtle); white-space: nowrap; overflow: hidden; }
+.col[data-weekend] { background: var(--canvas); }
+.col[data-now] { color: var(--ember); font-weight: 700; }
+.laneName { width: var(--lane); flex: none; box-sizing: border-box; padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--text-2); border-right: 1px solid var(--border); }
+.lane { display: flex; border-bottom: 1px solid var(--subtle); }
+.laneArea { flex: 1; position: relative; min-width: 0; }
+.item { position: absolute; height: 36px; }
+.bar { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 8px; font-size: 13px; color: var(--ink);
+  text-decoration: none; overflow: hidden; white-space: nowrap; box-sizing: border-box;
+  background: color-mix(in srgb, var(--plan) 14%, var(--surface)); border: 1.5px solid var(--plan); }
+.bar:hover { text-decoration: none; box-shadow: var(--shadow); }
+.bar[data-state="planned"] { border-style: dashed; }
+.bar[data-state="closed"] { background: var(--subtle); border: 1px dotted var(--border-strong); border-top-color: var(--plan); color: var(--text-2); }
+.bar[data-dragging] { box-shadow: var(--shadow-lg); }
+.barName { overflow: hidden; text-overflow: ellipsis; }
+.barDates { margin-left: auto; font-size: 12px; color: var(--text-2); padding-left: 8px; }
+.handle { position: absolute; top: 4px; bottom: 4px; width: 8px; border: 0; padding: 0; background: transparent; cursor: ew-resize; z-index: 2; border-radius: 4px; touch-action: none; }
+.handle[data-edge="start"] { left: -3px; }
+.handle[data-edge="end"] { right: -3px; }
+.item:hover .handle, .handle:focus-visible { background: color-mix(in srgb, var(--plan) 55%, transparent); }
+.handle:focus-visible { outline: none; box-shadow: var(--focus); }
+.today { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ember); pointer-events: none; }
+.empty { margin: 0; padding: 16px 20px; color: var(--text-3); font-size: 13px; }
+.agenda { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-panel); }
+.agenda li { display: grid; grid-template-columns: 140px 14px minmax(0, auto) 1fr auto; gap: 12px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--subtle); font-size: 14px; }
+.agenda li:first-child { border-top: 0; }
+.agenda time { color: var(--text-2); }

@@ -1,0 +1,17 @@
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  max-width: 100%;
+}
+.name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.size { color: var(--text-3); font-size: 12px; }
+.remove { background: none; border: 0; color: var(--text-3); cursor: pointer; font: inherit; font-size: 12px; }
+.remove:hover { color: var(--danger-text); }
+.image { max-width: 100%; border-radius: var(--r-control); display: block; }
+.picker { display: inline-flex; align-items: center; gap: var(--s2); }
+.error { color: var(--danger-text); font-size: 12px; }

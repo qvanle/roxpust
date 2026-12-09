@@ -1,0 +1,15 @@
+{
+ "parts": [
+  {
+   "title": "Notes",
+   "markdown": "Ghi chú chung của dự án.\n\nĐường đi khó, không khó vì ngăn sông cách núi mà khó vì lòng người ngại núi e sông.\n\n![ảnh đính kèm](attachment:00000000-0000-4000-8000-0000000000aa)\n\n:::file {\"attachmentId\":\"00000000-0000-4000-8000-0000000000aa\",\"name\":\"báo cáo.pdf\"}\n:::\n"
+  },
+  {
+   "title": "Meeting 1",
+   "markdown": "## Cuộc họp\n\n1. Rà soát sổ tay\n2. Phân công\n"
+  }
+ ],
+ "images": {
+  "00000000-0000-4000-8000-0000000000aa": "photo.png"
+ }
+}

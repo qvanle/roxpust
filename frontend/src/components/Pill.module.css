@@ -1,0 +1,15 @@
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px;
+  border-radius: var(--r-pill); font-size: 13px; font-weight: 500; white-space: nowrap;
+  color: var(--st-grey-t); background: var(--st-grey-b);
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.green { color: var(--st-green-t); background: var(--st-green-b); }
+.green .dot { background: var(--st-green-d); }
+.blue { color: var(--st-blue-t); background: var(--st-blue-b); }
+.blue .dot { background: var(--st-blue-d); }
+.ember { color: var(--st-ember-t); background: var(--st-ember-b); }
+.amber { color: var(--st-amber-t); background: var(--st-amber-b); }
+.amber .dot { background: var(--st-amber-d); }
+.red { color: var(--st-red-t); background: var(--st-red-b); }
+.grey { color: var(--st-grey-t); background: var(--st-grey-b); }

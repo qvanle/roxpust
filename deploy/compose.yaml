@@ -1,0 +1,91 @@
+# The local stack: `make up` builds and starts it, `make down` removes it with its data.
+# Ports on this machine: 8080 app, 9090 management, 8081 Keycloak, 5432 Postgres, 9000/9001 MinIO, 7700 Meilisearch.
+name: roxpust
+
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 60
+
+services:
+  postgres:
+    image: postgres:16
+    # not UTC on purpose: the app must set UTC on its own sessions
+    command: postgres -c timezone=Asia/Ho_Chi_Minh
+    environment:
+      POSTGRES_DB: roxpust
+      POSTGRES_USER: ${ROX_DB_USER}
+      POSTGRES_PASSWORD: ${ROX_DB_PASSWORD}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      <<: *health
+      # over TCP: the socket answers while the first start is still creating the database
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${ROX_DB_USER} -d roxpust"]
+
+  minio:
+    # Stands in for R2 (card #221). Docker Hub stopped serving minio/minio; Chainguard's build is the same server
+    # (distroless: no shell, so no healthcheck; the app makes its private bucket on first use and answers 503
+    # storage.unavailable until storage is up). Browsers PUT and GET here with signed URLs, so it allows the app's origin.
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: roxpust
+      MINIO_ROOT_PASSWORD: roxpust-local-minio
+      MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:8080
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: [miniodata:/data]
+
+  meilisearch:
+    # search (card #222); 512 MiB as P0 measured: 256 was killed on a full re-index
+    image: getmeili/meilisearch:v1.60.0
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${ROX_SEARCH_KEY}
+      MEILI_NO_ANALYTICS: "true"
+    mem_limit: 512m
+    ports: ["127.0.0.1:7700:7700"]
+    volumes: [meilidata:/meili_data]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7700/health | grep -q available"]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin-local
+      KC_HTTP_PORT: "8081"
+      KC_HOSTNAME: http://keycloak.localhost:8081
+      KC_HEALTH_ENABLED: "true"
+    ports: ["127.0.0.1:8081:8081"]
+    volumes:
+      - ./keycloak/realm-test.json:/opt/keycloak/data/import/realm-test.json:ro
+      - ./keycloak/realm-test2.json:/opt/keycloak/data/import/realm-test2.json:ro   # a second issuer
+    networks:
+      default:
+        aliases: [keycloak.localhost]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+
+  roxpust:
+    build: {context: .., args: {ROX_BASE_PATH: "${ROX_BASE_PATH}"}}
+    env_file: [compose.env]
+    environment:
+      ROX_BASE_PATH: ${ROX_BASE_PATH}
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:9090:9090"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+      minio: {condition: service_started}
+      meilisearch: {condition: service_healthy}
+    healthcheck:
+      <<: *health
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9090 && printf 'GET /api/actuator/health/readiness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"up\"' <&3"]
+
+volumes:
+  pgdata:
+  miniodata:
+  meilidata:

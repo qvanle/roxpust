@@ -1,0 +1,16 @@
+[package]
+name = "markdown-spike"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+yrs = "0.28"
+serde_json = { version = "1", features = ["preserve_order"] }
+base64 = "0.22"
+regex = "1"
+
+[profile.release]
+debug = false
+
+[workspace]

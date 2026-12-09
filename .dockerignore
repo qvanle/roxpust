@@ -1,0 +1,15 @@
+# only what the image build needs
+*
+!Cargo.toml
+!Cargo.lock
+!build.rs
+!src
+!migrations
+!api
+!assets/fonts
+!package.json
+!package-lock.json
+!frontend
+!helper/src/markdown.ts
+frontend/node_modules
+frontend/dist

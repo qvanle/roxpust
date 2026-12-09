@@ -1,0 +1,18 @@
+target/
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+e2e/report/
+e2e/test-results/
+playwright-report/
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# local tools and OS files
+.serena/
+.DS_Store
+*.log
+example/roxpro

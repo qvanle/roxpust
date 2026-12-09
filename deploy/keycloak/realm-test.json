@@ -1,0 +1,193 @@
+{
+  "realm": "test",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 43200,
+  "clients": [
+    {
+      "clientId": "pma",
+      "name": "roxpust (local test stack)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "local-test-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "redirectUris": [
+        "http://localhost:8080/pma/login/oauth2/code/oidc",
+        "http://localhost:8080/login/oauth2/code/oidc"
+      ],
+      "webOrigins": [
+        "http://localhost:8080"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:8080/pma/##http://localhost:8080/"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "profile",
+        "email",
+        "roles",
+        "basic"
+      ],
+      "optionalClientScopes": [
+        "offline_access"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000a1",
+      "username": "owner1",
+      "email": "owner1@example.test",
+      "emailVerified": true,
+      "firstName": "Olivia",
+      "lastName": "Owner",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-Ir1TMZmdH22e4ICg",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a2",
+      "username": "admin1",
+      "email": "admin1@example.test",
+      "emailVerified": true,
+      "firstName": "Adam",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-jqhvrqt1Y_P-XlMr",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a3",
+      "username": "member1",
+      "email": "member1@example.test",
+      "emailVerified": true,
+      "firstName": "Mai",
+      "lastName": "Member",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-hExPtXf3mRf_5zh0",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a4",
+      "username": "guest1",
+      "email": "guest1@example.test",
+      "emailVerified": true,
+      "firstName": "Gia",
+      "lastName": "Guest",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-jR7Yyx3pE3_Yl736",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a5",
+      "username": "outsider",
+      "email": "outsider@example.test",
+      "emailVerified": true,
+      "firstName": "Oscar",
+      "lastName": "Outsider",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-IkrTQFbjT7G8FgO-",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a6",
+      "username": "siteadmin",
+      "email": "siteadmin@example.test",
+      "emailVerified": true,
+      "firstName": "Sam",
+      "lastName": "Siteadmin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-MwbfgN8zx4zFMLF8",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a7",
+      "username": "newcomer",
+      "email": "newcomer@example.test",
+      "emailVerified": true,
+      "firstName": "Nam",
+      "lastName": "Newcomer",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-KpZTKI7q56xglOf8",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a8",
+      "username": "other1",
+      "email": "other1@other.test",
+      "emailVerified": true,
+      "firstName": "Otto",
+      "lastName": "Other",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-sCn6qNpZ_x14g3YH",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a9",
+      "username": "twin1",
+      "email": "member1@example.test",
+      "emailVerified": true,
+      "firstName": "Twin",
+      "lastName": "One",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "t-OX8oVXBi5dG3DsCw",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "duplicateEmailsAllowed": true,
+  "loginWithEmailAllowed": false
+}
