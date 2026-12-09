@@ -85,7 +85,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
       - run: helm lint charts/roxpust --set database.password=ci
       - run: helm template roxpust charts/roxpust --set database.password=ci > rendered.yaml
       - run: helm template roxpust charts/roxpust --set mode=split --set database.password=ci > /dev/null
