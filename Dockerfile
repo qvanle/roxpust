@@ -1,7 +1,7 @@
 # One image for any base path: the frontend is built with relative URLs and the server writes <base href> into each
 # page, so ROX_BASE_PATH is set when the container starts (default /).
 
-FROM node:22-alpine AS frontend
+FROM node:26-alpine AS frontend
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY frontend/package.json frontend/
