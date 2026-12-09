@@ -68,6 +68,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change my password
+         * @description For accounts that sign in with a password, from a browser session; tokens get 403. Ends my other sessions. A wrong current password is 422 `password.wrong`; a new one under 10 or over 200 characters is 422 `password.weak`; an account with no password is 422 `password.none`.
+         */
+        post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/prefs/{key}": {
         parameters: {
             query?: never;
@@ -486,6 +506,46 @@ export interface paths {
          * @description Site admins and the bootstrap admin only; tokens get 403. Disabling ends the user's sessions and tokens at once.
          */
         patch: operations["updateUser"];
+        trace?: never;
+    };
+    "/v1/admin/users/{userId}/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A one-time link that sets a new password
+         * @description Site admins only; tokens get 403. The link works once, for 24 hours; hand it to the person. 422 `password.none` for an account that signs in through the provider only, and `auth.local_off` when password accounts are off.
+         */
+        post: operations["createPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A one-time link that makes a password account for an email
+         * @description Site admins only; tokens get 403. The link works once, for 7 days; hand it to the person. Project invites waiting for that email are accepted when the account is made. 409 `email.taken` when the email has an account, 422 `email.invalid`, and 422 `auth.local_off` when password accounts are off.
+         */
+        post: operations["createAccountInvite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/admin/projects": {
@@ -2663,6 +2723,21 @@ export interface components {
             /** @enum {string} */
             theme?: "light" | "dark" | "system";
             timeZone?: string;
+            /** @description True when the account signs in with a password, so it can change it */
+            password?: boolean;
+        };
+        PasswordChange: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        AccountInviteCreate: {
+            email: string;
+        };
+        SignInLink: {
+            /** @description Works once; anyone holding it can use it */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         /** @enum {string} */
         Role: "owner" | "admin" | "member" | "guest";
@@ -2885,6 +2960,8 @@ export interface components {
             lastLoginAt?: string;
             /** Format: date-time */
             createdAt: string;
+            /** @description True when the account signs in with a password */
+            password?: boolean;
         };
         AdminUserList: {
             items: components["schemas"]["AdminUser"][];
@@ -3323,6 +3400,30 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Changed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
         };
     };
     putProjectPrefs: {
@@ -3971,6 +4072,58 @@ export interface operations {
             };
             403: components["responses"]["Problem"];
             404: components["responses"]["Problem"];
+        };
+    };
+    createPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["parameters"]["UserId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInLink"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            404: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
+        };
+    };
+    createAccountInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountInviteCreate"];
+            };
+        };
+        responses: {
+            /** @description The link */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInLink"];
+                };
+            };
+            403: components["responses"]["Problem"];
+            409: components["responses"]["Problem"];
+            422: components["responses"]["Problem"];
         };
     };
     listAllProjects: {

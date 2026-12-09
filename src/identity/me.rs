@@ -23,6 +23,7 @@ struct User {
     avatar_url: Option<String>,
     theme: String,
     time_zone: Option<String>,
+    password: bool,
 }
 
 async fn view(state: &AppState, actor: &Actor, session: Option<&Session>) -> Result<Me> {
@@ -42,14 +43,17 @@ async fn view(state: &AppState, actor: &Actor, session: Option<&Session>) -> Res
             avatar_url: None,
             theme: None,
             time_zone: None,
+            password: None,
         });
     };
-    let user: User =
-        sqlx::query_as("select handle::text, display_name, email::text, avatar_url, theme, time_zone from users where id = $1")
-            .bind(id)
-            .fetch_optional(&state.pool)
-            .await?
-            .ok_or_else(ApiError::auth_required)?;
+    let user: User = sqlx::query_as(
+        "select handle::text, display_name, email::text, avatar_url, theme, time_zone, password_hash is not null as password
+         from users where id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&state.pool)
+    .await?
+    .ok_or_else(ApiError::auth_required)?;
     Ok(Me {
         id,
         handle: user.handle,
@@ -61,6 +65,7 @@ async fn view(state: &AppState, actor: &Actor, session: Option<&Session>) -> Res
         avatar_url: user.avatar_url,
         theme: user.theme.parse::<MeTheme>().ok(),
         time_zone: user.time_zone,
+        password: Some(user.password),
     })
 }
 
@@ -137,4 +142,42 @@ pub async fn sign_out_everywhere(
     }
     let (name, value) = session::clear_cookie(&state.config);
     Ok((StatusCode::NO_CONTENT, [(name, value)]).into_response())
+}
+
+/// `POST /v1/me/password`: checks the current password, sets the new one and ends my other sessions.
+pub async fn change_password(
+    State(state): State<AppState>,
+    actor: Actor,
+    session: Option<Extension<Session>>,
+    StrictJson(change): StrictJson<crate::api::PasswordChange>,
+) -> Result<StatusCode> {
+    actor.require_not_token()?;
+    let (Some(id), Some(session)) = (actor.user_id, session) else {
+        return Err(ApiError::forbidden().detail(NO_PROFILE));
+    };
+    let hash: Option<String> = sqlx::query_scalar("select password_hash from users where id = $1")
+        .bind(id)
+        .fetch_one(&state.pool)
+        .await?;
+    if hash.is_none() {
+        return Err(ApiError::rule("password.none").detail("This account signs in through the provider"));
+    }
+    if !super::password::verify(hash, change.current_password).await? {
+        return Err(ApiError::rule("password.wrong").detail("The current password is wrong"));
+    }
+    if let Some(why) = super::password::weakness(&change.new_password) {
+        return Err(ApiError::rule("password.weak").detail(why));
+    }
+    let hash = super::password::hash(change.new_password).await?;
+    let mut db = state.pool.acquire().await?;
+    super::password::set_password(&mut db, id, &hash, state.clock.now()).await?;
+    sqlx::query("delete from sessions where user_id = $1 and id <> $2")
+        .bind(id)
+        .bind(session.id)
+        .execute(&mut *db)
+        .await?;
+    audit::Entry::new(Some(&actor), "user.password_changed")
+        .record(&mut *db)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }

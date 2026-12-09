@@ -19,7 +19,7 @@ use uuid::Uuid;
 type Params = Query<HashMap<String, String>>;
 
 /// A path of this app, never another site.
-fn safe_return(value: Option<&String>) -> &str {
+pub(super) fn safe_return(value: Option<&String>) -> &str {
     match value {
         Some(v) if v.starts_with('/') && !v.starts_with("//") && !v.contains(['\\', '\r', '\n']) => v,
         _ => "/",
@@ -48,7 +48,7 @@ pub async fn error_page(State(state): State<AppState>, Query(query): Params) -> 
 }
 
 /// The session of the request, or a new anonymous one with its cookie.
-async fn session_for(state: &AppState, headers: &HeaderMap) -> Result<(Session, Option<axum::http::HeaderValue>)> {
+pub(super) async fn session_for(state: &AppState, headers: &HeaderMap) -> Result<(Session, Option<axum::http::HeaderValue>)> {
     if let Some(session) = session::load(state, headers).await? {
         return Ok((session, None));
     }
@@ -57,13 +57,14 @@ async fn session_for(state: &AppState, headers: &HeaderMap) -> Result<(Session, 
     Ok((session, Some(cookie)))
 }
 
-fn with_cookie(mut response: Response, cookie: Option<axum::http::HeaderValue>) -> Response {
+pub(super) fn with_cookie(mut response: Response, cookie: Option<axum::http::HeaderValue>) -> Response {
     if let Some(value) = cookie {
         response.headers_mut().insert(axum::http::header::SET_COOKIE, value);
     }
     response
 }
 
+/// Straight to the provider: `/auth/sso`, and `/auth/login` when there are no password accounts.
 pub async fn login(State(state): State<AppState>, Query(query): Params, headers: HeaderMap) -> Result<Response> {
     let Some(oidc) = &state.config.oidc else {
         return Ok(failure_page(&state, StatusCode::SERVICE_UNAVAILABLE, "not_configured"));

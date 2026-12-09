@@ -24,12 +24,27 @@ pub struct Config {
     pub trusted_proxies: Vec<IpAddr>,
     /// `None` when no provider is set.
     pub oidc: Option<Oidc>,
+    /// Email and password accounts, alongside or instead of the provider.
+    pub local: Option<LocalAuth>,
     /// The break-glass admin; `None` when not set.
     pub bootstrap: Option<Bootstrap>,
     /// Object storage for files; `None` when `ROX_STORAGE_ENDPOINT` is not set, and file calls answer 503.
     pub storage: Option<StorageConfig>,
     /// Meilisearch; `None` when `ROX_SEARCH_URL` is not set, and search answers 503.
     pub search: Option<SearchConfig>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Signup {
+    /// Only people a site admin invites get an account.
+    Invite,
+    /// Anyone who reaches the sign-in page can make an account.
+    Open,
+}
+
+#[derive(Debug)]
+pub struct LocalAuth {
+    pub signup: Signup,
 }
 
 pub struct SearchConfig {
@@ -182,7 +197,19 @@ impl Config {
                 indexer: get("ROX_SEARCH_INDEXER", "true") != "false",
             })
         };
+        let local = match get("ROX_AUTH_LOCAL", "true").as_str() {
+            "true" => Some(LocalAuth {
+                signup: match get("ROX_AUTH_SIGNUP", "invite").as_str() {
+                    "invite" => Signup::Invite,
+                    "open" => Signup::Open,
+                    _ => return Err("ROX_AUTH_SIGNUP is not invite or open".into()),
+                },
+            }),
+            "false" => None,
+            _ => return Err("ROX_AUTH_LOCAL is not true or false".into()),
+        };
         Ok(Config {
+            local,
             storage,
             search,
             cookie_secure: get("ROX_COOKIE_SECURE", "true") != "false",

@@ -33,13 +33,18 @@ pub fn assert_schema(name: &str, body: &Value) {
     assert!(errors.is_empty(), "{name}: {errors:?} in {body}");
 }
 
-/// The tests serve the app under /pma unless they set ROX_BASE_PATH: it proves a sub-path works.
+/// The tests serve the app under /pma unless they set ROX_BASE_PATH: it proves a sub-path works. Password accounts
+/// are off unless a test sets ROX_AUTH_LOCAL, as on the e2e stack, which signs in through its provider.
 pub fn config(vars: &[(&str, &str)]) -> Config {
     Config::from_env(|name| {
         vars.iter()
             .find(|(n, _)| *n == name)
             .map(|(_, v)| v.to_string())
-            .or_else(|| (name == "ROX_BASE_PATH").then(|| "/pma".to_string()))
+            .or(match name {
+                "ROX_BASE_PATH" => Some("/pma".to_string()),
+                "ROX_AUTH_LOCAL" => Some("false".to_string()),
+                _ => None,
+            })
     })
     .unwrap()
 }

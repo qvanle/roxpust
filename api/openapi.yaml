@@ -104,6 +104,28 @@ paths:
       responses:
         '204':
           description: Every session ended
+  /v1/me/password:
+    post:
+      operationId: changePassword
+      tags: [me]
+      summary: Change my password
+      description: >-
+        For accounts that sign in with a password, from a browser session; tokens get 403. Ends my other sessions.
+        A wrong current password is 422 `password.wrong`; a new one under 10 or over 200 characters is 422
+        `password.weak`; an account with no password is 422 `password.none`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+      responses:
+        '204':
+          description: Changed
+        '403':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
   /v1/me/prefs/{key}:
     put:
       operationId: putProjectPrefs
@@ -644,6 +666,58 @@ paths:
         '403':
           $ref: '#/components/responses/Problem'
         '404':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/users/{userId}/password-reset:
+    post:
+      operationId: createPasswordReset
+      tags: [admin]
+      summary: A one-time link that sets a new password
+      description: >-
+        Site admins only; tokens get 403. The link works once, for 24 hours; hand it to the person. 422
+        `password.none` for an account that signs in through the provider only, and `auth.local_off` when password
+        accounts are off.
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '201':
+          description: The link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInLink'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '422':
+          $ref: '#/components/responses/Problem'
+  /v1/admin/invites:
+    post:
+      operationId: createAccountInvite
+      tags: [admin]
+      summary: A one-time link that makes a password account for an email
+      description: >-
+        Site admins only; tokens get 403. The link works once, for 7 days; hand it to the person. Project invites
+        waiting for that email are accepted when the account is made. 409 `email.taken` when the email has an account,
+        422 `email.invalid`, and 422 `auth.local_off` when password accounts are off.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountInviteCreate'
+      responses:
+        '201':
+          description: The link
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignInLink'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '422':
           $ref: '#/components/responses/Problem'
   /v1/admin/projects:
     get:
@@ -4320,6 +4394,41 @@ components:
           enum: [light, dark, system]
         timeZone:
           type: string
+        password:
+          type: boolean
+          description: True when the account signs in with a password, so it can change it
+
+    PasswordChange:
+      type: object
+      required: [currentPassword, newPassword]
+      additionalProperties: false
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 200
+        newPassword:
+          type: string
+          maxLength: 200
+
+    AccountInviteCreate:
+      type: object
+      required: [email]
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          maxLength: 254
+
+    SignInLink:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url:
+          type: string
+          description: Works once; anyone holding it can use it
+        expiresAt:
+          type: string
+          format: date-time
 
     Role:
       type: string
@@ -4753,6 +4862,9 @@ components:
         createdAt:
           type: string
           format: date-time
+        password:
+          type: boolean
+          description: True when the account signs in with a password
 
     AdminUserList:
       type: object

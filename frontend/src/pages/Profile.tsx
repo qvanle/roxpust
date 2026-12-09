@@ -16,7 +16,7 @@ import { TimeZoneSelect } from './settings/Settings';
 
 type Token = Schemas['Token'];
 
-/** Profile: handle, theme, time zone; sign out everywhere; personal API tokens. */
+/** Profile: handle, theme, time zone; the password of a password account; sign out everywhere; personal API tokens. */
 export function Profile() {
   const me = useMe();
   if (!me.data) return null;
@@ -32,6 +32,7 @@ export function Profile() {
     <section className={`${s.page} ${s.wide}`} aria-labelledby="h">
       <h1 id="h" className={s.title}>Profile</h1>
       <ProfileForm me={me.data} />
+      {me.data.password && <ChangePassword />}
       <Tokens />
       <SignOutEverywhere />
     </section>
@@ -61,7 +62,7 @@ function ProfileForm({ me }: { me: Schemas['Me'] }) {
 
   return (
     <form className={f.section} onSubmit={(e) => { e.preventDefault(); setError(null); save.mutate(); }} noValidate>
-      <p className={s.muted}>Your name, email and picture come from sign-in and update each time you sign in.</p>
+      {!me.password && <p className={s.muted}>Your name, email and picture come from sign-in and update each time you sign in.</p>}
       <div className={f.field}>
         <label className={f.label} htmlFor="pf-handle">Handle</label>
         <input id="pf-handle" className={f.input} value={handle} onChange={(e) => setHandle(e.target.value)} autoComplete="off" />
@@ -218,5 +219,37 @@ function SignOutEverywhere() {
       <p className={s.muted}>Ends every session of yours, this one included. API tokens are not affected.</p>
       <div><Button onClick={() => out.mutate()} disabled={out.isPending}>Sign out everywhere</Button></div>
     </div>
+  );
+}
+
+function ChangePassword() {
+  const toast = useToast();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const change = useMutation({
+    mutationFn: () => call(api.POST('/v1/me/password', { body: { currentPassword: current, newPassword: next } })),
+    onSuccess: () => {
+      setCurrent('');
+      setNext('');
+      toast('Password changed. Your other sessions are signed out.');
+    },
+    onError: (e) => setError(message(e)),
+  });
+  return (
+    <form className={f.section} onSubmit={(e) => { e.preventDefault(); setError(null); change.mutate(); }} noValidate>
+      <h2 className={f.h2}>Password</h2>
+      <div className={f.field}>
+        <label className={f.label} htmlFor="pw-current">Current password</label>
+        <input id="pw-current" type="password" className={f.input} value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
+      </div>
+      <div className={f.field}>
+        <label className={f.label} htmlFor="pw-new">New password</label>
+        <input id="pw-new" type="password" className={f.input} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
+        <span className={f.hint}>At least 10 characters. Your other sessions are signed out.</span>
+      </div>
+      {error && <p role="alert" className={f.error}>{error}</p>}
+      <div><Button variant="primary" type="submit" disabled={!current || !next || change.isPending}>Change password</Button></div>
+    </form>
   );
 }
