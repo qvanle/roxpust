@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest something Roxpust could do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: The problem you are solving
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What you would like to happen
+  - type: textarea
+    attributes:
+      label: Alternatives you considered

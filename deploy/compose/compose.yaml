@@ -14,8 +14,6 @@ x-health: &health
 services:
   roxpust:
     image: ${ROXPUST_IMAGE:-ghcr.io/qvanle/roxpust:0.1.0}
-    build:
-      context: ../..
     env_file: [.env]
     environment:
       # inside the compose network; the browser-facing values come from .env

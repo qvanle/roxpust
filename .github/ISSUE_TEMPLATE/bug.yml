@@ -1,0 +1,27 @@
+name: Bug report
+description: Something does not work the way the docs say
+labels: [bug]
+body:
+  - type: input
+    attributes:
+      label: Roxpust version
+      placeholder: "0.1.0 (the image tag or chart version)"
+    validations: {required: true}
+  - type: dropdown
+    attributes:
+      label: How do you run it?
+      options: [Docker Compose, Helm, Built from source, Other]
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...  2. ...  3. ..."
+  - type: textarea
+    attributes:
+      label: Relevant logs
+      description: Redact secrets and personal data first.
+      render: text
