@@ -32,7 +32,7 @@ import s from './Editor.module.css';
 
 type Item = { label: string; keywords: string; run: (e: TEditor) => void };
 
-/** The block menu (FR-2.3.3): every block of FR-2.3.1, filtered as the user types after "/". */
+/** The block menu: every block type, filtered as the user types after "/". */
 function blockItems(openDocLink: () => void): Item[] {
   const set = (type: string, data: Record<string, unknown> = {}) => (e: TEditor) => setBlock(e, type, data);
   return [
@@ -72,7 +72,7 @@ function triggerAt(e: TEditor): Omit<Trigger, 'top' | 'left'> | null {
 const PEER_TTL = 30_000;
 const HEARTBEAT = 10_000;
 
-/** `owner` is a doc by default; a story's description uses the same editor over the same socket (FR-3.6.2). */
+/** `owner` is a doc by default; a story's description uses the same editor over the same socket. */
 /** `barTarget`: where the people, save state and Comments go (the doc page's own toolbar); without it they sit above the text. */
 export type DocEditorProps = { projectKey: string; docId: string; editable: boolean; canComment?: boolean; owner?: 'doc' | 'story'; barTarget?: HTMLElement | null };
 
@@ -87,7 +87,7 @@ function redrawView(view: EditorView, meta: string | PluginKey) {
 }
 
 /**
- * The block editor for one doc. A restore elsewhere (FR-2.5.4) replaces the doc's blocks; the editor then starts
+ * The block editor for one doc. A restore elsewhere replaces the doc's blocks; the editor then starts
  * again from the server, dropping its local copy.
  */
 export function DocEditor(props: DocEditorProps) {
@@ -106,7 +106,7 @@ export function DocEditor(props: DocEditorProps) {
   );
 }
 
-/** The live editor: per-block Yjs through the sync socket (FR-2.3, TD-4). */
+/** The live editor: per-block Yjs through the sync socket. */
 function LiveEditor({ projectKey, docId, editable, canComment = false, owner = 'doc', barTarget, onReset }: DocEditorProps & { onReset: () => void }) {
   const [status, setStatus] = useState<Status>('connecting');
   const [pending, setPending] = useState(0);
@@ -131,7 +131,7 @@ function LiveEditor({ projectKey, docId, editable, canComment = false, owner = '
   const me = useMe();
   const peersRef = useRef(new Map<string, Peer>());
   const [peers, setPeers] = useState<Peer[]>([]);
-  // comments: threads beside the doc, their words highlighted; ?thread= opens one (FR-2.4.6 to FR-2.4.9)
+  // comments: threads beside the doc, their words highlighted; ?thread= opens one
   const threads = useThreads(projectKey, docId, owner === 'doc');
   const threadsRef = useRef<Thread[]>([]);
   threadsRef.current = threads.data ?? [];
@@ -178,7 +178,7 @@ function LiveEditor({ projectKey, docId, editable, canComment = false, owner = '
     editable: false,
     editorProps: {
       attributes: { class: s.prose, 'aria-label': 'Doc content', role: 'textbox', 'aria-multiline': 'true', 'aria-description': 'Tab indents. Press Escape, then Tab, to leave the editor.' },
-      // Markdown in the clipboard becomes blocks (FR-2.3.6); HTML goes through the schema's parse rules
+      // Markdown in the clipboard becomes blocks; HTML goes through the schema's parse rules
       handlePaste: (view, ev) => {
         const pasted = [...(ev.clipboardData?.files ?? [])];
         if (pasted.length) { filesRef.current(pasted); return true; }
@@ -189,7 +189,7 @@ function LiveEditor({ projectKey, docId, editable, canComment = false, owner = '
         view.dispatch(view.state.tr.replaceSelection(new Slice(Fragment.fromArray(nodes), 1, 1)).scrollIntoView());
         return true;
       },
-      // files dropped on the doc attach to it: images inline, others as cards (FR-2.7.5)
+      // files dropped on the doc attach to it: images inline, others as cards
       handleDrop: (view, ev, _slice, moved) => {
         const dropped = [...((ev as DragEvent).dataTransfer?.files ?? [])];
         if (moved || !dropped.length) return false;
@@ -233,7 +233,7 @@ function LiveEditor({ projectKey, docId, editable, canComment = false, owner = '
     }
   };
 
-  // the binding and the socket live as long as the editor; IndexedDB keeps the doc for offline (FR-2.4.3, FR-2.4.4)
+  // the binding and the socket live as long as the editor; IndexedDB keeps the doc for offline
   const bindingRef = useRef<Binding | null>(null);
   const userId = me.data?.id;
   useEffect(() => {
@@ -578,7 +578,7 @@ function fatalLabel(code: string) {
 
 type MentionChoice = { kind: 'user' | 'doc' | 'story'; id: string; label: string; hint?: string };
 
-/** The @ picker (FR-2.3.4): members, then docs, then stories by ID or title (FR-3.1, FR-2.6.7). */
+/** The @ picker: members, then docs, then stories by ID or title. */
 function mentionChoices(q: string, members: { user: { id: string; displayName: string; handle: string } }[], docs: { id: string; title: string }[],
   stories: { id: string; ref: string; title: string }[]): MentionChoice[] {
   const k = q.toLowerCase();
@@ -589,7 +589,7 @@ function mentionChoices(q: string, members: { user: { id: string; displayName: s
   return [...people, ...pages, ...tasks];
 }
 
-/** Doc link (FR-2.3.7): a doc from this project or any other the user is in. */
+/** Doc link: a doc from this project or any other the user is in. */
 function DocLinkDialog({ projectKey, onClose, onPick }: { projectKey: string; onClose: () => void; onPick: (project: string, doc: string) => void }) {
   const projects = useMyProjects();
   const [project, setProject] = useState(projectKey);
@@ -617,7 +617,7 @@ function DocLinkDialog({ projectKey, onClose, onPick }: { projectKey: string; on
   );
 }
 
-/** Add or change a link on the selection with the keyboard (Mod-K, FR-2.3.12). */
+/** Add or change a link on the selection with the keyboard. */
 function LinkDialog({ editor, onClose }: { editor: TEditor; onClose: () => void }) {
   const current = editor.getAttributes('link').href as string | undefined;
   const [href, setHref] = useState(current ?? 'https://');

@@ -39,7 +39,7 @@ fn handles(body: &str) -> Vec<String> {
         .collect()
 }
 
-/// A story description's mentions; its last editor is who mentioned (FR-3.6.6).
+/// A story description's mentions; its last editor is who mentioned.
 pub async fn rebuild_story(db: &mut PgConnection, owner: &blocks::Owner, now: DateTime<Utc>) -> Result<()> {
     let found: Option<(i32, Option<Uuid>)> =
         sqlx::query_as("select number, updated_by from stories where project_id = $1 and id = $2 for no key update")

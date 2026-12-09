@@ -1,4 +1,4 @@
-// Blocks <-> Markdown (FR-2.3.10, TD-4). Pure functions, no Node APIs, so the editor can share them for paste.
+// Blocks <-> Markdown. Pure functions, no Node APIs, so the editor can share them for paste.
 //
 // A doc is a flat list of blocks in order; nesting under lists and toggles is `indent` (two spaces per level in
 // Markdown). Inline text is a Yjs-style delta: string runs with mark attributes, and mention embeds. Blocks with no

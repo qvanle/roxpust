@@ -1,4 +1,4 @@
-// /<key>/task/<ID>: the story drawer over the page it was opened from (FR-3.6.1, FR-3.6.7, FR-3.6.8). Opened by a
+// /<key>/task/<ID>: the story drawer over the page it was opened from. Opened by a
 // link, it sits over that page; opened cold, over the story's sprint board, or over the backlog.
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';

@@ -247,7 +247,7 @@ async fn finish(mut change: Change, on: &Target, thread: Uuid, kind: &str) -> Re
     found.ok_or_else(ApiError::not_found)
 }
 
-/// A new thread on the whole target, with its first comment (FR-3.6.4, FR-3.2.5). Returns the thread's id.
+/// A new thread on the whole target, with its first comment. Returns the thread's id.
 pub async fn start(db: &mut PgConnection, by: &Actor, now: DateTime<Utc>, on: &Target, body: &str) -> Result<Uuid> {
     let text = said(body)?;
     let id = Uuid::new_v4();
@@ -268,7 +268,7 @@ pub async fn start(db: &mut PgConnection, by: &Actor, now: DateTime<Utc>, on: &T
     Ok(id)
 }
 
-/// A reply; the thread's earlier participants hear about it (FR-2.4.10).
+/// A reply; the thread's earlier participants hear about it.
 pub async fn answer(db: &mut PgConnection, by: &Actor, now: DateTime<Utc>, on: &Target, thread: Uuid, body: &str) -> Result<()> {
     belongs(&mut *db, on, thread).await?;
     let text = said(body)?;
@@ -299,7 +299,7 @@ async fn comment(db: &mut PgConnection, on: &Target, id: Uuid) -> Result<(Uuid, 
     found.ok_or_else(ApiError::not_found)
 }
 
-/// Edits one's own comment; nobody edits another's (FR-3.6.4, FR-3.6.9).
+/// Edits one's own comment; nobody edits another's.
 pub async fn edit(
     db: &mut PgConnection,
     by: &Actor,
@@ -341,7 +341,7 @@ pub async fn edit(
     })
 }
 
-/// Deletes one's own comment, or any as an Owner or Admin (FR-3.6.4, FR-3.6.9).
+/// Deletes one's own comment, or any as an Owner or Admin.
 pub async fn remove(
     db: &mut PgConnection,
     by: &Actor,

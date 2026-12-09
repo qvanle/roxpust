@@ -4,7 +4,7 @@ import { advance, bearer, call, expectProblem, resetClock, runJob, timeToken, un
 
 // AC-1.6: archive, delete, purge. Scenarios run on fresh projects shaped like gamma: owner1 Owner, plus admin1 and
 // member1, so the fixture projects stay as they are. The app clock is moved and jobs are run through the e2e profile;
-// while time is moved, calls go through each user's token (a moved clock ends sessions, FR-1 Sessions).
+// while time is moved, calls go through each user's token (a moved clock ends sessions).
 
 const pages = {} as Record<'owner1' | 'admin1' | 'member1' | 'siteadmin' | 'outsider', Page>;
 const ids = {} as Record<keyof typeof pages, string>;

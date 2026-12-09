@@ -1,11 +1,11 @@
-// Imports with a preview (FR-2.9, FR-3.8): upload, look, then commit or cancel.
+// Imports with a preview: upload, look, then commit or cancel.
 import { api, getCsrfToken } from '../../api/client';
 import { ApiError, call, type Schemas } from '../../api/call';
 import { BASE } from '../../app/base';
 
 export type Import = Schemas['Import'];
 
-/** Imports are read by the app, so they keep a limit: 100 MB, meaning 100 MiB (FR-2.9). */
+/** Imports are read by the app, so they keep a limit: 100 MB, meaning 100 MiB. */
 export const MAX_BYTES = 100 * 1024 * 1024;
 export const TOO_LARGE = 'Files are limited to 100 MB';
 

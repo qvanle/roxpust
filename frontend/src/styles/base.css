@@ -1,4 +1,4 @@
-/* Reset and element defaults, from example/prototype/css/base.css. Components style themselves with CSS Modules. */
+/* Reset and element defaults. Components style themselves with CSS Modules. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
 body {

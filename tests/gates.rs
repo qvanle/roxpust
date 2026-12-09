@@ -1,4 +1,4 @@
-//! Status flow and gate approvals (AC-3.2), ported from the prototype's GateFlowIT.
+//! Status flow and gate approvals.
 mod common;
 use axum::http::Method;
 use common::{Caller, Reply, World, assert_schema, expect};
@@ -220,7 +220,7 @@ async fn ac_3_2_4_and_5_a_member_asks_at_gate_6_and_the_owner_approves(pool: PgP
     assert_eq!(done.status, 200, "{}", done.body);
     assert_eq!(done.body["story"]["status"], "done");
     assert_eq!(done.body["approval"]["state"], "approved");
-    // the owner hears about it in the bell, not by email (FR-3.6.6)
+    // the owner hears about it in the bell, not by email
     let asked: i64 = sqlx::query_scalar("select count(*) from notifications where user_id = $1 and kind = 'approval_requested'")
         .bind(g.owner.id)
         .fetch_one(&g.w.state.pool)

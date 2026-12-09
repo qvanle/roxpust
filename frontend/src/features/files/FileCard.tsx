@@ -1,7 +1,7 @@
 import { fileUrl, formatSize } from './api';
 import s from './Files.module.css';
 
-/** A file as a card: name, size and a download link (FR-2.7.5). */
+/** A file as a card: name, size and a download link. */
 export function FileCard({ projectKey, id, name, size, onRemove }: { projectKey: string; id: string; name: string; size?: number | null; onRemove?: () => void }) {
   return (
     <span className={s.card} data-file={id}>

@@ -1,4 +1,4 @@
-//! CSV import from Vikunja (FR-3.8; card #224), ported from `CsvImport.java`: columns map to story fields, every row is
+//! CSV import (Vikunja-compatible columns): columns map to story fields, every row is
 //! checked before anything is written, and the commit makes every row that is not skipped, or none. Statuses are kept
 //! as the file gives them, with no gate approval, and each story's history says "Imported". Unknown labels are made;
 //! unknown assignees or tactics fail the row. Rows whose title matches a live story are flagged so they can be skipped.
@@ -145,7 +145,7 @@ fn priority(v: &str) -> Option<&'static str> {
     }
 }
 
-/// A member of the project by email or handle (FR-3.8.2).
+/// A member of the project by email or handle.
 async fn person(db: &mut PgConnection, project: Uuid, who: &str) -> Result<Option<Uuid>> {
     let w = who.strip_prefix('@').unwrap_or(who);
     let sql = if w.contains('@') {
@@ -341,7 +341,7 @@ pub async fn commit(
             first.row.error.as_deref().unwrap_or("")
         )));
     }
-    // labels the file names that do not exist yet are made once (FR-3.8.6)
+    // labels the file names that do not exist yet are made once
     let mut by_name: HashMap<String, Uuid> = HashMap::new();
     for l in crate::task::labels_of(&mut change.tx, project.id).await? {
         by_name.insert(l.name.to_lowercase(), l.id);

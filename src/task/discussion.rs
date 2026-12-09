@@ -1,5 +1,5 @@
-//! Comments on a story (FR-3.6.4): anyone who may comment, Guests included, starts threads and replies; authors edit and
-//! delete their own; Owners and Admins delete anyone's but edit only their own (FR-3.6.9). The wiki keeps the threads.
+//! Comments on a story: anyone who may comment, Guests included, starts threads and replies; authors edit and
+//! delete their own; Owners and Admins delete anyone's but edit only their own. The wiki keeps the threads.
 use super::store::{self, Scope};
 use super::{Work, approvals, sized, stories};
 use crate::api::{Comment, CommentCreate, CommentThread, CommentThreadList};

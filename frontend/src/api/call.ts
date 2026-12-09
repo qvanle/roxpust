@@ -2,7 +2,7 @@ import type { components } from './generated/schema';
 
 export type Schemas = components['schemas'];
 
-/** An API error with its stable code (TD-3): switch on code, show detail. */
+/** An API error with its stable code: switch on code, show detail. */
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, detail: string | undefined) {
     super(detail || code);

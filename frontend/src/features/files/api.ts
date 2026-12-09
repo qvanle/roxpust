@@ -1,4 +1,4 @@
-// Files on docs and stories (card #221, FR-2.7.5, FR-2.7.6, FR-3.1.9): the app signs, the browser sends the bytes straight
+// Files on docs and stories: the app signs, the browser sends the bytes straight
 // to private storage and reads them back through a short-lived redirect. No size limit is set here.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../api/client';
@@ -8,7 +8,7 @@ import { BASE } from '../../app/base';
 export type Attachment = Schemas['Attachment'];
 export type OwnerType = Schemas['FileOwnerType'];
 
-/** Where a file is read: the app checks access, then redirects to storage for 5 minutes (FR-2.7.6). */
+/** Where a file is read: the app checks access, then redirects to storage for 5 minutes. */
 export function fileUrl(projectKey: string, id: string) {
   return `${BASE}api/v1/projects/${encodeURIComponent(projectKey)}/files/${id}`;
 }
@@ -19,7 +19,7 @@ export function formatSize(n: number) {
   return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 1 : 0)} MB`;
 }
 
-// under the owner's topic, so the project's live channel refreshes the list (TD-3 Live channels)
+// under the owner's topic, so the project's live channel refreshes the list
 export const fileKeys = { owner: (key: string, type: OwnerType, id: string) => [key, type, 'files', id] as const };
 
 /** Asks for a slot, PUTs the file to the signed storage URL, then tells the app it has arrived. */

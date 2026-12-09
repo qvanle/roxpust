@@ -306,8 +306,8 @@ fn cycle_input(fields: &CycleFields) -> Result<CycleFields> {
     })
 }
 
-/// A cycle's dates and goal (FR-2.6.3): its sprint reads them, so they change there too. Like any edit, it returns a
-/// ratified cycle to Draft (FR-2.2.11); a running sprint goes on (FR-2.6.10).
+/// A cycle's dates and goal: its sprint reads them, so they change there too. Like any edit, it returns a
+/// ratified cycle to Draft; a running sprint goes on.
 async fn set_cycle(change: &mut Change, id: Uuid, fields: &CycleFields) -> Result<()> {
     let found = change.reread(id).await?;
     if found.doc_type()? != DocType::Cycle {
@@ -353,7 +353,7 @@ pub async fn create(
     Ok((StatusCode::CREATED, [(header::LOCATION, location)], response).into_response())
 }
 
-/// A new sprint's cycle doc, under its plan (FR-2.6.1): the sprint comes with it.
+/// A new sprint's cycle doc, under its plan: the sprint comes with it.
 pub async fn create_cycle(change: &mut Change, plan: Option<Uuid>, name: &str, fields: CycleFields) -> Result<Uuid> {
     let Some(plan) = plan else {
         return Err(ApiError::rule("sprint.no_plan").detail("A sprint is made with its cycle doc, under a plan; choose the plan"));
@@ -418,7 +418,7 @@ async fn make(change: &mut Change, request: DocCreate) -> Result<Uuid> {
                 .execute(&mut *change.tx)
                 .await?;
         }
-        // every cycle has its sprint, made in the same transaction (FR-2.6.2)
+        // every cycle has its sprint, made in the same transaction
         crate::task::sprints::made_with_cycle(&mut change.tx, change.project.id, created.id).await?;
     }
     Ok(created.id)

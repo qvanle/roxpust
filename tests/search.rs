@@ -1,6 +1,5 @@
-//! Search over the stack's Meilisearch with the indexer driven tick by tick (card #222; FR-2.7.1 to FR-2.7.3,
-//! FR-3.1.12; AC-2.7.1 to AC-2.7.3 and the search part of AC-3.1.16), ported from the prototype's SearchIT. Each test
-//! has its own index. Without Meilisearch on localhost:7700 they say so and pass, unless ROX_IT_STACK=required.
+//! Search over the stack's Meilisearch with the indexer driven tick by tick (docs and
+//! stories). Each test has its own index. Without Meilisearch on localhost:7700 they say so and pass, unless ROX_IT_STACK=required.
 mod common;
 use axum::http::Method;
 use common::{Caller, World, assert_schema, expect};

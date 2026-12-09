@@ -3,7 +3,7 @@ import { me, p } from './accounts';
 
 export type Res = { status: number; body: any; headers?: Record<string, string> }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** A call to the API as the page's signed-in user, with the CSRF token a browser would send (TD-3). */
+/** A call to the API as the page's signed-in user, with the CSRF token a browser would send. */
 export async function call(page: Page, method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Res> {
   const csrf = method === 'GET' ? '' : (await me(page)).csrfToken;
   const r = await page.request.fetch(p(`/api${path}`), {
@@ -38,8 +38,7 @@ export async function bearer(page: Page, token: string, method: string, path: st
 }
 
 /**
- * A non-expiring read-write token for the page's user. Moving the clock by days ends every session (12 h idle,
- * FR-1 Sessions), so calls made while time is moved go through tokens, which have no session to lose.
+ * A non-expiring read-write token for the page's user. Moving the clock by days ends every session (12 h idle), so calls made while time is moved go through tokens, which have no session to lose.
  */
 export async function timeToken(page: Page): Promise<string> {
   const r = await call(page, 'POST', '/v1/me/tokens', { name: unique('clock'), access: 'read_write', allProjects: true, noExpiry: true });
@@ -70,7 +69,7 @@ export async function newProject(page: Page, prefix = 'e') {
   return key;
 }
 
-/** Attaches a file through the API as the page's user (FR-2.7.5); returns the attachment. */
+/** Attaches a file through the API as the page's user; returns the attachment. */
 /** Attaches a file as the app does: a slot, a PUT of the bytes straight to storage, then complete. The reply is the
  * first step that failed, or complete's (200 with the attachment). */
 export async function attachFile(page: Page, key: string, ownerType: 'doc' | 'story', ownerId: string, name: string, mimeType: string, buffer: Buffer): Promise<Res> {

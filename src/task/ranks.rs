@@ -1,5 +1,5 @@
-//! Where a story sits: its rank in its list (FR-3.3.2, FR-3.4.9) and which list, the backlog or a sprint (FR-3.3.4).
-//! Every write quotes the story's version, so the first of two wins (FR-3.4.15).
+//! Where a story sits: its rank in its list and which list, the backlog or a sprint.
+//! Every write quotes the story's version, so the first of two wins.
 use super::store::{self, Scope, Set};
 use super::{Work, context, sprints, stories};
 use crate::api::{StoryPlan, StoryRank};
@@ -76,7 +76,7 @@ pub async fn rank(
     Ok(reply)
 }
 
-/// Into a sprint that is not closed, or back to the backlog; status and a pending approval go along (FR-3.4.14).
+/// Into a sprint that is not closed, or back to the backlog; status and a pending approval go along.
 pub async fn plan(
     State(state): State<AppState>,
     actor: Actor,

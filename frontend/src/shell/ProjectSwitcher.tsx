@@ -4,8 +4,8 @@ import { useMyProjects, type ProjectSummary } from '../app/projects';
 import s from './ProjectSwitcher.module.css';
 
 /**
- * The project switcher (FR-1.4.8, FR-1.4.10): my projects, last visited first, filtered as I type, archived ones in a
- * collapsed group of their own. One query, prefetched by the shell, so opening it costs no round trip (AC-1.N.5).
+ * The project switcher: my projects, last visited first, filtered as I type, archived ones in a
+ * collapsed group of their own. One query, prefetched by the shell, so opening it costs no round trip.
  */
 export function ProjectSwitcher({ current, onNew }: { current: string | undefined; onNew: () => void }) {
   const projects = useMyProjects();

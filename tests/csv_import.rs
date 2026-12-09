@@ -1,4 +1,4 @@
-//! CSV import and backlog export (card #224; FR-3.8; AC-3.8), ported from the prototype's CsvImportIT. An upload is kept
+//! CSV import and backlog export. An upload is kept
 //! as a file of owner `import`, so these need Postgres and the stack's MinIO; without MinIO they say so and pass, unless
 //! ROX_IT_STACK=required.
 mod common;
@@ -130,6 +130,7 @@ Check the backups,,Done,mem,,ops,2026-12-01,,VK-103
 ";
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres"]
 async fn a_member_may_not_import_and_an_owner_may(pool: PgPool) {
     if !ready() {
         return;
@@ -146,6 +147,7 @@ async fn a_member_may_not_import_and_an_owner_may(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres"]
 async fn the_commit_keeps_statuses_makes_labels_and_notes_the_vikunja_id(pool: PgPool) {
     if !ready() {
         return;
@@ -189,6 +191,7 @@ async fn the_commit_keeps_statuses_makes_labels_and_notes_the_vikunja_id(pool: P
 }
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres"]
 async fn one_failing_row_stops_everything_unless_it_is_skipped(pool: PgPool) {
     if !ready() {
         return;
@@ -210,6 +213,7 @@ async fn one_failing_row_stops_everything_unless_it_is_skipped(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres"]
 async fn rows_matching_a_live_title_are_flagged_and_a_mapping_can_be_changed(pool: PgPool) {
     if !ready() {
         return;
@@ -247,6 +251,7 @@ async fn rows_matching_a_live_title_are_flagged_and_a_mapping_can_be_changed(poo
 }
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres"]
 async fn an_export_imports_back_and_defuses_formulas(pool: PgPool) {
     if !ready() {
         return;
@@ -275,6 +280,7 @@ async fn an_export_imports_back_and_defuses_formulas(pool: PgPool) {
 }
 
 #[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs Postgres"]
 async fn an_empty_or_headerless_file_is_refused(pool: PgPool) {
     if !ready() {
         return;

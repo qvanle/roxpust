@@ -1,5 +1,5 @@
-//! GET /search (FR-2.7.1, FR-2.7.2, FR-3.1.12): references and titles before bodies, with the best passage as a
-//! snippet. Every hit is checked again against the database before it is returned (card #222 R3), so one the caller
+//! GET /search: references and titles before bodies, with the best passage as a
+//! snippet. Every hit is checked again against the database before it is returned, so one the caller
 //! may not see, or archived or deleted since it was indexed, never shows.
 use super::source;
 use crate::api::{SearchHit, SearchHitKind, SearchResults, SnippetPart};
@@ -117,7 +117,7 @@ pub async fn search(
         })
     };
     let mut hits = Vec::new();
-    // a story ID with this project's key, or an old one in its 90 days, finds the story first (FR-3.1.12)
+    // a story ID with this project's key, or an old one in its 90 days, finds the story first
     if let Some((k, number)) = story_id(&q) {
         let ours: bool = sqlx::query_scalar(
             "select exists (select 1 from project_keys where key = $1::citext and project_id = $2

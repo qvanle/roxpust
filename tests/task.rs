@@ -1,5 +1,4 @@
-//! Stories, sub-tasks, labels, links, Trash and the backlog list (AC-3.1, AC-3.3), ported from the prototype's StoryIT,
-//! BacklogIT and OverviewIT.
+//! Stories, sub-tasks, labels, links, Trash and the backlog list.
 mod common;
 use axum::http::Method;
 use chrono::Duration;
@@ -419,7 +418,7 @@ async fn ac_3_1_8_a_link_shows_on_both_stories_and_ac_3_1_9_the_blocked_mark(poo
         (lb["kind"].clone(), lb["story"]["ref"].clone()),
         (json!("blocked_by"), json!(reference(&a)))
     );
-    // the blocked mark (AC-3.1.9)
+    // the blocked mark
     assert_eq!(t.read(&t.member, &reference(&b)).await["blocked"], true);
     assert_eq!(t.read(&t.member, &reference(&a)).await["blocked"], false);
     sqlx::query("update stories set status = 'done' where id = $1::uuid")

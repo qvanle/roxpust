@@ -1,4 +1,4 @@
-//! The RotexAI wiki and task app.
+//! Roxpust: a wiki and task tracker in one app.
 pub mod api;
 pub mod app;
 pub mod blocks;

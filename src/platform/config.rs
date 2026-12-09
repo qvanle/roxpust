@@ -1,4 +1,4 @@
-//! Settings from the environment, with the prototype's `ROX_` names.
+//! Settings from the environment, all named `ROX_*`.
 use std::net::IpAddr;
 
 #[derive(Debug)]

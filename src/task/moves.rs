@@ -1,5 +1,5 @@
-//! A story's status: one step forward through each gate, asking its owner (FR-3.2.2 to FR-3.2.4), or back to any
-//! earlier status with a reason (FR-3.2.7). Every move quotes the story's version, so the first of two wins (FR-3.4.15).
+//! A story's status: one step forward through each gate, asking its owner, or back to any
+//! earlier status with a reason. Every move quotes the story's version, so the first of two wins.
 use super::approvals::{self, ApprovalRow};
 use super::store::{self, Scope, Set, StoryRow};
 use super::{Work, context, stories};
@@ -28,19 +28,19 @@ pub fn label(status: &str) -> String {
     out
 }
 
-/// 409 naming where the story is now, so the board can show its real place (FR-3.4.15).
+/// 409 naming where the story is now, so the board can show its real place.
 fn stale(row: &StoryRow) -> ApiError {
     ApiError::conflict("version.conflict").detail(format!("Someone else moved it first; it is now in {}", row.status))
 }
 
-/// The status changes: Done stamps when, for velocity and Ready-to-Done (FR-3.5.3, FR-3.5.7).
+/// The status changes: Done stamps when, for velocity and Ready-to-Done.
 pub async fn apply(work: &mut Work, row: &StoryRow, to: &str) -> Result<StoryRow> {
     let done_at = (to == "done").then_some(work.now);
     let sets = vec![Set::Text("status", Some(to.to_string())), Set::At("done_at", done_at)];
     let moved = store::update(&mut work.tx, row, sets, &work.actor, work.now).await?;
     work.history(row.id, "status", json!({"from": row.status, "to": to})).await?;
     stories::publish(&mut work.tx, work.project.id, "story.moved", &moved).await?;
-    // stories this one blocks change their Blocked mark when it reaches or leaves Done (FR-3.1.7)
+    // stories this one blocks change their Blocked mark when it reaches or leaves Done
     if to == "done" || row.status == "done" {
         let blocked: Vec<Uuid> =
             sqlx::query_scalar("select to_story_id from story_links where from_story_id = $1 and kind = 'blocks'")
@@ -95,7 +95,7 @@ async fn ask(work: &mut Work, row: &StoryRow, a: &ApprovalRow, owner: Uuid) -> R
     Ok(())
 }
 
-/// Back to any earlier status, with the reason; a waiting approval is cancelled (FR-3.2.7, FR-3.2.14).
+/// Back to any earlier status, with the reason; a waiting approval is cancelled.
 async fn back(work: &mut Work, row: &StoryRow, to: &str, comment: Option<&str>) -> Result<StoryRow> {
     let why = comment
         .map(str::trim)

@@ -14,7 +14,7 @@ import s from '../Pages.module.css';
 import { Members } from './Members';
 import { TemplatesSettings } from '../../features/wiki/TemplatesSettings';
 
-/** Settings → General, Members, Gates, Templates, Lifecycle, Audit (FR-1.4 to FR-1.6, FR-3.2.3). */
+/** Settings → General, Members, Gates, Templates, Lifecycle, Audit. */
 export function Settings() {
   const { key = '' } = useParams();
   const project = useProject(key);
@@ -51,7 +51,7 @@ export function Settings() {
 
 const zones = (): string[] => {
   const intl = Intl as unknown as { supportedValuesOf?: (k: string) => string[] };
-  return intl.supportedValuesOf ? intl.supportedValuesOf('timeZone') : ['UTC', 'Asia/Ho_Chi_Minh'];
+  return intl.supportedValuesOf ? intl.supportedValuesOf('timeZone') : ['UTC'];
 };
 
 export function TimeZoneSelect({ id, value, onChange, disabled }: { id: string; value: string; onChange: (v: string) => void; disabled?: boolean }) {

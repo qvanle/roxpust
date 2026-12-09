@@ -1,6 +1,5 @@
--- AC-3 fixtures (AC-3 "Test fixtures") on top of AC-2's wiki: gate owners, Plan 4's history, Plan 5 with Cycle 20,
+-- Task fixtures on top of the wiki fixtures: gate owners, Plan 4's history, Plan 5 with Cycle 20,
 -- the sprints of every seeded cycle, stories ALPHA-1 to ALPHA-40, labels and a saved filter.
--- Ported from the prototype's seed; roxpust has no sprint_days table, so Cycle 14's day rows are left out.
 -- Users: a1 owner1, a2 admin1, a3 member1, a4 guest1. Docs 4000...0005 Cycle 14, ...0010 Cycle 15 (003-wiki.sql).
 -- Dates count from today in alpha's zone (Asia/Ho_Chi_Minh), as the app does, not from the database's UTC date.
 begin;
@@ -32,7 +31,7 @@ select ('40000000-0000-4000-8000-0000000002' || lpad(n::text, 2, '0'))::uuid, '2
 from generate_series(8, 13) n
 on conflict (id) do nothing;
 
--- Cycle 20's fixed sub-docs, as every cycle has (FR-2.2.3)
+-- Cycle 20's fixed sub-docs, as every cycle has
 insert into docs (id, project_id, area, parent_id, type, subdoc_kind, number, title, sort_key, created_by, created_at, updated_by, updated_at)
 select ('40000000-0000-4000-8000-0000000001' || '6' || k.i)::uuid, '20000000-0000-4000-8000-0000000000a1', 'chain', '40000000-0000-4000-8000-000000000060', 'subdoc', k.kind,
        null, k.title, k.sort_key, '10000000-0000-4000-8000-0000000000a1', now() - interval '6 days', '10000000-0000-4000-8000-0000000000a1', now() - interval '6 days'
@@ -61,7 +60,7 @@ where id = '20000000-0000-4000-8000-0000000000a1';
 delete from sprints where project_id = '20000000-0000-4000-8000-0000000000a1' and id::text not like '50000000-%'
   and cycle_doc_id in (select id from docs where project_id = '20000000-0000-4000-8000-0000000000a1' and type = 'cycle' and id::text like '40000000-%');
 
--- Sprints: one per cycle doc (FR-2.6.2). Plan 4's history closed with 7, 9, 8, 10, 6 and 9 done (AC-3.5.3)
+-- Sprints: one per cycle doc. Plan 4's history closed with 7, 9, 8, 10, 6 and 9 done
 insert into sprints (id, project_id, cycle_doc_id, state, started_at, started_by, closed_at, closed_by, burndown_final) values
   ('50000000-0000-4000-8000-000000000014', '20000000-0000-4000-8000-0000000000a1', '40000000-0000-4000-8000-000000000005', 'active',
    now() - interval '9 days', '10000000-0000-4000-8000-0000000000a2', null, null, null),
@@ -151,7 +150,7 @@ on conflict (id) do nothing;
 
 commit;
 
--- Cycle 14's Done stories reached Ready 2 to 4 days before Done, for the Ready-to-Done average (AC-3.5.7)
+-- Cycle 14's Done stories reached Ready 2 to 4 days before Done, for the Ready-to-Done average
 insert into story_activity (project_id, story_id, actor_user_id, kind, data, at)
 select s.project_id, s.id, '10000000-0000-4000-8000-0000000000a3', e.kind, e.data, e.at
 from stories s

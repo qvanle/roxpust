@@ -1,9 +1,0 @@
-[package]
-name = "yjs-spike"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-base64 = "0.22"
-serde_json = "1"
-yrs = "0.28"

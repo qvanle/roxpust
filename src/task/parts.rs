@@ -1,4 +1,4 @@
-//! Sub-tasks (FR-3.1.3) and links between stories (FR-3.1.6, FR-3.1.11). Each change is an edit of its story.
+//! Sub-tasks and links between stories. Each change is an edit of its story.
 use super::store::{self, Scope, StoryRow};
 use super::{Work, context, stories};
 use crate::api::{StoryLink, StoryLinkCreate, StoryLinkKind, Subtask, SubtaskCreate};
@@ -78,7 +78,7 @@ async fn editable(work: &mut Work, reference: &str) -> Result<StoryRow> {
     Ok(row)
 }
 
-/// A part changed: the story's version rises, so boards and drawers fetch it again (FR-3.6.2).
+/// A part changed: the story's version rises, so boards and drawers fetch it again.
 async fn touched(work: &mut Work, row: &StoryRow, kind: &str, data: Value) -> Result<()> {
     let after = store::update(&mut work.tx, row, Vec::new(), &work.actor, work.now).await?;
     work.history(row.id, kind, data).await?;
@@ -304,7 +304,7 @@ pub async fn link(
     let mut work = Work::begin(&state, actor, ip, &key, Action::EditContent).await?;
     let row = editable(&mut work, &reference).await?;
     let asked = input.kind.to_string();
-    // the other story may be in Trash or erased: the link then shows it deleted (FR-3.1.11)
+    // the other story may be in Trash or erased: the link then shows it deleted
     let other = store::require(&mut work.tx, work.project.id, &input.to, Scope::Any, false, work.now).await?;
     if other.id == row.id {
         return Err(ApiError::rule("link.self").detail("A story cannot link to itself"));

@@ -1,4 +1,4 @@
--- The test users of deploy/keycloak/realm-test.json: the subject of each is its Keycloak user id.
+-- The test users of deploy/dev/keycloak/realm-test.json: the subject of each is its Keycloak user id.
 insert into users (id, oidc_issuer, oidc_subject, email, handle, display_name, is_site_admin)
 select ('10000000-0000-4000-8000-0000000000' || n)::uuid,
        'http://keycloak.localhost:8081/realms/test',

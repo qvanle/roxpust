@@ -3,7 +3,7 @@ import { p, signIn } from '../fixtures/accounts';
 import { call, expectProblem, unique } from '../fixtures/api';
 import { DOC } from '../fixtures/wiki';
 
-// AC-2.7 search (FR-2.7.1 to FR-2.7.3). The indexer reads events within seconds, so each test waits for its own
+// AC-2.7 search. The indexer reads events within seconds, so each test waits for its own
 // writes through the API before it looks. The old-key row of AC-3.1.16 is SearchIT: renaming alpha here would move
 // every later row's links.
 

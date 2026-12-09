@@ -1,4 +1,4 @@
-// React views for blocks without text and for @ chips (FR-2.3.1, FR-2.3.4, FR-2.3.7, FR-2.3.8).
+// React views for blocks without text and for @ chips.
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -80,7 +80,7 @@ export function TableView(p: ReactNodeViewProps) {
   );
 }
 
-/** Picks a file and uploads it to the editor's owner; the block then holds the attachment (FR-2.7.5). */
+/** Picks a file and uploads it to the editor's owner; the block then holds the attachment. */
 function Picker({ p, accept, label, onDone }: { p: ReactNodeViewProps; accept?: string; label: string; onDone: (a: { id: string; name: string; size: number }) => void }) {
   const ctx = useContext(EditorContext);
   const editable = useEditable(p);
@@ -113,7 +113,7 @@ function Picker({ p, accept, label, onDone }: { p: ReactNodeViewProps; accept?: 
   );
 }
 
-/** An image block: the picture, read through the app (FR-2.7.5, FR-2.7.6); empty, it offers an upload. */
+/** An image block: the picture, read through the app; empty, it offers an upload. */
 export function ImageView(p: ReactNodeViewProps) {
   const d = dataOf(p);
   const { projectKey } = useContext(EditorContext);
@@ -142,7 +142,7 @@ export function FileView(p: ReactNodeViewProps) {
   );
 }
 
-/** "archived" or "deleted" beside a link to a doc that left the tree, so it never just breaks (FR-2.5.11). */
+/** "archived" or "deleted" beside a link to a doc that left the tree, so it never just breaks. */
 function DocState({ state }: { state?: string }) {
   if (state !== 'archived' && state !== 'deleted') return null;
   return <span className={s.docState} data-doc-state={state}>{state}</span>;
@@ -157,7 +157,7 @@ function useDocRef(project: string, doc: string, enabled = true) {
   });
 }
 
-/** A card for another doc, in this project or another the reader is in; anyone else sees "Restricted doc" (FR-2.3.7). */
+/** A card for another doc, in this project or another the reader is in; anyone else sees "Restricted doc". */
 export function DocLinkView(p: ReactNodeViewProps) {
   const ctx = useContext(EditorContext);
   const d = dataOf(p);
@@ -180,14 +180,14 @@ export function DocLinkView(p: ReactNodeViewProps) {
 }
 
 /**
- * A Task list block: a saved filter's stories as live, read-only rows (FR-2.3.8). Whoever can edit the doc picks the
+ * A Task list block: a saved filter's stories as live, read-only rows. Whoever can edit the doc picks the
  * filter; a deleted filter says so rather than showing nothing.
  */
 export function TaskListView(p: ReactNodeViewProps) {
   return dataOf(p).sprint === 'cycle' ? <CycleTaskList p={p} /> : <FilterTaskList p={p} />;
 }
 
-/** In a cycle's Scope: the stories of the cycle's own sprint, live (FR-2.6.6). */
+/** In a cycle's Scope: the stories of the cycle's own sprint, live. */
 function CycleTaskList({ p }: { p: ReactNodeViewProps }) {
   const ctx = useContext(EditorContext);
   const here = useDocRef(ctx.projectKey, ctx.owner?.type === 'doc' ? ctx.owner.id : '');
@@ -275,7 +275,7 @@ function FilterTaskList({ p }: { p: ReactNodeViewProps }) {
   );
 }
 
-/** A doc chip: from the tree while the doc is in it, else read once to say it is archived or deleted (FR-2.5.11). */
+/** A doc chip: from the tree while the doc is in it, else read once to say it is archived or deleted. */
 function DocChip({ id, label }: { id: string; label: string }) {
   const ctx = useContext(EditorContext);
   const d = ctx.docTitle(id);
@@ -289,7 +289,7 @@ function DocChip({ id, label }: { id: string; label: string }) {
   );
 }
 
-/** A story chip: its current ID and title, a link to its drawer; one in Trash or erased says "deleted" (FR-3.1.11). */
+/** A story chip: its current ID and title, a link to its drawer; one in Trash or erased says "deleted". */
 function StoryChip({ id, label }: { id: string; label: string }) {
   const ctx = useContext(EditorContext);
   const q = useStory(ctx.projectKey, id);
@@ -305,7 +305,7 @@ function StoryChip({ id, label }: { id: string; label: string }) {
   );
 }
 
-/** An @ chip: the current name of the member or doc it points at, a link (FR-2.3.4). */
+/** An @ chip: the current name of the member or doc it points at, a link. */
 export function MentionView(p: ReactNodeViewProps) {
   const ctx = useContext(EditorContext);
   const { kind, id, label } = p.node.attrs as { kind: string; id: string; label: string };

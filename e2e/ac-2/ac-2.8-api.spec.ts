@@ -3,7 +3,7 @@ import { p, signIn } from '../fixtures/accounts';
 import { call, expectProblem, unique } from '../fixtures/api';
 
 // AC-2.4.5 and AC-2.8.7: a write through the API lands in an open editor at once, as the token's owner, "via token".
-// The API-only rows of AC-2.8 are in MarkdownApiIT; AC-2.8.5 (the roxctl suite) is pending its FR doc.
+// The API-only checks of AC-2.8 are in tests/content.rs.
 
 const saved = (page: Page) => page.locator('[role="status"]', { hasText: /^Saved$/ });
 const docsPath = '/v1/projects/alpha/docs';

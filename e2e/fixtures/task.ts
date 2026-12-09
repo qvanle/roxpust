@@ -2,7 +2,7 @@ import { type Browser, type Page } from '@playwright/test';
 import { signIn } from './accounts';
 import { call, expectProblem, unique } from './api';
 
-/** Fixed IDs from deploy/seed/004-task.sql. */
+/** Fixed IDs from deploy/dev/seed/004-task.sql. */
 export const SPRINT = {
   cycle14: '50000000-0000-4000-8000-000000000014',
   cycle15: '50000000-0000-4000-8000-000000000015',

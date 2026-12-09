@@ -1,5 +1,4 @@
-//! Sprints, their cycle docs and reports (AC-2.6, AC-3.4, AC-3.5), ported from the prototype's SprintIT, CycleSprintIT
-//! and ReportIT.
+//! Sprints, their cycle docs and reports.
 mod common;
 use axum::http::Method;
 use chrono::{DateTime, Duration, NaiveDate, TimeZone, Utc};
@@ -70,6 +69,8 @@ async fn setup(pool: PgPool, gate1: bool) -> S {
         plan: String::new(),
         tactic: String::new(),
     };
+    // the tests count days in Ho Chi Minh City (UTC+7), so a day boundary never falls on UTC midnight
+    s.zone("Asia/Ho_Chi_Minh").await;
     if gate1 {
         s.gate1().await;
     }
@@ -347,7 +348,7 @@ impl S {
     }
 }
 
-// ---- SprintIT (AC-3.4)
+// ---- SprintIT
 
 #[sqlx::test]
 #[ignore = "needs Postgres"]
@@ -617,7 +618,7 @@ async fn ac_3_4_8_swimlanes_are_kept_per_user(pool: PgPool) {
     assert_eq!(s.get(&s.admin, "/board-prefs").await["swimlanes"], false);
 }
 
-// ---- CycleSprintIT (AC-2.6)
+// ---- CycleSprintIT
 
 #[sqlx::test]
 #[ignore = "needs Postgres"]
@@ -747,7 +748,7 @@ async fn ac_2_6_10_start_on_a_draft_cycle_names_the_gate_1_owner_and_an_edit_aft
 
     s.start_now(&id(&sp)).await;
     assert_eq!(s.header(&s.member, &id(&sp)).await["changedSinceRatified"], false);
-    // AC-2.6.11: an edit returns the cycle to Draft; the sprint goes on, and its header says so
+    // an edit returns the cycle to Draft; the sprint goes on, and its header says so
     let cycle = sp["cycleId"].as_str().unwrap();
     let r = s
         .call(
@@ -811,7 +812,7 @@ async fn ac_2_6_12_close_writes_the_summary_into_review(pool: PgPool) {
     assert!(s.w.actions().await.contains(&"doc.content_written".to_string()));
 }
 
-// ---- ReportIT (AC-3.5), in Ho Chi Minh City
+// ---- ReportIT, in Ho Chi Minh City
 
 async fn reports(pool: PgPool) -> S {
     let s = setup(pool, true).await;
@@ -976,7 +977,7 @@ async fn ac_3_5_5_and_3_5_7_a_closed_sprint_keeps_its_burndown_and_its_summary(p
     assert_eq!(sum["returned"], 1);
     assert_eq!(sum["readyToDoneDays"], 3.0);
 
-    // a story from it is reopened in the next sprint: the closed burndown does not move (AC-3.5.5)
+    // a story from it is reopened in the next sprint: the closed burndown does not move
     assert_eq!(s.get(&s.member, &format!("/stories/{c}")).await["sprintId"], next.as_str());
     let back = s
         .call(

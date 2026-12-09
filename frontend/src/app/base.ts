@@ -1,4 +1,4 @@
-// <base> is fixed at build time (FR-1.8.1). Vite's BASE_URL is "/pma/" or "/".
+// <base> is fixed at build time. Vite's BASE_URL is "/pma/" or "/".
 export const BASE: string = import.meta.env.BASE_URL;
 
 /** The router's basename: "/pma", or "" for a root build. */

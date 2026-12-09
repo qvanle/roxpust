@@ -66,7 +66,7 @@
 .prose :global(.rx-caret) { position: relative; border-left: 2px solid; margin-left: -1px; margin-right: -1px; pointer-events: none; }
 .prose :global(.rx-caret)::after { content: attr(data-name); position: absolute; top: -1.4em; left: -2px; font-size: 11px; line-height: 1; color: #fff; background: var(--peer); padding: 2px 4px; border-radius: 3px 3px 3px 0; white-space: nowrap; user-select: none; }
 
-/* comments (FR-2.4.6 to FR-2.4.9) */
+/* comments */
 .comments { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; width: 360px; display: flex; flex-direction: column; gap: 10px; font-size: 13px;
   max-height: min(70vh, 640px); overflow-y: auto; padding: 12px; background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--r-card); box-shadow: var(--shadow-lg); }
@@ -90,7 +90,7 @@
 .pop > .thread { margin: 0; }
 .docState { margin-left: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--st-amber-t); background: var(--st-amber-b); border-radius: var(--r-tag); padding: 0 5px; }
 
-/* Task list block (FR-2.3.8): a saved filter's stories, read-only */
+/* Task list block: a saved filter's stories, read-only */
 .taskList { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: var(--r-card); padding: 8px 12px;
   background: var(--surface); font-size: 14px; }
 .taskListHead { display: flex; gap: 8px; align-items: center; }

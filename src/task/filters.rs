@@ -1,5 +1,5 @@
-//! Named filters shared by every member (FR-3.3.5): any member saves, renames and deletes them; everyone reads them.
-//! Wiki Task list blocks use them too (FR-2.3.8).
+//! Named filters shared by every member: any member saves, renames and deletes them; everyone reads them.
+//! Wiki Task list blocks use them too.
 use super::Work;
 use super::stories::{self, Filters, reading};
 use crate::api::{SavedFilter, SavedFilterCreate, SavedFilterList, SavedFilterPatch, SavedFilterQuery};
@@ -19,7 +19,7 @@ use uuid::Uuid;
 
 const NAME_MAX: usize = 80;
 
-/// A filter's query: the same fields as the list's own filters (FR-3.3.3).
+/// A filter's query: the same fields as the list's own filters.
 pub struct Saved {
     pub id: Uuid,
     pub name: String,

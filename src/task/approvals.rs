@@ -1,5 +1,5 @@
-//! Gate approvals (FR-3.2): the rows, the Waiting list (FR-3.2.9), approve and reject (FR-3.2.5, FR-3.2.8), the
-//! bell's count, and handing pending ones to a gate's new owner (FR-3.2.10).
+//! Gate approvals: the rows, the Waiting list, approve and reject, the
+//! bell's count, and handing pending ones to a gate's new owner.
 use super::store::{self, Scope, StoryRow};
 use super::{Work, context, moves, stories};
 use crate::api::{Approval, ApprovalDecision, ApprovalList, ApprovalState, MoveResult, Story};
@@ -134,7 +134,7 @@ pub async fn announce(db: &mut PgConnection, a: &ApprovalRow, kind: &str, approv
     Ok(())
 }
 
-/// The caller decides an approval: the gate's owner, or an Owner or Admin when the gate has none (FR-3.2.5).
+/// The caller decides an approval: the gate's owner, or an Owner or Admin when the gate has none.
 pub fn can_decide(actor: &Actor, project: &ProjectRef, a: &ApprovalRow) -> bool {
     if !a.pending() {
         return false;
@@ -153,7 +153,7 @@ fn status(text: &str) -> crate::api::StoryStatus {
     text.parse().unwrap_or(crate::api::StoryStatus::Idea)
 }
 
-/// Approvals as the API shows them, with their stories, people and, for pending ones, blockers (FR-3.2.15).
+/// Approvals as the API shows them, with their stories, people and, for pending ones, blockers.
 pub async fn to_api(
     db: &mut PgConnection,
     project: &ProjectRef,
@@ -209,7 +209,7 @@ pub async fn to_api(
     Ok(out)
 }
 
-/// Each story's pending approval, for "Waiting for <owner>" on cards (FR-3.2.4).
+/// Each story's pending approval, for "Waiting for <owner>" on cards.
 pub async fn waiting(db: &mut PgConnection, project: &ProjectRef, mut list: Vec<Story>) -> Result<Vec<Story>> {
     let ids: Vec<Uuid> = list.iter().map(|s| s.id).collect();
     let mut found = pending_of(db, &ids).await?;
@@ -244,7 +244,7 @@ pub async fn waiting_on(db: impl PgExecutor<'_>, user: Uuid) -> Result<i64> {
     .await?)
 }
 
-/// A gate's new owner takes its waiting approvals, and hears about each (FR-3.2.10).
+/// A gate's new owner takes its waiting approvals, and hears about each.
 pub async fn hand_over(
     db: &mut PgConnection,
     project: Uuid,
@@ -397,7 +397,7 @@ pub async fn approve(
     let (a, s) = decidable(&mut work, id, "approves").await?;
     stories::require_editable(&mut work.tx, &s).await?;
     if s.status != a.from_status {
-        // the story moved since this was asked: it is cancelled, and that stays (the prototype's rollback lost it)
+        // the story moved since this was asked: it is cancelled, and that stays
         decide(
             &mut work.tx,
             a.id,
@@ -440,7 +440,7 @@ pub async fn reject(
     let mut data = json!({"gate": a.gate_no, "from": a.from_status, "to": a.to_status});
     if let Some(n) = &n {
         data["note"] = json!(n);
-        // the note becomes the rejecter's comment on the story (FR-3.2.5)
+        // the note becomes the rejecter's comment on the story
         let on = discussion(&work.project, &s);
         comments::start(&mut work.tx, &work.actor, work.now, &on, n).await?;
     }
@@ -455,7 +455,7 @@ pub async fn reject(
     Ok((StatusCode::OK, Json(out)).into_response())
 }
 
-/// A story as the target of comment threads, which the wiki keeps (FR-3.6.4).
+/// A story as the target of comment threads, which the wiki keeps.
 pub fn discussion(project: &ProjectRef, s: &StoryRow) -> comments::Target {
     let reference = context::reference(&project.key, s.number);
     comments::Target {

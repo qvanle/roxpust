@@ -43,7 +43,7 @@ pub struct Entry {
     pub slug: Option<String>,
     pub reference: Option<String>,
     pub number: Option<i32>,
-    /// Other words to match, such as a story's Vikunja ID (FR-3.8.7).
+    /// Other words to match, such as a story's Vikunja ID.
     pub extra: Option<String>,
     pub updated_at: DateTime<Utc>,
 }

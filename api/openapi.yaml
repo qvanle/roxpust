@@ -3,7 +3,7 @@ info:
   title: roxpust API
   version: 1.0.0
   description: |
-    The one REST API for the React app, roxctl and agents (TD-3). Errors are application/problem+json with a
+    The one REST API for the React app, scripts and agents. Errors are application/problem+json with a
     stable `code`. Paths here are relative to `<base>/api`; versioned operations sit under `/v1`.
 servers:
   - url: /pma/api
@@ -16,30 +16,30 @@ tags:
   - name: gates
   - name: tokens
   - name: comments
-    description: Comment threads on docs (FR-2.4.6 to FR-2.4.9)
+    description: Comment threads on docs
   - name: versions
-    description: Versions, compare and daily snapshots of docs (FR-2.5.1 to FR-2.5.7)
+    description: Versions, compare and daily snapshots of docs
   - name: trash
-    description: Archive and Trash (FR-2.5.8 to FR-2.5.10)
+    description: Archive and Trash
   - name: notifications
   - name: admin
   - name: docs
   - name: stories
-    description: Stories, sub-tasks and links (FR-3.1, FR-3.6, FR-3.7)
+    description: Stories, sub-tasks and links
   - name: labels
-    description: Project labels (FR-3.1.5)
+    description: Project labels
   - name: approvals
-    description: Gate approvals and the Waiting list (FR-3.2)
+    description: Gate approvals and the Waiting list
   - name: sprints
-    description: Sprints made from cycle docs (FR-3.4)
+    description: Sprints made from cycle docs
   - name: filters
-    description: Saved filters (FR-3.3.5)
+    description: Saved filters
   - name: imports
-    description: Markdown and CSV imports with a preview (FR-2.9, FR-3.8)
+    description: Markdown and CSV imports with a preview
   - name: search
-    description: Full-text search over docs and stories (FR-2.7.1 to FR-2.7.3)
+    description: Full-text search over docs and stories
   - name: files
-    description: Attachments on docs and stories (FR-2.7.5 to FR-2.7.7, FR-2.7.10, FR-3.1.9)
+    description: Attachments on docs and stories
 security:
   - session: []
   - bearer: []
@@ -49,7 +49,7 @@ paths:
       operationId: getHealth
       tags: [platform]
       summary: Liveness of the web role
-      description: Answers 200 under <base>/api/health (FR-1.8.2). No sign-in needed.
+      description: Answers 200 under <base>/api/health. No sign-in needed.
       security: []
       responses:
         '200':
@@ -63,7 +63,7 @@ paths:
       operationId: getMe
       tags: [me]
       summary: The signed-in user
-      description: The current user, the site admin flag and the CSRF token that cookie calls send as X-CSRF-Token (FR-1.2, TD-3).
+      description: The current user, the site admin flag and the CSRF token that cookie calls send as X-CSRF-Token.
       responses:
         '200':
           description: The current user
@@ -77,7 +77,7 @@ paths:
       operationId: updateMe
       tags: [me]
       summary: Change my handle, theme or time zone
-      description: Name and email come from the provider and cannot be changed here (FR-1.2.4). Fields left out stay as they are.
+      description: Name and email come from the provider and cannot be changed here. Fields left out stay as they are.
       requestBody:
         required: true
         content:
@@ -109,7 +109,7 @@ paths:
       operationId: putProjectPrefs
       tags: [projects]
       summary: Remember my last tab and visit in a project
-      description: Feeds the switcher order (FR-1.4.8) and where <base>/<key> opens (FR-1.4.4).
+      description: Feeds the switcher order and where <base>/<key> opens.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -128,7 +128,7 @@ paths:
       operationId: listTokens
       tags: [tokens]
       summary: My API tokens
-      description: Name, prefix, scope, created, expires and last used; never the secret (FR-1.7.7).
+      description: Name, prefix, scope, created, expires and last used; never the secret.
       responses:
         '200':
           description: Tokens, newest first
@@ -140,7 +140,7 @@ paths:
       operationId: createToken
       tags: [tokens]
       summary: Create an API token
-      description: The only response that contains the secret (FR-1.7.4). Tokens cannot create tokens (FR-1.7.9).
+      description: The only response that contains the secret. Tokens cannot create tokens.
       requestBody:
         required: true
         content:
@@ -165,7 +165,7 @@ paths:
       operationId: revokeToken
       tags: [tokens]
       summary: Revoke a token
-      description: Its next call gets 401 (FR-1.7.6).
+      description: Its next call gets 401.
       parameters:
         - name: tokenId
           in: path
@@ -217,7 +217,7 @@ paths:
       operationId: listProjects
       tags: [projects]
       summary: My projects, last visited first
-      description: Only projects I belong to, with my role (FR-1.4.8). Archived projects only with archived=true.
+      description: Only projects I belong to, with my role. Archived projects only with archived=true.
       parameters:
         - name: archived
           in: query
@@ -235,7 +235,7 @@ paths:
       operationId: createProject
       tags: [projects]
       summary: Create a project; I become its only Owner
-      description: 'Any signed-in user; the bootstrap admin gets 403 (FR-1.3.3). Bad keys get 422 key.invalid, key.reserved or key.taken.'
+      description: 'Any signed-in user; the bootstrap admin gets 403. Bad keys get 422 key.invalid, key.reserved or key.taken.'
       requestBody:
         required: true
         content:
@@ -274,7 +274,7 @@ paths:
       operationId: updateProject
       tags: [projects]
       summary: Rename, change the key or set the time zone
-      description: A new key keeps every old one; old keys stay reserved 90 days (FR-1.4.5, FR-1.4.6). Send If-Match with the version.
+      description: A new key keeps every old one; old keys stay reserved 90 days. Send If-Match with the version.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: If-Match
@@ -307,7 +307,7 @@ paths:
     post:
       operationId: archiveProject
       tags: [projects]
-      summary: Archive; the project becomes read-only (FR-1.6.1)
+      summary: Archive; the project becomes read-only
       description: 'Admin or site admin. Writes by every role then get 409 project.archived.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -328,7 +328,7 @@ paths:
     post:
       operationId: restoreProject
       tags: [projects]
-      summary: Restore an archived project (FR-1.6.2)
+      summary: Restore an archived project
       description: 'Admin or site admin; content, members and keys are unchanged.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -349,7 +349,7 @@ paths:
     post:
       operationId: deleteProject
       tags: [projects]
-      summary: Start deletion of an archived project; erased after 7 days (FR-1.6.3)
+      summary: Start deletion of an archived project; erased after 7 days
       description: 'Owner or site admin. An active project gets 409 "Archive the project first"; a wrong confirmKey gets 422 confirm.mismatch.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -378,7 +378,7 @@ paths:
     post:
       operationId: cancelProjectDeletion
       tags: [projects]
-      summary: Back to archived within 7 days (FR-1.6.5)
+      summary: Back to archived within 7 days
       description: 'Owner or site admin, within 7 days of the request.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -420,7 +420,7 @@ paths:
     get:
       operationId: listMembers
       tags: [members]
-      summary: Members with role, added by and added at (FR-1.5.7)
+      summary: Members with role, added by and added at
       description: 'Guest. Each row has name, handle, role, date added and who added them.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -436,7 +436,7 @@ paths:
     post:
       operationId: addMember
       tags: [members]
-      summary: Add by handle or email; an email with no account becomes an invite (FR-1.2.7, FR-1.2.8)
+      summary: Add by handle or email; an email with no account becomes an invite
       description: 'Admin; Owner to add an Owner. A user already in the project gets 409; an unknown email becomes an invite valid 14 days.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -465,7 +465,7 @@ paths:
     patch:
       operationId: changeMemberRole
       tags: [members]
-      summary: Change a member's role (FR-1.5.2)
+      summary: Change a member's role
       description: 'Admin; Owner for changes to or from Owner. Leaving zero Owners gets 422 owner.last. Tokens get 403.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -494,7 +494,7 @@ paths:
     delete:
       operationId: removeMember
       tags: [members]
-      summary: Remove a member, or leave when it is me (FR-1.5.4)
+      summary: Remove a member, or leave when it is me
       description: 'Admin, or the member themselves to leave. Leaving zero Owners gets 422 owner.last.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -514,7 +514,7 @@ paths:
     get:
       operationId: listInvites
       tags: [members]
-      summary: Open and expired invites (FR-1.2.8)
+      summary: Open and expired invites
       description: 'Admin. Open invites, and expired ones marked expired.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -556,7 +556,7 @@ paths:
     get:
       operationId: listGates
       tags: [gates]
-      summary: The owner of each gate 0 to 6 (FR-3.2.3)
+      summary: The owner of each gate 0 to 6
       description: 'Guest. Seven rows, gates 0 to 6.'
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -610,7 +610,7 @@ paths:
       operationId: listUsers
       tags: [admin]
       summary: Every user (site admins)
-      description: 'Site admins and the bootstrap admin only; tokens get 403 (FR-1.7.9).'
+      description: 'Site admins and the bootstrap admin only; tokens get 403.'
       responses:
         '200':
           description: Users
@@ -624,7 +624,7 @@ paths:
     patch:
       operationId: updateUser
       tags: [admin]
-      summary: Set or clear site admin; disable or enable (FR-1.2.5)
+      summary: Set or clear site admin; disable or enable
       description: 'Site admins and the bootstrap admin only; tokens get 403. Disabling ends the user''s sessions and tokens at once.'
       parameters:
         - $ref: '#/components/parameters/UserId'
@@ -650,7 +650,7 @@ paths:
       operationId: listAllProjects
       tags: [admin]
       summary: Every project on the site (site admins)
-      description: 'Site admins and the bootstrap admin only (FR-1.4, role matrix).'
+      description: 'Site admins and the bootstrap admin only.'
       responses:
         '200':
           description: Projects
@@ -692,7 +692,7 @@ paths:
       tags: [events]
       summary: Live notices for one project
       description: |
-        Server-Sent Events (TD-3 Live channels). The SSE `id` is the events table ID; reconnect with `Last-Event-ID`
+        Server-Sent Events. The SSE `id` is the events table ID; reconnect with `Last-Event-ID`
         to replay up to 24 hours. A comment line every 25 seconds keeps proxies open. Events the caller may not see
         are filtered out. Served by a hand-written controller, since generators do not model text/event-stream.
       parameters:
@@ -723,8 +723,8 @@ paths:
       tags: [docs]
       summary: The whole doc tree in one call
       description: >-
-        Guest. Every active doc with ID, parent, area, type, title, slug, status and order; no content (FR-2.1.1, TD-3).
-        Archived and deleted docs are left out. `expanded` is the caller's open nodes (FR-2.1.7).
+        Guest. Every active doc with ID, parent, area, type, title, slug, status and order; no content.
+        Archived and deleted docs are left out. `expanded` is the caller's open nodes.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -741,7 +741,7 @@ paths:
       operationId: putExpandedDocs
       tags: [docs]
       summary: Remember which tree nodes I left open
-      description: Guest. Per user and project (FR-2.1.7).
+      description: Guest. Per user and project.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -760,7 +760,7 @@ paths:
       operationId: listRecentDocs
       tags: [docs]
       summary: My last 10 opened docs, newest first
-      description: Guest. Opening a doc in the app records it; reads through a token do not (FR-2.1.8).
+      description: Guest. Opening a doc in the app records it; reads through a token do not.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -779,8 +779,8 @@ paths:
       summary: Create a doc
       description: >-
         Member. Under `parentId`, or at the `root` of the chain or the free area. Without `type` the doc gets the one
-        its parent allows (FR-2.2.1). The guard refuses a doc that may not sit there with 422 `guard.parent_type`,
-        naming the rule (FR-2.2.2). Plan and cycle numbers are assigned by the server (FR-2.2.6).
+        its parent allows. The guard refuses a doc that may not sit there with 422 `guard.parent_type`,
+        naming the rule. Plan and cycle numbers are assigned by the server.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -811,8 +811,8 @@ paths:
       summary: One doc's metadata, or its content as Markdown
       description: >-
         Guest. `{doc}` is an ID, a slug (an old slug works too) or a URL-encoded title path such as
-        `Reliability%2FSelf-serve%20ops%2FRunbooks` (FR-2.8.5). With `Accept: text/markdown` the body is the doc as
-        Markdown, after a YAML front matter of id, slug, title, type, parent, status, version and updated (FR-2.8.2);
+        `Reliability%2FSelf-serve%20ops%2FRunbooks`. With `Accept: text/markdown` the body is the doc as
+        Markdown, after a YAML front matter of id, slug, title, type, parent, status, version and updated;
         the `ETag` names this read for a later `PUT /content`, and the server keeps it 24 hours. A doc in Trash has no
         Markdown (404).
       parameters:
@@ -840,8 +840,8 @@ paths:
       tags: [docs]
       summary: Rename a doc, or change its type
       description: >-
-        Member. A new title gives a new slug and keeps the old one as a redirect (FR-2.1.2). A type change must still
-        fit the doc's place (FR-2.2.12). Plans and cycles keep their number; fixed sub-docs keep their name. Send
+        Member. A new title gives a new slug and keeps the old one as a redirect. A type change must still
+        fit the doc's place. Plans and cycles keep their number; fixed sub-docs keep their name. Send
         If-Match with the doc's version to refuse a stale change with 409.
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -877,7 +877,7 @@ paths:
       tags: [docs]
       summary: Move a doc and its children to Trash
       description: >-
-        Member. Owners and Admins restore it from Trash within 7 days; after that it is erased (FR-2.5.9, FR-2.5.10).
+        Member. Owners and Admins restore it from Trash within 7 days; after that it is erased.
         Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -897,12 +897,12 @@ paths:
       tags: [docs]
       summary: Export a doc as Markdown or PDF
       description: >-
-        Guest (FR-2.7.8, FR-2.7.9). Markdown is one .md file, or a .zip when the doc has files or children are
+        Guest. Markdown is one .md file, or a .zip when the doc has files or children are
         included: a folder per doc mirroring the tree, with its files beside it and links pointing at them. A PDF keeps
         headings, lists, tables, images and Vietnamese text; with children, they follow the doc in tree order. At most
         200 docs (413 export.too_large); two PDFs are made at once per instance, and a third waits (429 export.busy
         with Retry-After). Lists and quotes nested past 12 levels are drawn flat, and an image that does not decode
-        shows its alt text (card #225).
+        shows its alt text.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -952,10 +952,9 @@ paths:
       summary: Write a doc's content as Markdown
       description: >-
         Member. The Markdown is three-way merged into the live doc from the read the `If-Match` ETag names: what
-        people typed since that read stays, and the change lands as edits open editors see at once (FR-2.8.3,
-        FR-2.4.5, TD-4). A block changed in its structure since the read is left as it is and listed in `skipped`.
+        people typed since that read stays, and the change lands as edits open editors see at once. A block changed in its structure since the read is left as it is and listed in `skipped`.
         428 `etag.required` without `If-Match`; 412 `etag.expired` when the ETag is unknown or older than 24 hours. A
-        change through a token is recorded "via token" (FR-2.8.6).
+        change through a token is recorded "via token".
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1002,7 +1001,7 @@ paths:
       summary: Move or reorder a doc
       description: >-
         Member. To `parentId`, or the `root` of an area, after the sibling `afterId` (none means first). The guard
-        checks the new place (FR-2.1.5); its children go with it.
+        checks the new place; its children go with it.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1052,7 +1051,7 @@ paths:
       operationId: createDaily
       tags: [docs]
       summary: Add the next Daily NN to a cycle
-      description: Member. The cycle's next daily, from the daily template, placed before Review (FR-2.2.4).
+      description: Member. The cycle's next daily, from the daily template, placed before Review.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1077,9 +1076,9 @@ paths:
       tags: [docs]
       summary: Ratify a Draft chain doc
       description: >-
-        The Gate 0 owner ratifies pillars, strategies, tactics and plans; the Gate 1 owner ratifies cycles (FR-2.2.10).
-        Anyone else gets 403 `ratify.not_gate_owner`. A "Ratified" version is saved (FR-2.5.5). Any later edit returns
-        the doc to Draft (FR-2.2.11).
+        The Gate 0 owner ratifies pillars, strategies, tactics and plans; the Gate 1 owner ratifies cycles.
+        Anyone else gets 403 `ratify.not_gate_owner`. A "Ratified" version is saved. Any later edit returns
+        the doc to Draft.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1109,7 +1108,7 @@ paths:
       tags: [docs]
       summary: Archive a doc and its children
       description: >-
-        Member. The doc and every doc under it leave the tree, become read-only and are listed in Archive (FR-2.5.8).
+        Member. The doc and every doc under it leave the tree, become read-only and are listed in Archive.
         Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -1134,7 +1133,7 @@ paths:
       summary: Bring an archived doc and its children back to the tree
       description: >-
         Member. Only the doc that was archived (the root of what went to Archive) can be brought back; its children
-        come with it (FR-2.5.8). 409 `doc.parent_archived` while its parent is still archived.
+        come with it. 409 `doc.parent_archived` while its parent is still archived.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1156,7 +1155,7 @@ paths:
       operationId: listArchive
       tags: [trash]
       summary: Archived docs
-      description: Guest. The docs that were archived, each with what went with it (FR-2.5.8).
+      description: Guest. The docs that were archived, each with what went with it.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -1174,8 +1173,7 @@ paths:
       tags: [trash]
       summary: Docs in Trash
       description: >-
-        Owner or Admin. Each deleted doc with what went with it and when it is erased: 7 days after deletion
-        (FR-2.5.9, FR-2.5.10), and each deleted story (FR-3.1.10).
+        Owner or Admin. Each deleted doc with what went with it and when it is erased: 7 days after deletion, and each deleted story.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -1193,7 +1191,7 @@ paths:
       operationId: emptyTrash
       tags: [trash]
       summary: Empty Trash now
-      description: Owner or Admin. Erases every doc in Trash with its versions and snapshots (FR-2.5.9), and every story (FR-3.1.10).
+      description: Owner or Admin. Erases every doc in Trash with its versions and snapshots, and every story.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -1209,7 +1207,7 @@ paths:
       tags: [trash]
       summary: Restore a doc from Trash
       description: >-
-        Owner or Admin. The doc and what went to Trash with it return to their place (FR-2.5.9). 409
+        Owner or Admin. The doc and what went to Trash with it return to their place. 409
         `trash.parent_deleted` while its parent is itself in Trash.
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -1237,7 +1235,7 @@ paths:
       operationId: listVersions
       tags: [versions]
       summary: A doc's versions, newest first
-      description: Guest. Named versions and the automatic "Ratified" and "Before restore" ones; never snapshots (FR-2.5.2).
+      description: Guest. Named versions and the automatic "Ratified" and "Before restore" ones; never snapshots.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1254,7 +1252,7 @@ paths:
       operationId: saveVersion
       tags: [versions]
       summary: Save a named version
-      description: Member. Stores the full doc, its title and its author, with an optional note (FR-2.5.1).
+      description: Member. Stores the full doc, its title and its author, with an optional note.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1284,7 +1282,7 @@ paths:
       operationId: getVersion
       tags: [versions]
       summary: One version, as Markdown
-      description: Guest (FR-2.5.2).
+      description: Guest.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1305,7 +1303,7 @@ paths:
       summary: Restore a version
       description: >-
         Owner, Admin or Member. The live doc becomes the version for everyone at once; the state before is saved first
-        as "Before restore" (FR-2.5.4). Open editors reload.
+        as "Before restore". Open editors reload.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1328,7 +1326,7 @@ paths:
       operationId: diffDoc
       tags: [versions]
       summary: Compare two versions, or a version and the live doc
-      description: Guest. Word by word, as parts kept, added and removed (FR-2.5.3).
+      description: Guest. Word by word, as parts kept, added and removed.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1360,7 +1358,7 @@ paths:
       operationId: listSnapshots
       tags: [versions]
       summary: A doc's daily snapshots, newest first
-      description: Owner or Admin. One a day for a day the doc changed, kept 30 days (FR-2.5.6, FR-2.5.7).
+      description: Owner or Admin. One a day for a day the doc changed, kept 30 days.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1380,7 +1378,7 @@ paths:
       operationId: getSnapshot
       tags: [versions]
       summary: One snapshot, as Markdown, to preview
-      description: Owner or Admin (FR-2.5.7).
+      description: Owner or Admin.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1401,7 +1399,7 @@ paths:
       operationId: restoreSnapshot
       tags: [versions]
       summary: Restore a snapshot
-      description: Owner or Admin. Saves "Before restore" first, as a version restore does (FR-2.5.7).
+      description: Owner or Admin. Saves "Before restore" first, as a version restore does.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1425,7 +1423,7 @@ paths:
       tags: [docs]
       summary: The project's doc templates
       description: >-
-        Guest. One per doc type and per cycle sub-doc kind (FR-2.2.7): the project's edited copy, or else the
+        Guest. One per doc type and per cycle sub-doc kind: the project's edited copy, or else the
         built-in.
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -1443,7 +1441,7 @@ paths:
       operationId: saveTemplate
       tags: [docs]
       summary: Edit a template
-      description: Owner or Admin. Applies to docs created from now on (FR-2.2.7).
+      description: Owner or Admin. Applies to docs created from now on.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/TemplateId'
@@ -1470,7 +1468,7 @@ paths:
       operationId: resetTemplate
       tags: [docs]
       summary: Reset a template to built-in
-      description: Owner or Admin. The project's copy is deleted (FR-2.2.8).
+      description: Owner or Admin. The project's copy is deleted.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/TemplateId'
@@ -1491,8 +1489,8 @@ paths:
       tags: [comments]
       summary: A doc's comment threads
       description: >-
-        Guest. Open and detached threads first, then resolved (FR-2.4.9). A thread whose anchored text was deleted is
-        `detached` (FR-2.4.8).
+        Guest. Open and detached threads first, then resolved. A thread whose anchored text was deleted is
+        `detached`.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1511,7 +1509,7 @@ paths:
       summary: Comment on selected text, or on the whole doc
       description: >-
         Guest. `anchor` names a block and Yjs relative positions for the start and end of the text; leave it out to
-        comment on the whole doc (FR-2.4.6). Mentions in the body notify those members (FR-2.4.7).
+        comment on the whole doc. Mentions in the body notify those members.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1568,7 +1566,7 @@ paths:
       operationId: resolveThread
       tags: [comments]
       summary: Resolve a thread
-      description: Guest. It leaves the margin and is listed under Resolved (FR-2.4.9).
+      description: Guest. It leaves the margin and is listed under Resolved.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/DocRef'
@@ -1611,8 +1609,8 @@ paths:
       tags: [stories]
       summary: Stories in rank order
       description: >-
-        Guest. The backlog (`sprint=none`), one sprint's stories, or every story, in rank order (FR-3.3.1, FR-3.7.5).
-        Filters narrow the list and never change the rank (FR-3.3.3). Paged with `cursor`.
+        Guest. The backlog (`sprint=none`), one sprint's stories, or every story, in rank order.
+        Filters narrow the list and never change the rank. Paged with `cursor`.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: sprint
@@ -1690,8 +1688,8 @@ paths:
       tags: [stories]
       summary: Create a story
       description: >-
-        Member. The story starts in Idea with the next number (FR-3.1.1), at the bottom of the backlog or sprint unless
-        `after` names a story to sit under, or `top` (FR-3.3.7). An unknown field is refused (FR-3.1.2).
+        Member. The story starts in Idea with the next number, at the bottom of the backlog or sprint unless
+        `after` names a story to sit under, or `top`. An unknown field is refused.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -1724,7 +1722,7 @@ paths:
       tags: [stories]
       summary: The backlog as CSV
       description: >-
-        Guest (FR-3.8.8). Columns title, description, status, assignee (handle), priority, labels, due_date, tactic and
+        Guest. Columns title, description, status, assignee (handle), priority, labels, due_date, tactic and
         vikunja_id, in backlog order: the same columns a CSV import reads, so the file imports back.
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -1791,7 +1789,7 @@ paths:
       tags: [stories]
       summary: One story with its sub-tasks, links and description
       description: >-
-        Guest. A story in Trash answers with `state: deleted`; an erased one is 404 (FR-3.1.11).
+        Guest. A story in Trash answers with `state: deleted`; an erased one is 404.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -1815,9 +1813,9 @@ paths:
       summary: Change a story's fields
       description: >-
         Member. A JSON Merge Patch of `title`, `assigneeId`, `priority`, `labels` (IDs), `dueDate` and `tacticId`;
-        null clears a field. Any other field is refused with 422 `validation.unknown_field` (FR-3.1.2). Status,
+        null clears a field. Any other field is refused with 422 `validation.unknown_field`. Status,
         sprint and rank have their own operations. Send If-Match with the story's version to refuse a stale change
-        with 409 (FR-3.4.15).
+        with 409.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -1854,7 +1852,7 @@ paths:
       operationId: deleteStory
       tags: [stories]
       summary: Move a story to Trash
-      description: Owner or Admin. It can be restored for 7 days, then it is erased; its number is never reused (FR-3.1.10).
+      description: Owner or Admin. It can be restored for 7 days, then it is erased; its number is never reused.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -1870,7 +1868,7 @@ paths:
       operationId: restoreStory
       tags: [stories]
       summary: Bring a story back from Trash
-      description: Owner or Admin, within 7 days of deletion; it returns with every field (FR-3.1.10).
+      description: Owner or Admin, within 7 days of deletion; it returns with every field.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -1890,7 +1888,7 @@ paths:
       operationId: getStoryDescription
       tags: [stories]
       summary: Read a story's description as Markdown
-      description: Guest. The description as Markdown, with an ETag for the next write (FR-3.7.4).
+      description: Guest. The description as Markdown, with an ETag for the next write.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -1914,7 +1912,7 @@ paths:
       tags: [stories]
       summary: Write a story's description as Markdown
       description: >-
-        Member. Merged into the live description as a doc's content is (FR-3.7.4, FR-2.8.3): what people typed since
+        Member. Merged into the live description as a doc's content is: what people typed since
         the read the `If-Match` ETag names stays. 428 `etag.required` without `If-Match`; 412 `etag.expired` when the
         ETag is unknown or older than 24 hours; 409 `sprint.closed` in a closed sprint.
       parameters:
@@ -1961,7 +1959,7 @@ paths:
       operationId: listStoryActivity
       tags: [stories]
       summary: A story's history
-      description: Guest. Every field change, move, gate request and decision, newest first; it cannot be changed (FR-3.6.5).
+      description: Guest. Every field change, move, gate request and decision, newest first; it cannot be changed.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -1981,7 +1979,7 @@ paths:
       operationId: createSubtask
       tags: [stories]
       summary: Add a sub-task
-      description: Member. At the end of the list (FR-3.1.3).
+      description: Member. At the end of the list.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2011,7 +2009,7 @@ paths:
       summary: Change a sub-task
       description: >-
         Member. A JSON Merge Patch of `title`, `assigneeId` (null clears), `done`, and `after`: a sub-task ID to sit
-        under, or `top` (FR-3.1.3).
+        under, or `top`.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/SubtaskId'
@@ -2059,8 +2057,7 @@ paths:
       summary: Link two stories
       description: >-
         Member. `blocks`, `blocked_by` or `relates` another story of this project, named by number or ID such as
-        ALPHA-13. Each link shows on both stories (FR-3.1.6). A link to a story in Trash or erased shows it as deleted
-        (FR-3.1.11).
+        ALPHA-13. Each link shows on both stories. A link to a story in Trash or erased shows it as deleted.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2111,7 +2108,7 @@ paths:
       operationId: listLabels
       tags: [labels]
       summary: The project's labels
-      description: Guest. By name (FR-3.1.5).
+      description: Guest. By name.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -2127,7 +2124,7 @@ paths:
       operationId: createLabel
       tags: [labels]
       summary: Create a label
-      description: Owner or Admin (FR-3.1.5). Names are unique in the project, case ignored.
+      description: Owner or Admin. Names are unique in the project, case ignored.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -2156,7 +2153,7 @@ paths:
       operationId: updateLabel
       tags: [labels]
       summary: Rename or recolour a label
-      description: Owner or Admin (FR-3.1.5).
+      description: Owner or Admin.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/LabelId'
@@ -2185,7 +2182,7 @@ paths:
       operationId: deleteLabel
       tags: [labels]
       summary: Delete a label
-      description: Owner or Admin. It comes off every story (FR-3.1.5).
+      description: Owner or Admin. It comes off every story.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/LabelId'
@@ -2201,7 +2198,7 @@ paths:
       operationId: listStatuses
       tags: [stories]
       summary: The seven statuses and their gates
-      description: Guest. The same fixed list in every project; there is no way to add one (FR-3.2.1).
+      description: Guest. The same fixed list in every project; there is no way to add one.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -2219,13 +2216,11 @@ paths:
       tags: [stories]
       summary: Move a story to another status
       description: >-
-        Member. Forward one step at a time (422 `status.one_step`, "Move one step at a time", FR-3.2.2). The gate's
-        owner moves at once, logged self-approved (200, FR-3.2.6); while the gate has no owner, so do Owners and Admins
-        (FR-3.2.8). Anyone else's forward move waits for the owner: 202 with the pending approval, and the story keeps
-        its status (FR-3.2.4, FR-3.7.2); a second while one waits is 409 `approval.pending` (FR-3.2.13). Back to any
-        earlier status needs a `comment` (422 `move.comment_required`) and cancels a waiting approval (FR-3.2.7,
-        FR-3.2.14). Send If-Match with the story's version: the first of two moves wins and the other gets 409
-        `version.conflict` with the story as it is now (FR-3.4.15).
+        Member. Forward one step at a time (422 `status.one_step`, "Move one step at a time"). The gate's
+        owner moves at once, logged self-approved; while the gate has no owner, so do Owners and Admins. Anyone else's forward move waits for the owner: 202 with the pending approval, and the story keeps
+        its status; a second while one waits is 409 `approval.pending`. Back to any
+        earlier status needs a `comment` (422 `move.comment_required`) and cancels a waiting approval. Send If-Match with the story's version: the first of two moves wins and the other gets 409
+        `version.conflict` with the story as it is now.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2266,7 +2261,7 @@ paths:
       operationId: listStoryThreads
       tags: [stories]
       summary: Comment threads on a story
-      description: Guest. Oldest first (FR-3.6.4).
+      description: Guest. Oldest first.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2284,8 +2279,7 @@ paths:
       tags: [stories]
       summary: Comment on a story
       description: >-
-        Guest: anyone with comment rights (FR-3.6.4). `@handle` or `@[name](user:id)` mentions notify in the app only
-        (FR-3.6.6).
+        Guest: anyone with comment rights. `@handle` or `@[name](user:id)` mentions notify in the app only.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2313,7 +2307,7 @@ paths:
       operationId: replyToStoryThread
       tags: [stories]
       summary: Reply in a story's thread
-      description: Guest. The thread's other people are told (FR-3.6.4).
+      description: Guest. The thread's other people are told.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2342,7 +2336,7 @@ paths:
       operationId: editStoryComment
       tags: [stories]
       summary: Edit my comment
-      description: Its author only, Owners and Admins included (FR-3.6.4, FR-3.6.9).
+      description: Its author only, Owners and Admins included.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2370,7 +2364,7 @@ paths:
       operationId: deleteStoryComment
       tags: [stories]
       summary: Delete a comment
-      description: Its author, or an Owner or Admin for anyone's (FR-3.6.9).
+      description: Its author, or an Owner or Admin for anyone's.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2388,10 +2382,8 @@ paths:
       tags: [stories]
       summary: Re-rank a story in its own list
       description: >-
-        Member. Exactly one of `before` (a story to sit right above), `after` (right under), or `to: top | bottom`
-        (FR-3.3.2, FR-3.4.9). The story stays in its backlog or sprint; a story named in another list is 422
-        `story.rank`. A rank made under a filter places the story in the full order beside the story named
-        (FR-3.3.3). Guests are refused (AC-3.3.3). If-Match with the story's version, as for moves (FR-3.4.15).
+        Member. Exactly one of `before` (a story to sit right above), `after` (right under), or `to: top | bottom`. The story stays in its backlog or sprint; a story named in another list is 422
+        `story.rank`. A rank made under a filter places the story in the full order beside the story named. Guests are refused. If-Match with the story's version, as for moves.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2428,8 +2420,8 @@ paths:
       summary: Put a story in a sprint, or back in the backlog
       description: >-
         Member. `sprintId` names a sprint that is not closed (409 `sprint.closed`); null sends the story back to the
-        backlog (FR-3.3.4). It goes to the bottom of its new list unless `after` names a story there, or `top`. Its
-        status and any pending approval stay with it (FR-3.4.14).
+        backlog. It goes to the bottom of its new list unless `after` names a story there, or `top`. Its
+        status and any pending approval stay with it.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/StoryRef'
@@ -2465,8 +2457,8 @@ paths:
       tags: [sprints]
       summary: Sprints, for the calendar and Move to sprint
       description: >-
-        Guest. Every sprint of a cycle doc that is not deleted, ordered by start date then cycle number (FR-3.4.5).
-        Name, dates, goal and plan are the cycle doc's (FR-2.6.3).
+        Guest. Every sprint of a cycle doc that is not deleted, ordered by start date then cycle number.
+        Name, dates, goal and plan are the cycle doc's.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: state
@@ -2497,7 +2489,7 @@ paths:
       tags: [sprints]
       summary: New sprint, made with its cycle doc
       description: >-
-        Member (FR-2.6.1, FR-2.6.2). Makes the plan's next cycle doc, titled "Cycle N: YYMMDD-slug", with its sub-docs,
+        Member. Makes the plan's next cycle doc, titled "Cycle N: YYMMDD-slug", with its sub-docs,
         and its Planned sprint, in one transaction. A sprint is never made without a cycle doc: without a plan this is
         refused. The name is the YYMMDD-slug; without one it is the start date (or today) followed by "-sprint".
       parameters:
@@ -2527,9 +2519,9 @@ paths:
       tags: [sprints]
       summary: A sprint's header
       description: >-
-        Guest. Name, dates, goal and plan are the cycle doc's and read-only here (FR-3.4.1); days left, done of
-        total and a link to the cycle doc (FR-3.4.6). `closeDefault` is where Close sends open stories unless told
-        otherwise: the plan's next Planned sprint, else the backlog (FR-3.4.11).
+        Guest. Name, dates, goal and plan are the cycle doc's and read-only here; days left, done of
+        total and a link to the cycle doc. `closeDefault` is where Close sends open stories unless told
+        otherwise: the plan's next Planned sprint, else the backlog.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/SprintId'
@@ -2548,8 +2540,8 @@ paths:
       tags: [sprints]
       summary: Start a Planned sprint
       description: >-
-        Owner or Admin (FR-3.4.2). The cycle doc must be Ratified (422 `sprint.not_ratified`); only a Planned sprint
-        starts (409 `sprint.state`). Any number may be Active at once (FR-3.4.3).
+        Owner or Admin. The cycle doc must be Ratified (422 `sprint.not_ratified`); only a Planned sprint
+        starts (409 `sprint.state`). Any number may be Active at once.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/SprintId'
@@ -2574,9 +2566,9 @@ paths:
       tags: [sprints]
       summary: Close an Active sprint, placing its open stories
       description: >-
-        Owner or Admin (FR-3.4.2). Each story not Done goes where `placements` says: a sprint that is not closed, or
-        null for the backlog; a story left out goes to `closeDefault` (FR-3.4.11). Pending approvals travel with their
-        stories (FR-3.4.14). The sprint is read-only afterwards (FR-3.4.12).
+        Owner or Admin. Each story not Done goes where `placements` says: a sprint that is not closed, or
+        null for the backlog; a story left out goes to `closeDefault`. Pending approvals travel with their
+        stories. The sprint is read-only afterwards.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/SprintId'
@@ -2608,9 +2600,9 @@ paths:
       summary: Open stories per day, and the sprint's summary
       description: >-
         Guest. One point per day from the start date to today (or the end date), counted at the end of each day in the
-        project's time zone, which it follows when it changes (FR-3.5.1, FR-3.5.8). Stories that join after the start
-        show as `added` (FR-3.5.2). A closed sprint answers with its burndown as it stood at close (FR-3.5.5). The
-        summary has done, carried over, returned, and the average days from Ready to Done (FR-3.5.7).
+        project's time zone, which it follows when it changes. Stories that join after the start
+        show as `added`. A closed sprint answers with its burndown as it stood at close. The
+        summary has done, carried over, returned, and the average days from Ready to Done.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/SprintId'
@@ -2628,7 +2620,7 @@ paths:
       operationId: listSprintReports
       tags: [sprints]
       summary: The cycle's Kickoff, Daily NN and Review docs
-      description: Guest. In tree order, with type, date, author and link (FR-3.5.4, FR-2.6.6).
+      description: Guest. In tree order, with type, date, author and link.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/SprintId'
@@ -2646,7 +2638,7 @@ paths:
       operationId: getVelocity
       tags: [sprints]
       summary: Stories done in the plan's last 6 closed sprints
-      description: Guest. In date order, with the average to one decimal (FR-3.5.3).
+      description: Guest. In date order, with the average to one decimal.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: plan
@@ -2669,7 +2661,7 @@ paths:
       operationId: getBoardPrefs
       tags: [sprints]
       summary: My board settings in this project
-      description: Guest. Swimlanes by assignee, kept per user (FR-3.4.8).
+      description: Guest. Swimlanes by assignee, kept per user.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -2708,7 +2700,7 @@ paths:
       operationId: listFilters
       tags: [filters]
       summary: Saved filters
-      description: Guest. Shared by every member, by name (FR-3.3.5).
+      description: Guest. Shared by every member, by name.
       parameters:
         - $ref: '#/components/parameters/Key'
       responses:
@@ -2782,7 +2774,7 @@ paths:
       operationId: deleteFilter
       tags: [filters]
       summary: Delete a filter
-      description: Member. Task list blocks that used it say the filter is gone (FR-2.3.8).
+      description: Member. Task list blocks that used it say the filter is gone.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/FilterId'
@@ -2800,7 +2792,7 @@ paths:
       summary: Gate approvals; the Waiting list
       description: >-
         Guest. `state=pending` (the default) is the Waiting list: gate, story, move, who asked, the owner and when it was
-        asked (FR-3.2.9, FR-3.7.3). A blocked story's approval names its blockers (FR-3.2.15).
+        asked. A blocked story's approval names its blockers.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: state
@@ -2831,7 +2823,7 @@ paths:
       tags: [approvals]
       summary: Approve a waiting move
       description: >-
-        The gate's owner; while the gate has no owner, an Owner or Admin (FR-3.2.5, FR-3.2.8). The story moves.
+        The gate's owner; while the gate has no owner, an Owner or Admin. The story moves.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/ApprovalId'
@@ -2861,7 +2853,7 @@ paths:
       summary: Reject a waiting move
       description: >-
         The gate's owner; while the gate has no owner, an Owner or Admin. The story stays; the note is posted as the
-        rejecter's comment on it (FR-3.2.5).
+        rejecter's comment on it.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/ApprovalId'
@@ -2890,9 +2882,9 @@ paths:
       tags: [imports]
       summary: Upload a file to import, and get its preview
       description: >-
-        Markdown (FR-2.9): Member; one .md file, a .zip of folders and .md files, or pasted text, under a parent doc or
-        the root of an area. CSV (FR-3.8): Owner or Admin; a Vikunja export of stories. Nothing is written but the
-        preview, which lists what would be made and every refusal (FR-2.9.5, FR-3.8.3).
+        Markdown: Member; one .md file, a .zip of folders and .md files, or pasted text, under a parent doc or
+        the root of an area. CSV: Owner or Admin; a Vikunja export of stories. Nothing is written but the
+        preview, which lists what would be made and every refusal.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -2954,7 +2946,7 @@ paths:
       operationId: cancelImport
       tags: [imports]
       summary: Cancel a preview
-      description: Nothing is written; the import is marked cancelled (FR-2.9.5).
+      description: Nothing is written; the import is marked cancelled.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/ImportId'
@@ -2970,7 +2962,7 @@ paths:
       operationId: mapImport
       tags: [imports]
       summary: Map a CSV's columns to story fields, and see the preview again
-      description: Owner or Admin (FR-3.8.2). Keys are story fields; values are column names.
+      description: Owner or Admin. Keys are story fields; values are column names.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/ImportId'
@@ -2999,7 +2991,7 @@ paths:
       tags: [imports]
       summary: Write the import
       description: >-
-        All or nothing (FR-2.9.6, FR-3.8.4): any refusal, or a failing row that is not skipped, writes nothing and is
+        All or nothing: any refusal, or a failing row that is not skipped, writes nothing and is
         named in a 422 import.refused. CSV rows can be skipped by number.
       parameters:
         - $ref: '#/components/parameters/Key'
@@ -3030,10 +3022,9 @@ paths:
       tags: [search]
       summary: Search the project's docs and stories
       description: >-
-        Guest. Full text over titles and bodies, ranked title-first, with highlighted snippets (FR-2.7.1). Vietnamese
+        Guest. Full text over titles and bodies, ranked title-first, with highlighted snippets. Vietnamese
         matches with or without marks. Hits are checked again against the database, so archived or deleted docs never
-        show unless asked for (FR-2.7.2). A story ID with an old key finds the story while the key is in its 90 days
-        (FR-3.1.12). Writes are searchable within 10 seconds (FR-2.7.3).
+        show unless asked for. A story ID with an old key finds the story while the key is in its 90 days. Writes are searchable within 10 seconds.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: q
@@ -3087,7 +3078,7 @@ paths:
       operationId: listFiles
       tags: [files]
       summary: The files attached to a doc or story
-      description: Guest. Newest first; detached files are not listed (FR-2.7.5, FR-3.1.9).
+      description: Guest. Newest first; detached files are not listed.
       parameters:
         - $ref: '#/components/parameters/Key'
         - name: ownerType
@@ -3116,8 +3107,7 @@ paths:
       summary: Start an upload to a doc or story
       description: >-
         Member. Records a pending file and returns a URL, valid 15 minutes, where the browser PUTs the bytes straight
-        to private object storage with the given headers; the app never sees them and sets no size limit (card #221,
-        FR-2.7.5, FR-3.1.9). Then POST /files/{file}/complete. A slot never completed is dropped with its object.
+        to private object storage with the given headers; the app never sees them and sets no size limit. Then POST /files/{file}/complete. A slot never completed is dropped with its object.
       parameters:
         - $ref: '#/components/parameters/Key'
       requestBody:
@@ -3150,7 +3140,7 @@ paths:
       summary: Where to read the file
       description: >-
         Guest. After the access check, a 302 to a storage URL valid 5 minutes; 404 for anyone who may not read the
-        project, so storage is never linked to (FR-2.7.6). Images and PDFs are shown inline, other files download.
+        project, so storage is never linked to. Images and PDFs are shown inline, other files download.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/FileId'
@@ -3169,7 +3159,7 @@ paths:
       operationId: detachFile
       tags: [files]
       summary: Detach a file
-      description: Member. The Orphan files job erases it 30 days later (FR-2.7.10).
+      description: Member. The Orphan files job erases it 30 days later.
       parameters:
         - $ref: '#/components/parameters/Key'
         - $ref: '#/components/parameters/FileId'
@@ -3217,7 +3207,7 @@ components:
     bearer:
       type: http
       scheme: bearer
-      description: Personal API token `rox_<prefix>_<secret>` (FR-1.7).
+      description: Personal API token `rox_<prefix>_<secret>`.
   schemas:
     SprintCreate:
       type: object
@@ -3359,7 +3349,7 @@ components:
           type: string
         duplicate:
           type: boolean
-          description: A live story already has this title (FR-3.8.9)
+          description: A live story already has this title
     ImportMapping:
       type: object
       required: [mapping]
@@ -3535,7 +3525,7 @@ components:
         comment:
           type: string
           maxLength: 20000
-          description: Why; required to move back (FR-3.2.7)
+          description: Why; required to move back
 
     Approval:
       type: object
@@ -3575,7 +3565,7 @@ components:
           type: boolean
         blockedBy:
           type: array
-          description: Stories not yet Done that block this one (FR-3.2.15)
+          description: Stories not yet Done that block this one
           items:
             $ref: '#/components/schemas/StoryBrief'
         canDecide:
@@ -3664,7 +3654,7 @@ components:
           description: The cycle doc is Ratified, so the sprint may start
         changedSinceRatified:
           type: boolean
-          description: The cycle doc was ratified, then edited back to Draft; the sprint goes on (FR-2.6.10)
+          description: The cycle doc was ratified, then edited back to Draft; the sprint goes on
         daysLeft:
           type: integer
           description: Days from today (project time) to the end date; absent once closed or without an end date
@@ -3843,7 +3833,7 @@ components:
 
     SavedFilterQuery:
       type: object
-      description: The same filters as the story list (FR-3.3.3); label, assignee and tactic take IDs, names or `none`
+      description: The same filters as the story list; label, assignee and tactic take IDs, names or `none`
       properties:
         status:
           type: array
@@ -3924,7 +3914,7 @@ components:
 
     StoryStatus:
       type: string
-      description: The seven fixed statuses, in order (FR-3.2.1)
+      description: The seven fixed statuses, in order
       enum: [idea, refining, ready, specifying, implementing, review, done]
 
     StoryPriority:
@@ -3966,7 +3956,7 @@ components:
 
     DocLinkRef:
       type: object
-      description: A wiki doc a story links to, with its state, so an archived or deleted one is marked (FR-3.1.8)
+      description: A wiki doc a story links to, with its state, so an archived or deleted one is marked
       required: [id, title, state]
       properties:
         id:
@@ -3982,7 +3972,7 @@ components:
 
     StoryBrief:
       type: object
-      description: Another story as a link shows it; `title` is absent once it is erased (FR-3.1.11)
+      description: Another story as a link shows it; `title` is absent once it is erased
       required: [id, number, ref, state]
       properties:
         id:
@@ -4010,7 +4000,7 @@ components:
           format: uuid
         kind:
           type: string
-          description: Read from this story's side; "blocked_by" is the other side of "blocks" (FR-3.1.6)
+          description: Read from this story's side; "blocked_by" is the other side of "blocks"
           enum: [blocks, blocked_by, relates]
         story:
           $ref: '#/components/schemas/StoryBrief'
@@ -4070,7 +4060,7 @@ components:
           type: integer
         ref:
           type: string
-          description: '`<KEY>-<n>` with the current key (FR-3.1); old keys still resolve (FR-3.1.12)'
+          description: '`<KEY>-<n>` with the current key; old keys still resolve'
         title:
           type: string
         status:
@@ -4091,7 +4081,7 @@ components:
           format: date
         overdue:
           type: boolean
-          description: Past its due date and not Done (FR-3.1.2)
+          description: Past its due date and not Done
         tactic:
           $ref: '#/components/schemas/DocLinkRef'
         labels:
@@ -4124,10 +4114,10 @@ components:
           type: integer
         subtasksTotal:
           type: integer
-          description: '"done of total" on cards and rows (FR-3.1.4)'
+          description: '"done of total" on cards and rows'
         blocked:
           type: boolean
-          description: A story that blocks this one is not Done (FR-3.1.7)
+          description: A story that blocks this one is not Done
         subtasks:
           type: array
           description: In order; on a single story only
@@ -4140,12 +4130,12 @@ components:
             $ref: '#/components/schemas/StoryLink'
         mentionedIn:
           type: array
-          description: On a single story only; docs whose body mentions it (FR-2.6.7, FR-3.6.1)
+          description: On a single story only; docs whose body mentions it
           items:
             $ref: '#/components/schemas/DocLinkRef'
         description:
           type: string
-          description: The description as Markdown; on a single story only (FR-3.7.4)
+          description: The description as Markdown; on a single story only
         waiting:
           $ref: '#/components/schemas/Approval'
         canEdit:
@@ -4203,7 +4193,7 @@ components:
       type: object
       description: >-
         JSON Merge Patch: `title`, `assigneeId`, `priority`, `labels` (label IDs), `dueDate` and `tacticId`; null
-        clears. Any other field is refused (FR-3.1.2).
+        clears. Any other field is refused.
       additionalProperties: true
 
     StoryActivity:
@@ -4264,7 +4254,7 @@ components:
 
     Problem:
       type: object
-      description: RFC 9457 problem details with a stable code clients switch on (TD-3 Auth and errors).
+      description: RFC 9457 problem details with a stable code clients switch on.
       required: [type, title, status, code]
       properties:
         type:
@@ -4321,7 +4311,7 @@ components:
           type: boolean
         bootstrap:
           type: boolean
-          description: True for the break-glass admin from .env (FR-1.3)
+          description: True for the break-glass admin from .env
         csrfToken:
           type: string
           description: Send as X-CSRF-Token on cookie calls that change data
@@ -4354,7 +4344,7 @@ components:
           type: string
         deactivated:
           type: boolean
-          description: The account is disabled; its content stays under its name (FR-1.2.6)
+          description: The account is disabled; its content stays under its name
 
     MeUpdate:
       type: object
@@ -4390,7 +4380,7 @@ components:
           $ref: '#/components/schemas/Role'
         siteAdminView:
           type: boolean
-          description: True when a site admin who is not a member is looking, read-only (FR-1.4.7)
+          description: True when a site admin who is not a member is looking, read-only
         lastTab:
           type: string
         timeZone:
@@ -4463,7 +4453,7 @@ components:
       properties:
         confirmKey:
           type: string
-          description: The project key, typed to confirm (FR-1.6.3)
+          description: The project key, typed to confirm
 
     Member:
       type: object
@@ -4584,7 +4574,7 @@ components:
           type: string
         prefix:
           type: string
-          description: The visible start, e.g. rox_ab12cd34 (FR-1.7.4)
+          description: The visible start, e.g. rox_ab12cd34
         access:
           type: string
           enum: [read, read_write]
@@ -4601,13 +4591,13 @@ components:
         expiresAt:
           type: string
           format: date-time
-          description: Absent for a token with no expiry, which the list flags (FR-1.7.5)
+          description: Absent for a token with no expiry, which the list flags
         lastUsedAt:
           type: string
           format: date-time
         expiresSoon:
           type: boolean
-          description: Expires within 7 days by the server's clock; Profile names it in a warning (FR-1.7.10)
+          description: Expires within 7 days by the server's clock; Profile names it in a warning
 
     TokenList:
       type: object
@@ -4629,7 +4619,7 @@ components:
         expiresInDays:
           type: integer
           enum: [30, 90, 365]
-          description: Leave out for no expiry; the app preselects 90 (FR-1.7.5)
+          description: Leave out for no expiry; the app preselects 90
         noExpiry:
           type: boolean
         access:
@@ -4716,7 +4706,7 @@ components:
           $ref: '#/components/schemas/UserBrief'
         viaToken:
           type: string
-          description: The token's name when the action came through a token (FR-1.7.8)
+          description: The token's name when the action came through a token
         action:
           type: string
         targetType:
@@ -4838,7 +4828,7 @@ components:
         status:
           type: string
           enum: [draft, ratified]
-          description: Chain docs only (FR-2.2.9)
+          description: Chain docs only
         state:
           type: string
           enum: [active, archived]
@@ -5001,7 +4991,7 @@ components:
 
     BinItem:
       type: object
-      description: A doc in Archive or Trash with what went with it, or a story in Trash (FR-3.1.10)
+      description: A doc in Archive or Trash with what went with it, or a story in Trash
       required: [id, kind, title, at, children]
       properties:
         id:
@@ -5094,14 +5084,14 @@ components:
           type: string
           enum: [active, archived, deleted]
           description: >-
-            `deleted` while the doc is in Trash: a link to it reads as deleted rather than breaking (FR-2.5.11); its
+            `deleted` while the doc is in Trash: a link to it reads as deleted rather than breaking; its
             content is not served.
         version:
           type: integer
           format: int64
         path:
           type: array
-          description: The ancestors, root first (FR-2.1.3)
+          description: The ancestors, root first
           items:
             $ref: '#/components/schemas/DocCrumb'
         owner:
@@ -5110,7 +5100,7 @@ components:
           $ref: '#/components/schemas/UserBrief'
         lastEditVia:
           type: string
-          description: The token's name when the last change came through a token (FR-2.8.6)
+          description: The token's name when the last change came through a token
         createdAt:
           type: string
           format: date-time
@@ -5127,7 +5117,7 @@ components:
         draftedAt:
           type: string
           format: date-time
-          description: When an edit returned the ratified doc to Draft, and by whom (FR-2.2.11)
+          description: When an edit returned the ratified doc to Draft, and by whom
         archivedAt:
           type: string
           format: date-time
@@ -5138,10 +5128,10 @@ components:
           type: boolean
         canManage:
           type: boolean
-          description: The caller is an Owner or Admin, who open Snapshots (FR-2.5.7)
+          description: The caller is an Owner or Admin, who open Snapshots
         canRatify:
           type: boolean
-          description: The caller owns the gate that ratifies this doc (FR-2.2.10)
+          description: The caller owns the gate that ratifies this doc
         cycle:
           $ref: '#/components/schemas/CycleFields'
 
@@ -5162,7 +5152,7 @@ components:
           description: For a plan, an optional name after "Plan N"; for a cycle, the YYMMDD-slug after "Cycle N:"
         markdown:
           type: string
-          description: The body; without it the doc starts from its type's template (FR-2.2.1)
+          description: The body; without it the doc starts from its type's template
         cycle:
           $ref: '#/components/schemas/CycleFields'
 
@@ -5181,7 +5171,7 @@ components:
     CycleFields:
       type: object
       description: >-
-        A cycle doc's dates and goal, which its sprint reads (FR-2.6.3). Cycles only. On update the object replaces all
+        A cycle doc's dates and goal, which its sprint reads. Cycles only. On update the object replaces all
         three; a missing field clears it.
       properties:
         start:
@@ -5465,7 +5455,7 @@ components:
       name: doc
       in: path
       required: true
-      description: A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5)
+      description: A doc ID, a slug, or a URL-encoded path of titles from the root
       schema:
         type: string
   responses:

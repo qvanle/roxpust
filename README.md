@@ -50,14 +50,14 @@ make seed    # loads test projects and people
 ```
 
 Open **http://localhost:8080/pma/** and sign in with one of the test accounts listed in
-[`deploy/keycloak/realm-test.json`](deploy/keycloak/realm-test.json).
+[`deploy/dev/keycloak/realm-test.json`](deploy/dev/keycloak/realm-test.json).
 
 Stop the stack and delete its data with `make down`.
 
 ## Configuration
 
 Roxpust reads its settings from environment variables. The local stack's values are in
-[`deploy/compose.env`](deploy/compose.env), and they are for testing only.
+[`deploy/dev/compose.env`](deploy/dev/compose.env), and they are for testing only.
 
 | Variable | Purpose |
 | --- | --- |

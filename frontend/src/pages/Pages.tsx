@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router';
 import { Pill } from '../components/Pill';
 import s from './Pages.module.css';
 
-/** Agent and Plugin are visible but not built yet (FR-1.4.11). */
+/** Agent and Plugin are visible but not built yet. */
 export function InDevelopment({ tab }: { tab: string }) {
   return (
     <section className={s.page} aria-labelledby="h">

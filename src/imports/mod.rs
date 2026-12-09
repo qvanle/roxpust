@@ -1,4 +1,4 @@
-//! Imports (FR-2.9, FR-3.8; cards #223, #224): an upload is kept as a file of owner `import`, previewed, then committed
+//! Imports: an upload is kept as a file of owner `import`, previewed, then committed
 //! in one transaction or cancelled. The `imports` row says where it stands; its report holds what the preview found
 //! and, for a CSV, the column mapping it was made with.
 mod csv;

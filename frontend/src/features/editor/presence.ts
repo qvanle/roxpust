@@ -1,4 +1,4 @@
-// Others' cursors and selections (FR-2.4.2). A spot is a block id plus a Yjs relative position in its text, so it
+// Others' cursors and selections. A spot is a block id plus a Yjs relative position in its text, so it
 // stays on the same character while anyone types; it is drawn as ProseMirror decorations in the person's colour.
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type EditorState } from '@tiptap/pm/state';

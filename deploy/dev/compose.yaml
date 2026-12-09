@@ -1,4 +1,5 @@
-# The local stack: `make up` builds and starts it, `make down` removes it with its data.
+# The development and test stack (not for production: test realms, test secrets, ROX_E2E=1). `make up` builds and starts it,
+# `make down` removes it with its data. For a real install see deploy/compose/.
 # Ports on this machine: 8080 app, 9090 management, 8081 Keycloak, 5432 Postgres, 9000/9001 MinIO, 7700 Meilisearch.
 name: roxpust
 
@@ -24,7 +25,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${ROX_DB_USER} -d roxpust"]
 
   minio:
-    # Stands in for R2 (card #221). Docker Hub stopped serving minio/minio; Chainguard's build is the same server
+    # Stands in for R2. Docker Hub stopped serving minio/minio; Chainguard's build is the same server
     # (distroless: no shell, so no healthcheck; the app makes its private bucket on first use and answers 503
     # storage.unavailable until storage is up). Browsers PUT and GET here with signed URLs, so it allows the app's origin.
     image: cgr.dev/chainguard/minio:latest
@@ -37,7 +38,7 @@ services:
     volumes: [miniodata:/data]
 
   meilisearch:
-    # search (card #222); 512 MiB as P0 measured: 256 was killed on a full re-index
+    # search; 512 MiB as P0 measured: 256 was killed on a full re-index
     image: getmeili/meilisearch:v1.60.0
     environment:
       MEILI_ENV: production
@@ -71,7 +72,7 @@ services:
       test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
 
   roxpust:
-    build: {context: .., args: {ROX_BASE_PATH: "${ROX_BASE_PATH}"}}
+    build: {context: ../.., args: {ROX_BASE_PATH: "${ROX_BASE_PATH}"}}
     env_file: [compose.env]
     environment:
       ROX_BASE_PATH: ${ROX_BASE_PATH}

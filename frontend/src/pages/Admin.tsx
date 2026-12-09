@@ -9,7 +9,7 @@ import { Table } from '../components/Table';
 import { useToast } from '../components/Toast';
 import s from './Pages.module.css';
 
-/** Site admin pages (FR-1.3, FR-1.5 matrix rows "list every project" and "make a site admin or disable a user"). */
+/** Site admin pages: list every project, make a site admin or disable a user. */
 export function Admin() {
   const me = useMe();
   if (!me.data) return null;

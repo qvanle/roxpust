@@ -63,7 +63,7 @@ test('AC-1.N.5 a user in 200 projects opens the switcher 20 times: p95 under 2 s
   const p95 = times[Math.ceil(times.length * 0.95) - 1];
   test.info().annotations.push({ type: 'switcher p95 ms', description: String(p95) }, { type: 'switcher median ms', description: String(times[10]) });
   expect(p95).toBeLessThan(2000);
-  expect.soft(p95, 'FR-1.4 target: 300 ms').toBeLessThan(300);
+  expect.soft(p95, 'target: 300 ms').toBeLessThan(300);
 
   // the list itself is one query
   const t0 = Date.now();

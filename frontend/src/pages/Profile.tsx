@@ -16,7 +16,7 @@ import { TimeZoneSelect } from './settings/Settings';
 
 type Token = Schemas['Token'];
 
-/** Profile (FR-1.2.4): handle, theme, time zone; sign out everywhere; personal API tokens (FR-1.7). */
+/** Profile: handle, theme, time zone; sign out everywhere; personal API tokens. */
 export function Profile() {
   const me = useMe();
   if (!me.data) return null;
@@ -95,7 +95,7 @@ function Tokens() {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['tokens'] }); toast('Token revoked'); },
     onError: (e) => toast(message(e), 'error'),
   });
-  // the server decides by its own clock (FR-1.7.10)
+  // the server decides by its own clock
   const soon = (tokens.data ?? []).filter((t) => t.expiresSoon);
 
   return (

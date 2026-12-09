@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import s from './Search.module.css';
 
-/** The search box in the top bar; "/" focuses it from anywhere outside a text field (FR-2.7.1). */
+/** The search box in the top bar; "/" focuses it from anywhere outside a text field. */
 export function HeaderSearch({ projectKey }: { projectKey: string }) {
   const [q, setQ] = useState('');
   const navigate = useNavigate();

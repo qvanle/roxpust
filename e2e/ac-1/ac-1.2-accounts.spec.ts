@@ -69,7 +69,7 @@ test('AC-1.2.5 and AC-1.2.6 a disabled user loses session and tokens at once; th
     // the session was ended outright (auth.required); either way the browser is signed out
     expectProblem(await call(mem, 'GET', '/v1/projects'), 401);
 
-    // FR-1.2.6, rule half: the account stays in alpha's member list, marked deactivated (content: M3/M4)
+    // the account stays in alpha's member list, marked deactivated
     const owner = await browser.newPage();
     await signIn(owner, 'owner1');
     const members = (await call(owner, 'GET', '/v1/projects/alpha/members')).body.items as { user: { id: string; deactivated?: boolean } }[];
@@ -140,7 +140,7 @@ test('profile and tokens open from the account menu', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'API tokens' })).toBeVisible();
 });
 
-test('FR-1 Sessions: Sign out everywhere ends every session of the user, tokens untouched', async ({ browser }) => {
+test('Sessions: Sign out everywhere ends every session of the user, tokens untouched', async ({ browser }) => {
   const laptop = await browser.newPage();
   await signIn(laptop, 'guest1');
   const t = (await call(laptop, 'POST', '/v1/me/tokens', { name: unique('t'), access: 'read', allProjects: true })).body.secret as string;

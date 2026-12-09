@@ -14,7 +14,7 @@ const FIELDS: [string, string][] = [
 ];
 
 /**
- * CSV import from Vikunja (FR-3.8), for Owners and Admins: upload, map the columns, look at every row with its reason
+ * CSV import from Vikunja, for Owners and Admins: upload, map the columns, look at every row with its reason
  * if it fails and a warning if its title exists, untick rows, then import all of them or none.
  */
 export function CsvImportDialog({ projectKey, onClose }: { projectKey: string; onClose: () => void }) {

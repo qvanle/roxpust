@@ -1,4 +1,4 @@
-//! Export (card #225, FR-2.7.8, FR-2.7.9), ported from the prototype's DocExport. Markdown is the body as the API
+//! Export. Markdown is the body as the API
 //! serves it, with each file the doc uses copied beside it and linked by a relative path; a doc with files, or with
 //! children asked for, becomes a .zip with a folder per doc. A PDF is drawn by Typst with DejaVu built in, so
 //! Vietnamese reads correctly. Nothing outside the doc is fetched: images come from its own files, others are dropped.

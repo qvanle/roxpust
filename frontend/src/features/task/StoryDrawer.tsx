@@ -1,6 +1,6 @@
-// The story drawer (FR-3.6): every field edited in place, the description co-edited, sub-tasks, links, attachments,
-// docs that mention it, comments and activity. Esc closes it and gives focus back to the card (FR-3.6.7); next and
-// previous step through the list or column it was opened from (FR-3.6.8).
+// The story drawer: every field edited in place, the description co-edited, sub-tasks, links, attachments,
+// docs that mention it, comments and activity. Esc closes it and gives focus back to the card; next and
+// previous step through the list or column it was opened from.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -77,7 +77,7 @@ function useSave(projectKey: string, story: Story) {
   });
 }
 
-/** Files on the story (FR-3.1.9): any type and size, sent straight to storage (card #221). */
+/** Files on the story: any type and size, sent straight to storage. */
 function Attachments({ projectKey, storyId, editable }: { projectKey: string; storyId: string; editable: boolean }) {
   const files = useFiles(projectKey, 'story', storyId);
   const detach = useDetach(projectKey, 'story', storyId);
@@ -317,7 +317,7 @@ function Links({ projectKey, story, editable }: { projectKey: string; story: Sto
 
 type Thread = Schemas['CommentThread'];
 
-/** Comments: Guests included; edit or delete one's own; Owners and Admins delete anyone's (FR-3.6.4, FR-3.6.9). */
+/** Comments: Guests included; edit or delete one's own; Owners and Admins delete anyone's. */
 function StoryComments({ projectKey, story }: { projectKey: string; story: Story }) {
   const me = useMe();
   const project = useProject(projectKey);
@@ -404,7 +404,7 @@ const KIND_WORDS: Record<string, string> = {
   carried: 'carried it at close', deleted: 'moved it to Trash', restored: 'restored it', imported: 'Imported it from a CSV',
 };
 
-/** Who changed what and when; it cannot be edited (FR-3.6.5). */
+/** Who changed what and when; it cannot be edited. */
 function Activity({ projectKey, story }: { projectKey: string; story: Story }) {
   const act = useQuery({
     queryKey: [projectKey, 'story', 'activity', story.id],

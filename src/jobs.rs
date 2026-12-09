@@ -1,4 +1,4 @@
-//! Every scheduled job, its times in UTC as the prototype has them.
+//! Every scheduled job, its times in UTC.
 use crate::platform::error::Result;
 use crate::platform::jobs::{Job, When};
 use crate::platform::state::AppState;

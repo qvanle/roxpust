@@ -1,4 +1,4 @@
-//! Markdown to PDF through Typst, in process (card #225, P0 #177). User text goes into the Typst source only as string
+//! Markdown to PDF through Typst, in process. User text goes into the Typst source only as string
 //! literals, so none of it is evaluated; the world serves the main source and that export's own checked images, and
 //! nothing else (no file system, packages or network). The DejaVu fonts are built into the binary so Vietnamese is
 //! drawn the same everywhere.
@@ -196,7 +196,7 @@ fn events(markdown: &str) -> impl Iterator<Item = Event<'_>> {
     })
 }
 
-/// The app's own syntax made plain, as the prototype's DocExport does: file blocks become their names, images other
+/// The app's own syntax made plain: file blocks become their names, images other
 /// than the doc's own good files become their alt text (so nothing is fetched), mentions their names.
 pub fn prepare(md: &str, own: &dyn Fn(&str) -> bool) -> String {
     use regex::{Captures, Regex};
@@ -221,7 +221,7 @@ pub fn prepare(md: &str, own: &dyn Fn(&str) -> bool) -> String {
     DIRECTIVE.replace_all(&md, "").into_owned()
 }
 
-// the same sizes and colours as the prototype's export CSS
+// the same sizes and colours as the app's export CSS
 const PREAMBLE: &str = r##"#set page(paper: "a4", margin: (x: 16mm, y: 18mm))
 #set text(font: "DejaVu Sans", size: 10.5pt, fill: rgb("#1c1917"), fallback: false)
 #set par(leading: 0.65em)

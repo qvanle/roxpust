@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Empties every table of the stack's database and loads deploy/seed/*.sql. Called by `make seed` and `make it`.
+# Empties every table of the stack's database and loads deploy/dev/seed/*.sql. Called by `make seed` and `make it`.
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 psql() { eval "$COMPOSE_CMD exec -T postgres psql -q -v ON_ERROR_STOP=1 -U roxpust -d roxpust"; }
 psql <<'SQL'
 do $$
@@ -12,5 +12,5 @@ begin
   execute 'truncate ' || tables || ' restart identity cascade';
 end $$;
 SQL
-cat deploy/seed/*.sql | psql
+cat deploy/dev/seed/*.sql | psql
 echo "seeded"

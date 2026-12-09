@@ -9,7 +9,7 @@ import s from './Wiki.module.css';
 import { useResetTemplate, useSaveTemplate, useTemplates, type DocTemplate } from './api';
 
 /**
- * Settings → Templates (FR-2.2.7, FR-2.2.8): one Markdown template per doc type and cycle sub-doc. Owners and Admins
+ * Settings → Templates: one Markdown template per doc type and cycle sub-doc. Owners and Admins
  * edit them; changes apply to docs created from then on. Reset to built-in drops the project's copy.
  */
 export function TemplatesSettings({ project }: { project: Project }) {

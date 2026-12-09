@@ -15,4 +15,10 @@ playwright-report/
 .serena/
 .DS_Store
 *.log
-example/roxpro
+example/
+
+# the landing page, built on its own (vite, react)
+landing-page/
+
+# internal planning notes and experiments, kept out of the public repo
+internal/

@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { p, signIn } from '../fixtures/accounts';
 import { call, expectProblem, newProject } from '../fixtures/api';
 
-// AC-2.6 the cycle doc drives its sprint (FR-2.6). The rows name alpha's Plan 4, Cycle 14 and Cycle 15; those sprints
+// AC-2.6 the cycle doc drives its sprint. The rows name alpha's Plan 4, Cycle 14 and Cycle 15; those sprints
 // carry the AC-3 board fixtures, so every row here runs in a project of its own with the same cast: owner1 owns it,
 // admin1 owns Gate 1 (as in alpha) and member1 writes. A closed or started sprint here touches nothing in alpha.
 

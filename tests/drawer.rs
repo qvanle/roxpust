@@ -1,5 +1,5 @@
-//! The story drawer and the Task API through tokens (AC-3.6, AC-3.7), ported from the prototype's StoryDetailIT and
-//! StoryApiIT, and the story editing socket.
+//! The story drawer and the Task API through tokens,
+//! and the story editing socket.
 mod common;
 use axum::body::{Body, BodyDataStream};
 use axum::http::{Method, Request};
@@ -163,7 +163,7 @@ fn id(v: &Value) -> String {
     v["id"].as_str().unwrap().to_string()
 }
 
-// ---- StoryDetailIT (AC-3.6)
+// ---- StoryDetailIT
 
 #[sqlx::test]
 #[ignore = "needs Postgres"]
@@ -338,7 +338,7 @@ async fn a_mention_in_a_description_tells_the_member_and_links_to_the_story(pool
     assert_eq!(source, "story");
 }
 
-// ---- StoryApiIT (AC-3.7)
+// ---- StoryApiIT
 
 async fn api(pool: PgPool) -> D {
     let d = setup(pool).await;

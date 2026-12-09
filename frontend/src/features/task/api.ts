@@ -15,7 +15,7 @@ export const PRIORITIES: StoryPriority[] = ['urgent', 'high', 'medium', 'low'];
 
 /**
  * Task queries live under [key, 'story', …], so any story.* event on the project's stream refetches them
- * (app/events.ts): boards, lists and drawers stay current without a reload (FR-3.4.13, FR-3.6.2).
+ * (app/events.ts): boards, lists and drawers stay current without a reload.
  */
 export const storyKeys = {
   all: (key: string) => [key, 'story'] as const,
@@ -37,7 +37,7 @@ export function useStory(key: string, ref: string | undefined) {
   return useQuery({ queryKey: storyKeys.one(key, ref ?? ''), queryFn: () => getStory(key, ref!), enabled: !!ref, retry: false });
 }
 
-/** Every page of a list, in rank order: a sprint has at most a few hundred stories (FR-3.N.1). */
+/** Every page of a list, in rank order: a sprint has at most a few hundred stories. */
 export async function listAll(key: string, q: StoryQuery): Promise<Story[]> {
   const out: Story[] = [];
   let cursor: string | undefined;
@@ -51,7 +51,7 @@ export async function listAll(key: string, q: StoryQuery): Promise<Story[]> {
 
 /**
  * A long list (the backlog) a page of 200 at a time, shown as soon as the first page is in; the rest load as the
- * reader scrolls (AC-3.N.1: 20,000 stories).
+ * reader scrolls (tested with 20,000 stories).
  */
 export function useStoryPages(key: string, q: StoryQuery) {
   return useInfiniteQuery({
@@ -158,7 +158,7 @@ export function useBoardPrefs(key: string) {
 
 export type MoveResult = Schemas['MoveResult'];
 
-/** A status move: 200 when it applies, 202 when it waits for the gate owner (FR-3.2.4); If-Match quotes the version. */
+/** A status move: 200 when it applies, 202 when it waits for the gate owner; If-Match quotes the version. */
 export function moveStatus(key: string, story: Story, toStatus: StoryStatus, comment?: string): Promise<MoveResult> {
   return call(api.POST('/v1/projects/{key}/stories/{story}/move', {
     params: { path: { key, story: story.ref }, header: { 'If-Match': `"${story.version}"` } },
@@ -184,7 +184,7 @@ export function useProjectActivity(key: string, limit = 10) {
   });
 }
 
-/** A plan's velocity: done stories in its last closed sprints, and their average (FR-3.5.4). */
+/** A plan's velocity: done stories in its last closed sprints, and their average. */
 export function useVelocity(key: string, plan?: string) {
   return useQuery({
     queryKey: [key, 'sprint', 'velocity', plan ?? ''] as const,

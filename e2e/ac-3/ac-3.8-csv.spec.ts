@@ -4,7 +4,7 @@ import { me, p, signIn } from '../fixtures/accounts';
 import { call, expectProblem, unique } from '../fixtures/api';
 import { OK_COLUMNS, stories200, storiesOk } from '../fixtures/csv';
 
-// AC-3.8 CSV import from Vikunja (FR-3.8). Every title carries this run's tag, so the checks follow this run's stories.
+// AC-3.8 CSV import from Vikunja. Every title carries this run's tag, so the checks follow this run's stories.
 
 const tag = unique('r');
 const FIELD_LABELS = ['Title', 'Description', 'Status', 'Assignee (email or handle)', 'Priority', 'Labels', 'Due date', 'Tactic', 'Vikunja ID'];
@@ -69,7 +69,7 @@ test('AC-3.8.2 AC-3.8.5 AC-3.8.6 AC-3.8.7 admin1 maps each column and imports: f
   const kernel = await story(admin, refs[1]);
   expect([kernel.status, kernel.assignee?.handle, kernel.priority]).toEqual(['review', 'admin1', 'urgent']);
   expect((kernel.labels as { name: string }[]).map((l) => l.name).sort()).toEqual(['infra', 'ops']);
-  expect(kernel.waiting ?? null).toBeNull();   // no approval asked for (FR-3.8.5)
+  expect(kernel.waiting ?? null).toBeNull();   // no approval asked for
   // AC-3.8.5: the activity says it was imported
   await made.nth(1).getByRole('link').click();
   await expect(admin.getByRole('dialog', { name: refs[1] }).getByRole('list', { name: 'Activity' })).toContainText('Imported');

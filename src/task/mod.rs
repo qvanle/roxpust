@@ -1,4 +1,4 @@
-//! Task: stories and their parts, the backlog, gates and approvals, sprints and reports (FR-3).
+//! Task: stories and their parts, the backlog, gates and approvals, sprints and reports.
 mod activity;
 pub mod approvals;
 pub mod context;
@@ -114,7 +114,7 @@ pub fn api(api: Api<AppState>) -> Api<AppState> {
         .on(Method::PUT, "/v1/projects/{key}/board-prefs", sprints::set_board_prefs)
 }
 
-/// The contract's length rule on a text field: 400 before any business rule, as the prototype's bean validation.
+/// The contract's length rule on a text field: 400 before any business rule.
 pub fn sized(field: &str, text: &str, min: usize, max: usize) -> Result<()> {
     let n = text.encode_utf16().count();
     if n < min || n > max {
@@ -171,7 +171,7 @@ impl Work {
     }
 }
 
-/// Each story's pending approval, for "Waiting for <owner>" on cards (FR-3.2.4).
+/// Each story's pending approval, for "Waiting for <owner>" on cards.
 pub async fn approvals_waiting(
     db: &mut sqlx::PgConnection,
     project: &ProjectRef,

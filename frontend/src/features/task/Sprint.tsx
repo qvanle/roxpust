@@ -1,5 +1,5 @@
-// A sprint (FR-3.4): its header from the cycle doc, then the board or the list. Owners and Admins start and close it.
-// A closed sprint is read-only but still shows its stories and counts (FR-3.4.12).
+// A sprint: its header from the cycle doc, then the board or the list. Owners and Admins start and close it.
+// A closed sprint is read-only but still shows its stories and counts.
 import { useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -21,7 +21,7 @@ import s from './Task.module.css';
 
 const PRIORITY_LABEL = { urgent: 'Urgent', high: 'High', medium: 'Medium', low: 'Low' } as const;
 
-/** Planned, Active or Closed by word and shape, never colour alone (FR-3.4.5). */
+/** Planned, Active or Closed by word and shape, never colour alone. */
 export function SprintState({ state }: { state: Sprint['state'] }) {
   const word = state === 'active' ? 'Active' : state === 'planned' ? 'Planned' : 'Closed';
   return <span className={s.sprintState} data-state={state}>{word}</span>;
@@ -64,7 +64,7 @@ export function SprintPage({ view, sprintId: given }: { view: 'board' | 'list' |
   );
 }
 
-/** Name, dates, days left, goal, done of total and the cycle doc, all read-only here (FR-3.4.1, FR-3.4.6). */
+/** Name, dates, days left, goal, done of total and the cycle doc, all read-only here. */
 function SprintHeader({ projectKey, sprint, stories }: { projectKey: string; sprint: Sprint; stories: Story[] }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -102,7 +102,7 @@ function SprintHeader({ projectKey, sprint, stories }: { projectKey: string; spr
   );
 }
 
-/** Close: each open story goes to a sprint or the backlog, by default the plan's next Planned sprint (FR-3.4.11). */
+/** Close: each open story goes to a sprint or the backlog, by default the plan's next Planned sprint. */
 function CloseSprint({ projectKey, sprint, stories, onClose }: { projectKey: string; sprint: Sprint; stories: Story[]; onClose: () => void }) {
   const sprints = useSprints(projectKey);
   const open = stories.filter((x) => x.status !== 'done');
@@ -158,13 +158,13 @@ function useDrag() {
   return { dragging, dragged: () => ref.current, set };
 }
 
-/** One column per status (FR-3.4.7); swimlanes by assignee, kept per user (FR-3.4.8). */
+/** One column per status; swimlanes by assignee, kept per user. */
 function Board({ projectKey, stories, sprints, editable, moves }: {
   projectKey: string; stories: Story[]; sprints: Sprint[]; editable: boolean; moves: StoryMoves;
 }) {
   const prefs = useBoardPrefs(projectKey);
   const qc = useQueryClient();
-  // shown at once, kept on the server for the next visit (FR-3.4.8)
+  // shown at once, kept on the server for the next visit
   const [chosen, setChosen] = useState<boolean | null>(null);
   const lanesOn = chosen ?? prefs.data?.swimlanes ?? false;
   const toggle = useMutation({
@@ -241,7 +241,7 @@ function Column({ status, stories, projectKey, sprints, editable, moves, drag }:
   );
 }
 
-/** The sprint in rank order; drag or Move to… re-ranks (FR-3.4.9, FR-3.4.10). */
+/** The sprint in rank order; drag or Move to… re-ranks. */
 function SprintList({ projectKey, stories, sprints, editable, moves }: {
   projectKey: string; stories: Story[]; sprints: Sprint[]; editable: boolean; moves: StoryMoves;
 }) {

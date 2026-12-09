@@ -1,5 +1,5 @@
-// A sprint's Report view (FR-3.5): the summary, the burndown, the plan's velocity and the cycle's report docs. Each
-// chart shows values on hover and has a table view (FR-3.5.6).
+// A sprint's Report view: the summary, the burndown, the plan's velocity and the cycle's report docs. Each
+// chart shows values on hover and has a table view.
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -63,7 +63,7 @@ export function SprintReport({ projectKey, sprint }: { projectKey: string; sprin
   );
 }
 
-/** Done, carried over, returned to the backlog, and the average days from Ready to Done (FR-3.5.7). */
+/** Done, carried over, returned to the backlog, and the average days from Ready to Done. */
 function Summary({ b }: { b: Burndown }) {
   const m = b.summary;
   return (
@@ -84,7 +84,7 @@ function useTableToggle(name: string) {
   return { table, button };
 }
 
-/** Open stories per day against the ideal line; a rise is marked "+N added" (FR-3.5.1, FR-3.5.2). */
+/** Open stories per day against the ideal line; a rise is marked "+N added". */
 function BurndownChart({ b }: { b: Burndown }) {
   const { table, button } = useTableToggle('Burndown');
   const [hover, setHover] = useState<number | null>(null);
@@ -140,7 +140,7 @@ function BurndownChart({ b }: { b: Burndown }) {
   );
 }
 
-/** Stories done in each of the plan's last 6 closed sprints, and the average (FR-3.5.3). */
+/** Stories done in each of the plan's last 6 closed sprints, and the average. */
 function VelocityChart({ v }: { v: Velocity }) {
   const { table, button } = useTableToggle('Velocity');
   const [hover, setHover] = useState<number | null>(null);

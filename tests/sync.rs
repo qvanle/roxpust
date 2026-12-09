@@ -1,4 +1,4 @@
-//! The live editing socket (AC-2.3, AC-2.4): real clients against a listening server, each with its own Yjs documents.
+//! The live editing socket: real clients against a listening server, each with its own Yjs documents.
 mod common;
 use axum::http::Method;
 use base64::{Engine, engine::general_purpose::STANDARD};

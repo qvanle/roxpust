@@ -1,4 +1,4 @@
-/* Design tokens, ported from example/prototype/css/tokens.css (SPEC.md §3). Light by default; [data-theme="dark"] overrides. */
+/* Design tokens. Light by default; [data-theme="dark"] overrides. */
 :root {
   --canvas: #FAFAF9;
   --surface: #FFFFFF;

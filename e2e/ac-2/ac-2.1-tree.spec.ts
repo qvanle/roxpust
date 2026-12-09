@@ -3,7 +3,7 @@ import { p, signIn } from '../fixtures/accounts';
 import { call, expectProblem, unique } from '../fixtures/api';
 import { DOC, docRow, openWiki, tree } from '../fixtures/wiki';
 
-// AC-2.1 Tree and navigation, on the alpha fixtures (AC-2 "Test fixtures"; deploy/seed/003-wiki.sql).
+// AC-2.1 Tree and navigation, on the alpha fixtures (AC-2 "Test fixtures"; deploy/dev/seed/003-wiki.sql).
 
 test('AC-2.1.1 the sidebar shows Chain and Free area, and nodes expand and collapse', async ({ page }) => {
   await signIn(page, 'member1');

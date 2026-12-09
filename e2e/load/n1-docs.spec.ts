@@ -13,7 +13,7 @@ const KIDS = 99;
 const RUNS = 20;
 
 function psql(sql: string): string {
-  return execFileSync('docker-compose', ['-f', '../deploy/compose.yaml', '--env-file', '../deploy/compose.env', 'exec', '-T', 'postgres',
+  return execFileSync('docker-compose', ['-f', '../deploy/dev/compose.yaml', '--env-file', '../deploy/dev/compose.env', 'exec', '-T', 'postgres',
     'psql', '-v', 'ON_ERROR_STOP=1', '-q', '-At', '-U', 'roxpust', '-d', 'roxpust', '-c', sql], { stdio: 'pipe' }).toString().trim();
 }
 
@@ -87,7 +87,7 @@ test('AC-2.N.1 with 10,000 docs every wiki endpoint and a doc page load answer w
     expect(r.status, q).toBe(200);
   }
   report['GET search (100 queries)'] = { p50: Math.round(pct(searches, 50)), p95: Math.round(pct(searches, 95)) };
-  console.log('AC-2.N.6 search p95', report['GET search (100 queries)'].p95, 'ms against the 500 ms target of FR-2.7.4');
+  console.log('AC-2.N.6 search p95', report['GET search (100 queries)'].p95, 'ms against the 500 ms target');
 
   // a doc page, from navigation to Saved
   const loads: number[] = [];

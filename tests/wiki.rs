@@ -1,5 +1,4 @@
-//! The doc tree, the guard, Archive, Trash and templates (AC-2.1, AC-2.2), ported from the prototype's WikiTreeIT and
-//! WikiGuardIT.
+//! The doc tree, the guard, Archive, Trash and templates.
 mod common;
 use axum::http::Method;
 use common::{Caller, Reply, World, assert_schema, expect};
@@ -138,7 +137,7 @@ impl Wiki {
             .clone()
     }
 
-    /// Reliability › Self-serve ops › Runbooks › Plan 1 › Cycle 1, as in the AC-2 fixtures.
+    /// Reliability › Self-serve ops › Runbooks › Plan 1 › Cycle 1, as in the test fixtures.
     async fn chain(&self) -> [Value; 5] {
         let m = &self.member;
         let pillar = self.create(m, json!({"root": "chain", "title": "Reliability"})).await;

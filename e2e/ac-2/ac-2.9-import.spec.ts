@@ -4,7 +4,7 @@ import { call, expectProblem } from '../fixtures/api';
 import { BAD_GUARD, OUTLINE_EXPORT, PLAIN, zip } from '../fixtures/imports';
 import { DOC, docRow, tree } from '../fixtures/wiki';
 
-// AC-2.9 Markdown import (FR-2.9). The .zip fixtures are built in fixtures/imports.ts. Each import adds new docs to the
+// AC-2.9 Markdown import. The .zip fixtures are built in fixtures/imports.ts. Each import adds new docs to the
 // shared seed, so checks follow the docs this run made (by the ids in the result), not titles alone.
 
 async function as(browser: Browser, user: string) {

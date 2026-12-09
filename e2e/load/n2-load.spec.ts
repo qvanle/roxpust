@@ -5,7 +5,7 @@ import { BASE, signIn } from '../fixtures/accounts';
 import { call, expectProblem } from '../fixtures/api';
 
 // AC-2.N.2 (run and reported, not blocking): 20 editors type into one 1 MB doc for 5 minutes. Each editor is a
-// protocol client (TD-4) holding a real session; every typed marker carries its send time, so each receiver measures
+// protocol client holding a real session; every typed marker carries its send time, so each receiver measures
 // delivery. Passes when all 20 end identical and p95 is under 2 s (target 1 s). `make n2`; N2_SECONDS shortens it.
 
 const SECONDS = Number(process.env.N2_SECONDS ?? 300);

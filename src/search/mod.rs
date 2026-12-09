@@ -1,4 +1,4 @@
-//! Search on Meilisearch (card #222, FR-2.7.1 to FR-2.7.3, FR-3.1.12): docs and stories, indexed from events.
+//! Search on Meilisearch: docs and stories, indexed from events.
 pub mod api;
 pub mod indexer;
 pub mod meili;

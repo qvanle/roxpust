@@ -1,4 +1,4 @@
-//! The indexer (card #222 R1, R4): every 2 seconds it reads the events after its cursor in id order and re-reads each
+//! The indexer: every 2 seconds it reads the events after its cursor in id order and re-reads each
 //! doc or story they name; body edits arrive as `blocks` events naming their owner. A transaction that took an event id
 //! early can commit behind the cursor, so each tick also re-reads the last 5 minutes for events it has not handled;
 //! indexing is idempotent, so after a restart that window is simply indexed again. When the events it needs are gone

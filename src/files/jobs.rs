@@ -1,4 +1,4 @@
-//! The files' scheduled work: uploads never completed, files nothing names (FR-2.7.10, AC-2.7.9), and objects in
+//! The files' scheduled work: uploads never completed, files nothing names, and objects in
 //! storage with no row.
 use crate::platform::error::Result;
 use crate::platform::state::AppState;

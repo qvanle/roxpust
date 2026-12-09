@@ -6,7 +6,7 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import f from '../components/Form.module.css';
 
-/** New project: a name and a key; I become its Owner (FR-1.4.1). The key's rules are named when broken (FR-1.4.2). */
+/** New project: a name and a key; I become its Owner. The key's rules are named when broken. */
 export function NewProjectDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
   const [key, setKey] = useState('');

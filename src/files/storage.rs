@@ -10,9 +10,9 @@ use regex::Regex;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// How long a browser has to send the file (card #221 R1).
+/// How long a browser has to send the file.
 pub const UPLOAD_FOR: Duration = Duration::minutes(15);
-/// How long a download link works (card #221 R2).
+/// How long a download link works.
 pub const DOWNLOAD_FOR: Duration = Duration::minutes(5);
 /// The app's own requests.
 const OWN_FOR: u64 = 300;

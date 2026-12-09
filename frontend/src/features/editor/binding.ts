@@ -1,8 +1,8 @@
-// The per-block Yjs binding (TD-4 "The hardest part is the editor binding"). One ProseMirror doc shows the blocks;
+// The per-block Yjs binding. One ProseMirror doc shows the blocks;
 // each text block's content lives in its own Y.Doc. After every local transaction the old and new docs are compared
 // block by block: new, gone, moved, retyped and split or joined blocks become protocol messages, and changed text
 // becomes a Yjs diff of that block. Others' text arrives as Yjs updates and is applied as ProseMirror steps, so the
-// cursor maps through it and undo (ProseMirror's own history) only ever covers this user's changes (FR-2.3.9).
+// cursor maps through it and undo (ProseMirror's own history) only ever covers this user's changes.
 import type { Editor } from '@tiptap/core';
 import type { Node as PMNode, Schema } from '@tiptap/pm/model';
 import { Plugin, PluginKey, type Transaction } from '@tiptap/pm/state';
@@ -32,7 +32,7 @@ export const blockIds = new Plugin({
 });
 
 type Hooks = {
-  /** Text typed into a block someone deleted: offer Restore (TD-4). */
+  /** Text typed into a block someone deleted: offer Restore. */
   gone?: (id: string, by: string | null) => void;
   /** A message was refused and the view was put back to the server's. */
   rejected?: (code: string) => void;
@@ -60,7 +60,7 @@ export class Binding {
       gone: (id: string, by: string | null, mergedInto: string | null) => { if (!mergedInto) hooks.gone?.(id, by); },
     });
     for (const [id, d] of client.docs) this.observe(id, d);
-    // restored from IndexedDB: show it now, before the server answers (offline, TD-4)
+    // restored from IndexedDB: show it now, before the server answers
     if (client.metas.size) this.load();
   }
 
@@ -106,7 +106,7 @@ export class Binding {
     const bIdx = new Map(B.map((b, i) => [b.id, i]));
     const handled = new Set<string>();
 
-    // Enter in the middle of a block: the block before keeps a prefix, the new one has the rest (TD-4 split)
+    // Enter in the middle of a block: the block before keeps a prefix, the new one has the rest
     B.forEach((b, i) => {
       if (aIdx.has(b.id) || i === 0) return;
       const p = B[i - 1];
@@ -117,7 +117,7 @@ export class Binding {
       handled.add(p.id).add(b.id);
       this.split(p.id, textLength(p.delta), b);
     });
-    // Backspace at the start of a block with text: its text joins the block before (TD-4 join)
+    // Backspace at the start of a block with text: its text joins the block before
     A.forEach((a, j) => {
       if (bIdx.has(a.id) || j === 0 || !a.delta.length) return;
       const prev = A[j - 1];
@@ -388,7 +388,7 @@ export class Binding {
     return out;
   }
 
-  /** Restore a deleted block with any text typed into it meanwhile (TD-4). */
+  /** Restore a deleted block with any text typed into it meanwhile. */
   restore(id: string) {
     void this.client.send({ type: 'restore', id }).then((r) => {
       if (r.type !== 'ack') { this.hooks.rejected?.(r.code); return; }

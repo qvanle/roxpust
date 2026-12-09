@@ -1,5 +1,5 @@
-// The backlog (FR-3.3): every story not in a sprint, in one rank order. Filters narrow the view and never change the
-// rank; a drag or Move to… under a filter places the story beside the one named, in the full order (FR-3.3.3).
+// The backlog: every story not in a sprint, in one rank order. Filters narrow the view and never change the
+// rank; a drag or Move to… under a filter places the story beside the one named, in the full order.
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +44,7 @@ function toSaved(v: Filters): SavedFilterQuery {
   return { status: q.status, priority: q.priority, label: q.label, assignee: q.assignee, tactic: q.tactic, q: q.q };
 }
 
-/** Moves a story and refetches; a version conflict says so and the list shows where it really is (FR-3.4.15). */
+/** Moves a story and refetches; a version conflict says so and the list shows where it really is. */
 function usePlace(key: string) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -255,7 +255,7 @@ function SprintDrop({ sprint, dragged, onDrop }: { sprint: Sprint; dragged: () =
   );
 }
 
-/** A title box: from the header the story lands at the bottom, from a row right under it (FR-3.3.7). */
+/** A title box: from the header the story lands at the bottom, from a row right under it. */
 function NewStory({ projectKey, after, onDone }: { projectKey: string; after?: string; onDone?: () => void }) {
   const [title, setTitle] = useState('');
   const create = useCreateStory(projectKey);

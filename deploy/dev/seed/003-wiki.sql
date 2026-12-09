@@ -1,5 +1,5 @@
 -- Alpha's wiki and beta's Brand guide, gate owners, plan and cycle numbers.
--- Bodies (blocks) are added by `roxpust seed-content`, from deploy/seed/wiki.
+-- Bodies (blocks) are added by `roxpust seed-content`, from deploy/dev/seed/wiki.
 update gates set owner_user_id = '10000000-0000-4000-8000-0000000000a1' where project_id = '20000000-0000-4000-8000-0000000000a1' and gate_no = 0;
 update gates set owner_user_id = '10000000-0000-4000-8000-0000000000a2' where project_id = '20000000-0000-4000-8000-0000000000a1' and gate_no = 1;
 -- Plan 4 and Cycles 14 and 15 exist, so the next are Plan 5 and Cycle 16

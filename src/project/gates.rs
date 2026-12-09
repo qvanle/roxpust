@@ -74,7 +74,7 @@ pub async fn set_owner(
         .ip(ip)
         .record(&mut *tx)
         .await?;
-    // pending approvals at the gate go to its new owner (FR-3.2.10)
+    // pending approvals at the gate go to its new owner
     crate::task::approvals::hand_over(&mut tx, found.id, &found.key, gate_no, owner, state.clock.now()).await?;
     let people = users::briefs(&mut *tx, &owner.into_iter().collect::<Vec<_>>()).await?;
     tx.commit().await?;

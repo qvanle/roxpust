@@ -3,8 +3,8 @@ import { p, signIn } from '../fixtures/accounts';
 import { PNG, advance, attachFile, call, expectProblem, resetClock, runJob, timeToken, unique } from '../fixtures/api';
 import { DOC } from '../fixtures/wiki';
 
-// AC-2.7 attachments (card #221, FR-2.7.5, FR-2.7.6, FR-2.7.10). "101mb.bin" is made in the browser, 101 MiB of zeros:
-// over the prototype's old limit, as there is none now. The browser sends the bytes straight to storage (MinIO on
+// AC-2.7 attachments. "101mb.bin" is made in the browser, 101 MiB of zeros:
+// over 100 MiB, as there is no limit. The browser sends the bytes straight to storage (MinIO on
 // localhost:9000 standing in for R2). Files go to the shared "Notes" doc, as the AC fixtures name it.
 
 const mode = process.env.ROX_E2E_CONFIG ?? '';

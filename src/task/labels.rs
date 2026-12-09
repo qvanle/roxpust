@@ -1,4 +1,4 @@
-//! The project's labels (FR-3.1.5): Owners and Admins manage them; everyone reads them.
+//! The project's labels: Owners and Admins manage them; everyone reads them.
 use super::Work;
 use super::stories::reading;
 use crate::api::{Label, LabelList, LabelWrite};

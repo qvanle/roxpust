@@ -12,7 +12,7 @@ import s from './Wiki.module.css';
 export type NewDocPlace = { parent?: Pick<DocNode, 'id' | 'type' | 'title'>; root?: 'chain' | 'free' };
 
 /**
- * New doc (FR-2.2.1): the parent decides the type, so none is asked; the doc starts from that type's template. A plan
+ * New doc: the parent decides the type, so none is asked; the doc starts from that type's template. A plan
  * gets its number from the server and an optional name; a cycle needs its YYMMDD-slug. The guard's refusal shows here.
  */
 export function NewDocDialog({ projectKey, place, onClose }: { projectKey: string; place: NewDocPlace; onClose: () => void }) {
@@ -62,7 +62,7 @@ export function NewDocDialog({ projectKey, place, onClose }: { projectKey: strin
 
 type Target = { key: string; label: string; depth: number; parentId?: string; root?: 'chain' | 'free'; afterId?: string };
 
-/** Move to… (FR-2.1.5): the keyboard way to move a doc. It goes last under the chosen place; the guard may refuse. */
+/** Move to…: the keyboard way to move a doc. It goes last under the chosen place; the guard may refuse. */
 export function MoveDialog({ projectKey, forest, node, onClose }: { projectKey: string; forest: Forest; node: TreeNode; onClose: () => void }) {
   const [chosen, setChosen] = useState<Target | null>(null);
   const [error, setError] = useState<string | null>(null);

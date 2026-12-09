@@ -1,4 +1,4 @@
-//! The backlog as CSV (FR-3.8.8), with the columns the CSV import reads, so an export imports back as it was.
+//! The backlog as CSV, with the columns the CSV import reads, so an export imports back as it was.
 use crate::blocks::{self, Owner};
 use crate::identity::users;
 use crate::platform::access::Actor;
@@ -13,7 +13,7 @@ use sqlx::PgConnection;
 use std::collections::HashMap;
 use uuid::Uuid;
 
-/// The story fields, in the order an export writes them (FR-3.8.8).
+/// The story fields, in the order an export writes them.
 pub const FIELDS: [&str; 9] = [
     "title",
     "description",

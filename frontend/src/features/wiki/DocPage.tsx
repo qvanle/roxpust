@@ -25,7 +25,7 @@ const ACTION_LABEL: Record<string, string> = {
   'doc.snapshot_restored': 'restored a snapshot', 'doc.content_written': 'wrote its content through the API',
 };
 
-/** /<key>/wiki/<slug or id>: one doc with its path, properties and history (FR-2.1.3, FR-2.1.9). */
+/** /<key>/wiki/<slug or id>: one doc with its path, properties and history. */
 export function DocPage() {
   const { key = '', ref = '' } = useParams();
   const doc = useDoc(key, ref);
@@ -40,13 +40,13 @@ export function DocPage() {
       </section>
     );
   }
-  // an old slug or an id moves to the current slug, so the address bar is the doc's link (FR-2.1.2); ?thread= and the like go along
+  // an old slug or an id moves to the current slug, so the address bar is the doc's link; ?thread= and the like go along
   if (doc.data.slug && ref !== doc.data.slug) return <Navigate to={`/${key}/wiki/${doc.data.slug}${location.search}`} replace />;
   if (doc.data.state === 'deleted') return <InTrash projectKey={key} doc={doc.data} />;
   return <DocView projectKey={key} doc={doc.data} />;
 }
 
-/** A link to a doc in Trash reads as deleted rather than breaking (FR-2.5.11); Owners and Admins can restore it. */
+/** A link to a doc in Trash reads as deleted rather than breaking; Owners and Admins can restore it. */
 function InTrash({ projectKey, doc }: { projectKey: string; doc: Doc }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -115,7 +115,7 @@ function DocView({ projectKey, doc }: { projectKey: string; doc: Doc }) {
   );
 }
 
-/** The title renames the doc in place; sub-docs, plans and cycles keep the parts the guard fixes (FR-2.2). */
+/** The title renames the doc in place; sub-docs, plans and cycles keep the parts the guard fixes. */
 function Title({ projectKey, doc }: { projectKey: string; doc: Doc }) {
   const [value, setValue] = useState(doc.title);
   const update = useUpdateDoc(projectKey);
@@ -138,7 +138,7 @@ function Title({ projectKey, doc }: { projectKey: string; doc: Doc }) {
   );
 }
 
-/** Ratify for the gate's owner (FR-2.2.10); New daily on a cycle (FR-2.2.4). */
+/** Ratify for the gate's owner; New daily on a cycle. */
 function Actions({ projectKey, doc }: { projectKey: string; doc: Doc }) {
   const ratify = useRatifyDoc(projectKey);
   const daily = useNewDaily(projectKey);
@@ -175,9 +175,9 @@ const download = (projectKey: string, doc: Doc, format: 'md' | 'pdf', children: 
 };
 
 /**
- * Versions for everyone (an icon); the rest in one ⋯ menu: Export as Markdown or PDF, with or without sub-docs
- * (FR-2.7.8, FR-2.7.9); Save version, Archive and Delete for editors; Unarchive on an archived doc; Snapshots for
- * Owners and Admins (FR-2.5.1 to FR-2.5.9); Activity (FR-2.1.9).
+ * Versions for everyone (an icon); the rest in one ⋯ menu: Export as Markdown or PDF, with or without sub-docs;
+ * Save version, Archive and Delete for editors; Unarchive on an archived doc; Snapshots for
+ * Owners and Admins; Activity.
  */
 function History({ projectKey, doc, showActivity, toggleActivity }: { projectKey: string; doc: Doc; showActivity: boolean; toggleActivity: () => void }) {
   const project = useProject(projectKey);
@@ -240,7 +240,7 @@ function History({ projectKey, doc, showActivity, toggleActivity }: { projectKey
   );
 }
 
-/** Type, status, owner and last editor (FR-2.1.9); "via token" when a token made the last change (FR-2.8.6). */
+/** Type, status, owner and last editor; "via token" when a token made the last change. */
 function Properties({ doc }: { doc: Doc }) {
   return (
     <dl className={s.propLine} aria-label="Properties">
@@ -254,8 +254,8 @@ function Properties({ doc }: { doc: Doc }) {
 }
 
 /**
- * A cycle's start, end and goal: its sprint reads them, so they are edited here and nowhere else (FR-2.6.3, FR-3.4.1).
- * A change returns a ratified cycle to Draft (FR-2.2.11).
+ * A cycle's start, end and goal: its sprint reads them, so they are edited here and nowhere else.
+ * A change returns a ratified cycle to Draft.
  */
 function CycleFields({ projectKey, doc }: { projectKey: string; doc: Doc }) {
   const c = doc.cycle ?? {};

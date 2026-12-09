@@ -1,9 +1,9 @@
-// Offline keeping (TD-4 "Connect, reconnect and offline", FR-2.4.3, FR-2.4.4): each open doc's blocks, Yjs states and
+// Offline keeping: each open doc's blocks, Yjs states and
 // pending structure live in IndexedDB, so a tab closed while offline loses nothing. Keyed by user, project and doc,
 // so people sharing a browser never see each other's copies.
 import type { Saved } from './sync';
 
-const DB = 'roxpro-sync';
+const DB = 'roxpust-sync';
 const STORE = 'docs';
 
 function open(): Promise<IDBDatabase | null> {

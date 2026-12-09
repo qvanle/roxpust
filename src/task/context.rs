@@ -4,7 +4,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use sqlx::PgExecutor;
 use uuid::Uuid;
 
-/// The seven fixed statuses, in order (FR-3.2.1).
+/// The seven fixed statuses, in order.
 pub const STATUSES: [&str; 7] = ["idea", "refining", "ready", "specifying", "implementing", "review", "done"];
 pub const PRIORITIES: [&str; 4] = ["urgent", "high", "medium", "low"];
 
@@ -14,7 +14,7 @@ pub fn order(status: &str) -> usize {
 }
 
 /// The gate a story crosses into each status after Idea: one per forward step; Gate 5 covers both specifying →
-/// implementing and implementing → review (FR-3.2.2).
+/// implementing and implementing → review.
 pub const GATE: [i64; 6] = [2, 3, 4, 5, 5, 6];
 
 /// The gate crossed to enter `status`; 0 for Idea.
@@ -25,12 +25,12 @@ pub fn gate_into(status: &str) -> i64 {
     }
 }
 
-/// `<KEY>-<n>` with the project's current key (FR-3.1).
+/// `<KEY>-<n>` with the project's current key.
 pub fn reference(key: &str, number: i32) -> String {
     format!("{}-{number}", key.to_uppercase())
 }
 
-/// Today in the project's time zone: due dates, days left, burndown days (FR-3.5.8).
+/// Today in the project's time zone: due dates, days left, burndown days.
 pub async fn today(db: impl PgExecutor<'_>, project: Uuid, now: DateTime<Utc>) -> Result<NaiveDate> {
     Ok(now.with_timezone(&zone(db, project).await?).date_naive())
 }

@@ -1,5 +1,5 @@
-//! Doc export as Markdown and PDF (card #225; FR-2.7.8, FR-2.7.9; AC-2.7.7, AC-2.7.8), ported from the prototype's
-//! ExportIT. The PDF's text is read back with poppler's `pdftotext`. These need Postgres, the stack's MinIO and
+//! Doc export as Markdown and PDF.
+//! The PDF's text is read back with poppler's `pdftotext`. These need Postgres, the stack's MinIO and
 //! `pdftotext`; without them they say so and pass, unless ROX_IT_STACK=required.
 mod common;
 use axum::http::Method;

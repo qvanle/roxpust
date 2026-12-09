@@ -1,5 +1,5 @@
-// Moving a story: status (with the gate rules, FR-3.2), sprint (FR-3.3.4) and rank (FR-3.4.9), from a drag or from the
-// keyboard-friendly Move to… menu (FR-3.4.10). A refused move says why, and the lists refetch to show the real place.
+// Moving a story: status (with the gate rules), sprint and rank, from a drag or from the
+// keyboard-friendly Move to… menu. A refused move says why, and the lists refetch to show the real place.
 import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { message } from '../../api/call';
@@ -37,7 +37,7 @@ export function useStoryMoves(key: string): StoryMoves {
 
   const status = (story: Story, to: StoryStatus) => {
     if (to === story.status) return;
-    if (STATUSES.indexOf(to) < STATUSES.indexOf(story.status)) {   // back needs a comment (FR-3.2.7)
+    if (STATUSES.indexOf(to) < STATUSES.indexOf(story.status)) {   // back needs a comment
       setComment('');
       setBack({ story, to });
       return;

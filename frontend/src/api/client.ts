@@ -4,7 +4,7 @@ import { BASE, signInUrl } from '../app/base';
 
 let csrfToken = '';
 
-/** Set from GET /v1/me; sent as X-CSRF-Token on every call that changes data (TD-3). */
+/** Set from GET /v1/me; sent as X-CSRF-Token on every call that changes data. */
 export function setCsrfToken(token: string) {
   csrfToken = token;
 }
@@ -26,7 +26,7 @@ const auth: Middleware = {
     return request;
   },
   onResponse({ response }) {
-    // Signed out or session ended: sign in, then come back here (FR-1.1.5)
+    // Signed out or session ended: sign in, then come back here
     if (response.status === 401) navigation.assign(signInUrl());
     return response;
   },

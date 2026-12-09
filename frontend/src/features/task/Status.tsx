@@ -6,12 +6,12 @@ const TONE: Record<StoryStatus, Tone> = {
   idea: 'grey', refining: 'blue', ready: 'blue', specifying: 'amber', implementing: 'ember', review: 'amber', done: 'green',
 };
 
-/** A status as word, dot and colour, never colour alone (FR-3 "Accessibility"). */
+/** A status as word, dot and colour, never colour alone. */
 export function StatusPill({ status }: { status: StoryStatus }) {
   return <Pill tone={TONE[status]}>{STATUS_LABEL[status]}</Pill>;
 }
 
-/** The marks a card or row carries beside its status (FR-3.1.7, FR-3.2.4, FR-3.1.2). */
+/** The marks a card or row carries beside its status. */
 export function StoryMarks({ story }: { story: Story }) {
   return (
     <>

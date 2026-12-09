@@ -1,4 +1,4 @@
-//! Markdown import (card #223; FR-2.9; AC-2.9.1 to 2.9.9), ported from the prototype's ImportIT. An upload is kept as a
+//! Markdown import. An upload is kept as a
 //! file of owner `import`, so these need Postgres and the stack's MinIO; without MinIO they say so and pass, unless
 //! ROX_IT_STACK=required.
 mod common;
@@ -187,6 +187,7 @@ const OUTLINE: &[(&str, &[u8])] = &[
 ];
 
 #[sqlx::test]
+#[ignore = "needs Postgres"]
 async fn ac_2_9_1_a_single_file_becomes_one_doc_with_its_content(pool: PgPool) {
     if !ready() {
         return;
@@ -217,6 +218,7 @@ async fn ac_2_9_1_a_single_file_becomes_one_doc_with_its_content(pool: PgPool) {
 }
 
 #[sqlx::test]
+#[ignore = "needs Postgres"]
 async fn ac_2_9_5_the_preview_writes_nothing_and_the_commit_makes_the_tree(pool: PgPool) {
     if !ready() {
         return;
@@ -296,6 +298,7 @@ async fn ac_2_9_5_the_preview_writes_nothing_and_the_commit_makes_the_tree(pool:
 }
 
 #[sqlx::test]
+#[ignore = "needs Postgres"]
 async fn ac_2_9_4_the_guard_refuses_free_docs_under_a_plan_and_a_pillar_in_the_free_area(pool: PgPool) {
     if !ready() {
         return;
@@ -313,7 +316,7 @@ async fn ac_2_9_4_the_guard_refuses_free_docs_under_a_plan_and_a_pillar_in_the_f
         r.body["refusals"],
         json!([{"file": "Bad.md", "message": "A pillar must sit at the chain root"}])
     );
-    // AC-2.9.6: confirming anyway writes nothing, and names the file
+    // confirming anyway writes nothing, and names the file
     let before = e.titles().await;
     let done = e.commit(r.body["id"].as_str().unwrap()).await;
     expect(&done, 422, "import.refused");
@@ -342,6 +345,7 @@ async fn ac_2_9_4_the_guard_refuses_free_docs_under_a_plan_and_a_pillar_in_the_f
 }
 
 #[sqlx::test]
+#[ignore = "needs Postgres"]
 async fn ac_2_9_8_front_matter_sets_title_and_type_and_pasted_text_takes_its_heading(pool: PgPool) {
     if !ready() {
         return;
@@ -372,6 +376,7 @@ async fn ac_2_9_8_front_matter_sets_title_and_type_and_pasted_text_takes_its_hea
 }
 
 #[sqlx::test]
+#[ignore = "needs Postgres"]
 async fn ac_2_9_9_a_guest_is_refused_and_an_empty_start_is_a_validation_error(pool: PgPool) {
     if !ready() {
         return;
@@ -391,6 +396,7 @@ async fn ac_2_9_9_a_guest_is_refused_and_an_empty_start_is_a_validation_error(po
 }
 
 #[sqlx::test]
+#[ignore = "needs Postgres"]
 async fn a_cancelled_import_is_closed_and_a_stranger_cannot_see_it(pool: PgPool) {
     if !ready() {
         return;

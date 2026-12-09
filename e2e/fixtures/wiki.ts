@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { p } from './accounts';
 
-/** Fixed IDs from deploy/seed/003-wiki.sql. */
+/** Fixed IDs from deploy/dev/seed/003-wiki.sql. */
 export const DOC = {
   reliability: '40000000-0000-4000-8000-000000000001',
   selfServe: '40000000-0000-4000-8000-000000000002',

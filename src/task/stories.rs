@@ -1,5 +1,5 @@
-//! Stories (FR-3.1): create, read, change fields, Trash. Every change raises the version, adds a history row and tells
-//! open boards (FR-3.4.13, FR-3.6.2).
+//! Stories: create, read, change fields, Trash. Every change raises the version, adds a history row and tells
+//! open boards.
 use super::store::{self, Scope, Set, StoryRow};
 use super::{Work, context, labels, parts, sprints};
 use crate::api::{
@@ -45,7 +45,7 @@ pub async fn reading(
 
 // ---- a story as cards, rows and the drawer show it
 
-/// A story and what its card or row shows beside the row (FR-3.1.4, FR-3.1.7).
+/// A story and what its card or row shows beside the row.
 pub struct View {
     pub row: StoryRow,
     labels: Vec<Uuid>,
@@ -137,7 +137,7 @@ async fn doc_refs(db: &mut PgConnection, project: Uuid, ids: &[Uuid]) -> Result<
     Ok(rows.into_iter().map(|d| (d.id, doc_ref(d))).collect())
 }
 
-/// Live docs whose body mentions the story (FR-2.6.7, FR-3.6.1).
+/// Live docs whose body mentions the story.
 async fn mentioned_in(db: &mut PgConnection, project: Uuid, story: Uuid) -> Result<Vec<DocLinkRef>> {
     let rows: Vec<DocRow> = sqlx::query_as(&format!(
         "{DOC_REF} where d.project_id = $1 and d.deleted_at is null and d.id in (select m.source_id from mentions m
@@ -224,7 +224,7 @@ pub async fn to_api(db: &mut PgConnection, project: &ProjectRef, views: Vec<View
         .collect())
 }
 
-/// One story with its sub-tasks, links, description and the docs that mention it (FR-3.6.1).
+/// One story with its sub-tasks, links, description and the docs that mention it.
 pub async fn full(db: &mut PgConnection, project: &ProjectRef, v: View, now: DateTime<Utc>) -> Result<Story> {
     let row = v.row.clone();
     let mut story = to_api(db, project, vec![v], now).await?.remove(0);
@@ -265,7 +265,7 @@ pub async fn publish(db: &mut PgConnection, project: Uuid, kind: &str, row: &Sto
     Ok(())
 }
 
-/// "Assigned" in the bell, never by email (FR-3.6.6). Not for assigning oneself.
+/// "Assigned" in the bell, never by email. Not for assigning oneself.
 pub async fn assigned(work: &mut Work, row: &StoryRow, to: Uuid) -> Result<()> {
     if Some(to) == work.actor.user_id {
         return Ok(());
@@ -299,7 +299,7 @@ pub fn check_version(row: &StoryRow, wanted: Option<i64>) -> Result<()> {
     }
 }
 
-/// A story in a closed sprint is read-only (FR-3.4.12).
+/// A story in a closed sprint is read-only.
 pub async fn require_editable(db: &mut PgConnection, row: &StoryRow) -> Result<()> {
     if let Some(sprint) = row.sprint_id
         && sprints::require(db, row.project_id, sprint, false).await?.closed()
@@ -400,7 +400,7 @@ fn date_of(value: &Value) -> Result<Option<NaiveDate>> {
     }
 }
 
-/// Bottom of its list, right under `after`, or `top` (FR-3.3.7).
+/// Bottom of its list, right under `after`, or `top`.
 pub async fn rank_for(work: &mut Work, sprint: Option<Uuid>, after: Option<&str>, except: Option<Uuid>) -> Result<String> {
     let project = work.project.id;
     match after.map(str::trim).filter(|a| !a.is_empty()) {
@@ -416,7 +416,7 @@ pub async fn rank_for(work: &mut Work, sprint: Option<Uuid>, after: Option<&str>
     }
 }
 
-// ---- the list (FR-3.3.1, FR-3.3.3, FR-3.7.5)
+// ---- the list
 
 /// The list's filters as given: names, handles and IDs not yet looked up.
 #[derive(Default)]
@@ -435,7 +435,7 @@ fn sprint_id(text: &str) -> Result<Uuid> {
     Uuid::parse_str(text).map_err(|_| ApiError::rule("validation.sprint").detail(format!("Not a sprint ID: {text}")))
 }
 
-/// Names and handles to IDs, a saved filter merged in (FR-3.3.3, FR-3.3.5).
+/// Names and handles to IDs, a saved filter merged in.
 pub async fn query(db: &mut PgConnection, project: Uuid, input: Filters, now: DateTime<Utc>) -> Result<store::Query> {
     let mut f = input;
     if let Some(saved) = f.saved {
@@ -652,7 +652,7 @@ pub async fn summary(
     }))
 }
 
-/// The seven statuses with the gate each is entered through (FR-3.2.1).
+/// The seven statuses with the gate each is entered through.
 pub async fn statuses(State(state): State<AppState>, actor: Actor, Path(key): Path<String>) -> Result<Json<StatusList>> {
     reading(&state, &actor, &key, Action::Read).await?;
     let items = context::STATUSES
@@ -671,7 +671,7 @@ pub async fn statuses(State(state): State<AppState>, actor: Actor, Path(key): Pa
     Ok(Json(StatusList { items }))
 }
 
-// ---- create (FR-3.1.1, FR-3.3.7)
+// ---- create
 
 pub async fn create(
     State(state): State<AppState>,
@@ -750,7 +750,7 @@ pub async fn create(
     Ok(reply)
 }
 
-// ---- change fields (FR-3.6.2): a JSON Merge Patch
+// ---- change fields: a JSON Merge Patch
 
 fn change(from: impl Into<Value>, to: impl Into<Value>) -> Value {
     let text = |v: Value| match v {
@@ -883,7 +883,7 @@ pub async fn patch(
     Ok(reply)
 }
 
-// ---- Trash (FR-3.1.10, FR-3.1.11)
+// ---- Trash
 
 pub async fn delete(
     State(state): State<AppState>,
@@ -900,7 +900,7 @@ pub async fn delete(
         .bind(work.actor.user_id)
         .execute(&mut *work.tx)
         .await?;
-    // a pending approval goes with it (FR-3.2.13)
+    // a pending approval goes with it
     sqlx::query(
         "update approvals set state = 'cancelled', decided_by = $2, decided_at = $3, note = 'Story deleted'
          where story_id = $1 and state = 'pending'",
@@ -945,7 +945,7 @@ pub async fn restore(
     Ok(reply)
 }
 
-/// One story of a CSV import (FR-3.8): the fields as checked, kept as the file gives them.
+/// One story of a CSV import: the fields as checked, kept as the file gives them.
 pub struct Imported {
     pub title: String,
     pub description: Option<String>,

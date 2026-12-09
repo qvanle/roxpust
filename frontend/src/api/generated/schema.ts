@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Liveness of the web role
-         * @description Answers 200 under <base>/api/health (FR-1.8.2). No sign-in needed.
+         * @description Answers 200 under <base>/api/health. No sign-in needed.
          */
         get: operations["getHealth"];
         put?: never;
@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * The signed-in user
-         * @description The current user, the site admin flag and the CSRF token that cookie calls send as X-CSRF-Token (FR-1.2, TD-3).
+         * @description The current user, the site admin flag and the CSRF token that cookie calls send as X-CSRF-Token.
          */
         get: operations["getMe"];
         put?: never;
@@ -43,7 +43,7 @@ export interface paths {
         head?: never;
         /**
          * Change my handle, theme or time zone
-         * @description Name and email come from the provider and cannot be changed here (FR-1.2.4). Fields left out stay as they are.
+         * @description Name and email come from the provider and cannot be changed here. Fields left out stay as they are.
          */
         patch: operations["updateMe"];
         trace?: never;
@@ -78,7 +78,7 @@ export interface paths {
         get?: never;
         /**
          * Remember my last tab and visit in a project
-         * @description Feeds the switcher order (FR-1.4.8) and where <base>/<key> opens (FR-1.4.4).
+         * @description Feeds the switcher order and where <base>/<key> opens.
          */
         put: operations["putProjectPrefs"];
         post?: never;
@@ -97,13 +97,13 @@ export interface paths {
         };
         /**
          * My API tokens
-         * @description Name, prefix, scope, created, expires and last used; never the secret (FR-1.7.7).
+         * @description Name, prefix, scope, created, expires and last used; never the secret.
          */
         get: operations["listTokens"];
         put?: never;
         /**
          * Create an API token
-         * @description The only response that contains the secret (FR-1.7.4). Tokens cannot create tokens (FR-1.7.9).
+         * @description The only response that contains the secret. Tokens cannot create tokens.
          */
         post: operations["createToken"];
         delete?: never;
@@ -124,7 +124,7 @@ export interface paths {
         post?: never;
         /**
          * Revoke a token
-         * @description Its next call gets 401 (FR-1.7.6).
+         * @description Its next call gets 401.
          */
         delete: operations["revokeToken"];
         options?: never;
@@ -181,13 +181,13 @@ export interface paths {
         };
         /**
          * My projects, last visited first
-         * @description Only projects I belong to, with my role (FR-1.4.8). Archived projects only with archived=true.
+         * @description Only projects I belong to, with my role. Archived projects only with archived=true.
          */
         get: operations["listProjects"];
         put?: never;
         /**
          * Create a project; I become its only Owner
-         * @description Any signed-in user; the bootstrap admin gets 403 (FR-1.3.3). Bad keys get 422 key.invalid, key.reserved or key.taken.
+         * @description Any signed-in user; the bootstrap admin gets 403. Bad keys get 422 key.invalid, key.reserved or key.taken.
          */
         post: operations["createProject"];
         delete?: never;
@@ -215,7 +215,7 @@ export interface paths {
         head?: never;
         /**
          * Rename, change the key or set the time zone
-         * @description A new key keeps every old one; old keys stay reserved 90 days (FR-1.4.5, FR-1.4.6). Send If-Match with the version.
+         * @description A new key keeps every old one; old keys stay reserved 90 days. Send If-Match with the version.
          */
         patch: operations["updateProject"];
         trace?: never;
@@ -230,7 +230,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Archive; the project becomes read-only (FR-1.6.1)
+         * Archive; the project becomes read-only
          * @description Admin or site admin. Writes by every role then get 409 project.archived.
          */
         post: operations["archiveProject"];
@@ -250,7 +250,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Restore an archived project (FR-1.6.2)
+         * Restore an archived project
          * @description Admin or site admin; content, members and keys are unchanged.
          */
         post: operations["restoreProject"];
@@ -270,7 +270,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start deletion of an archived project; erased after 7 days (FR-1.6.3)
+         * Start deletion of an archived project; erased after 7 days
          * @description Owner or site admin. An active project gets 409 "Archive the project first"; a wrong confirmKey gets 422 confirm.mismatch.
          */
         post: operations["deleteProject"];
@@ -290,7 +290,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Back to archived within 7 days (FR-1.6.5)
+         * Back to archived within 7 days
          * @description Owner or site admin, within 7 days of the request.
          */
         post: operations["cancelProjectDeletion"];
@@ -328,13 +328,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Members with role, added by and added at (FR-1.5.7)
+         * Members with role, added by and added at
          * @description Guest. Each row has name, handle, role, date added and who added them.
          */
         get: operations["listMembers"];
         put?: never;
         /**
-         * Add by handle or email; an email with no account becomes an invite (FR-1.2.7, FR-1.2.8)
+         * Add by handle or email; an email with no account becomes an invite
          * @description Admin; Owner to add an Owner. A user already in the project gets 409; an unknown email becomes an invite valid 14 days.
          */
         post: operations["addMember"];
@@ -355,14 +355,14 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Remove a member, or leave when it is me (FR-1.5.4)
+         * Remove a member, or leave when it is me
          * @description Admin, or the member themselves to leave. Leaving zero Owners gets 422 owner.last.
          */
         delete: operations["removeMember"];
         options?: never;
         head?: never;
         /**
-         * Change a member's role (FR-1.5.2)
+         * Change a member's role
          * @description Admin; Owner for changes to or from Owner. Leaving zero Owners gets 422 owner.last. Tokens get 403.
          */
         patch: operations["changeMemberRole"];
@@ -376,7 +376,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Open and expired invites (FR-1.2.8)
+         * Open and expired invites
          * @description Admin. Open invites, and expired ones marked expired.
          */
         get: operations["listInvites"];
@@ -416,7 +416,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The owner of each gate 0 to 6 (FR-3.2.3)
+         * The owner of each gate 0 to 6
          * @description Guest. Seven rows, gates 0 to 6.
          */
         get: operations["listGates"];
@@ -457,7 +457,7 @@ export interface paths {
         };
         /**
          * Every user (site admins)
-         * @description Site admins and the bootstrap admin only; tokens get 403 (FR-1.7.9).
+         * @description Site admins and the bootstrap admin only; tokens get 403.
          */
         get: operations["listUsers"];
         put?: never;
@@ -482,7 +482,7 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Set or clear site admin; disable or enable (FR-1.2.5)
+         * Set or clear site admin; disable or enable
          * @description Site admins and the bootstrap admin only; tokens get 403. Disabling ends the user's sessions and tokens at once.
          */
         patch: operations["updateUser"];
@@ -497,7 +497,7 @@ export interface paths {
         };
         /**
          * Every project on the site (site admins)
-         * @description Site admins and the bootstrap admin only (FR-1.4, role matrix).
+         * @description Site admins and the bootstrap admin only.
          */
         get: operations["listAllProjects"];
         put?: never;
@@ -541,7 +541,7 @@ export interface paths {
         };
         /**
          * Live notices for one project
-         * @description Server-Sent Events (TD-3 Live channels). The SSE `id` is the events table ID; reconnect with `Last-Event-ID`
+         * @description Server-Sent Events. The SSE `id` is the events table ID; reconnect with `Last-Event-ID`
          *     to replay up to 24 hours. A comment line every 25 seconds keeps proxies open. Events the caller may not see
          *     are filtered out. Served by a hand-written controller, since generators do not model text/event-stream.
          */
@@ -563,7 +563,7 @@ export interface paths {
         };
         /**
          * The whole doc tree in one call
-         * @description Guest. Every active doc with ID, parent, area, type, title, slug, status and order; no content (FR-2.1.1, TD-3). Archived and deleted docs are left out. `expanded` is the caller's open nodes (FR-2.1.7).
+         * @description Guest. Every active doc with ID, parent, area, type, title, slug, status and order; no content. Archived and deleted docs are left out. `expanded` is the caller's open nodes.
          */
         get: operations["getDocTree"];
         put?: never;
@@ -584,7 +584,7 @@ export interface paths {
         get?: never;
         /**
          * Remember which tree nodes I left open
-         * @description Guest. Per user and project (FR-2.1.7).
+         * @description Guest. Per user and project.
          */
         put: operations["putExpandedDocs"];
         post?: never;
@@ -603,7 +603,7 @@ export interface paths {
         };
         /**
          * My last 10 opened docs, newest first
-         * @description Guest. Opening a doc in the app records it; reads through a token do not (FR-2.1.8).
+         * @description Guest. Opening a doc in the app records it; reads through a token do not.
          */
         get: operations["listRecentDocs"];
         put?: never;
@@ -625,7 +625,7 @@ export interface paths {
         put?: never;
         /**
          * Create a doc
-         * @description Member. Under `parentId`, or at the `root` of the chain or the free area. Without `type` the doc gets the one its parent allows (FR-2.2.1). The guard refuses a doc that may not sit there with 422 `guard.parent_type`, naming the rule (FR-2.2.2). Plan and cycle numbers are assigned by the server (FR-2.2.6).
+         * @description Member. Under `parentId`, or at the `root` of the chain or the free area. Without `type` the doc gets the one its parent allows. The guard refuses a doc that may not sit there with 422 `guard.parent_type`, naming the rule. Plan and cycle numbers are assigned by the server.
          */
         post: operations["createDoc"];
         delete?: never;
@@ -643,21 +643,21 @@ export interface paths {
         };
         /**
          * One doc's metadata, or its content as Markdown
-         * @description Guest. `{doc}` is an ID, a slug (an old slug works too) or a URL-encoded title path such as `Reliability%2FSelf-serve%20ops%2FRunbooks` (FR-2.8.5). With `Accept: text/markdown` the body is the doc as Markdown, after a YAML front matter of id, slug, title, type, parent, status, version and updated (FR-2.8.2); the `ETag` names this read for a later `PUT /content`, and the server keeps it 24 hours. A doc in Trash has no Markdown (404).
+         * @description Guest. `{doc}` is an ID, a slug (an old slug works too) or a URL-encoded title path such as `Reliability%2FSelf-serve%20ops%2FRunbooks`. With `Accept: text/markdown` the body is the doc as Markdown, after a YAML front matter of id, slug, title, type, parent, status, version and updated; the `ETag` names this read for a later `PUT /content`, and the server keeps it 24 hours. A doc in Trash has no Markdown (404).
          */
         get: operations["getDoc"];
         put?: never;
         post?: never;
         /**
          * Move a doc and its children to Trash
-         * @description Member. Owners and Admins restore it from Trash within 7 days; after that it is erased (FR-2.5.9, FR-2.5.10). Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
+         * @description Member. Owners and Admins restore it from Trash within 7 days; after that it is erased. Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
          */
         delete: operations["deleteDoc"];
         options?: never;
         head?: never;
         /**
          * Rename a doc, or change its type
-         * @description Member. A new title gives a new slug and keeps the old one as a redirect (FR-2.1.2). A type change must still fit the doc's place (FR-2.2.12). Plans and cycles keep their number; fixed sub-docs keep their name. Send If-Match with the doc's version to refuse a stale change with 409.
+         * @description Member. A new title gives a new slug and keeps the old one as a redirect. A type change must still fit the doc's place. Plans and cycles keep their number; fixed sub-docs keep their name. Send If-Match with the doc's version to refuse a stale change with 409.
          */
         patch: operations["updateDoc"];
         trace?: never;
@@ -671,7 +671,7 @@ export interface paths {
         };
         /**
          * Export a doc as Markdown or PDF
-         * @description Guest (FR-2.7.8, FR-2.7.9). Markdown is one .md file, or a .zip when the doc has files or children are included: a folder per doc mirroring the tree, with its files beside it and links pointing at them. A PDF keeps headings, lists, tables, images and Vietnamese text; with children, they follow the doc in tree order. At most 200 docs (413 export.too_large); two PDFs are made at once per instance, and a third waits (429 export.busy with Retry-After). Lists and quotes nested past 12 levels are drawn flat, and an image that does not decode shows its alt text (card #225).
+         * @description Guest. Markdown is one .md file, or a .zip when the doc has files or children are included: a folder per doc mirroring the tree, with its files beside it and links pointing at them. A PDF keeps headings, lists, tables, images and Vietnamese text; with children, they follow the doc in tree order. At most 200 docs (413 export.too_large); two PDFs are made at once per instance, and a third waits (429 export.busy with Retry-After). Lists and quotes nested past 12 levels are drawn flat, and an image that does not decode shows its alt text.
          */
         get: operations["exportDoc"];
         put?: never;
@@ -692,7 +692,7 @@ export interface paths {
         get?: never;
         /**
          * Write a doc's content as Markdown
-         * @description Member. The Markdown is three-way merged into the live doc from the read the `If-Match` ETag names: what people typed since that read stays, and the change lands as edits open editors see at once (FR-2.8.3, FR-2.4.5, TD-4). A block changed in its structure since the read is left as it is and listed in `skipped`. 428 `etag.required` without `If-Match`; 412 `etag.expired` when the ETag is unknown or older than 24 hours. A change through a token is recorded "via token" (FR-2.8.6).
+         * @description Member. The Markdown is three-way merged into the live doc from the read the `If-Match` ETag names: what people typed since that read stays, and the change lands as edits open editors see at once. A block changed in its structure since the read is left as it is and listed in `skipped`. 428 `etag.required` without `If-Match`; 412 `etag.expired` when the ETag is unknown or older than 24 hours. A change through a token is recorded "via token".
          */
         put: operations["writeDocContent"];
         post?: never;
@@ -713,7 +713,7 @@ export interface paths {
         put?: never;
         /**
          * Move or reorder a doc
-         * @description Member. To `parentId`, or the `root` of an area, after the sibling `afterId` (none means first). The guard checks the new place (FR-2.1.5); its children go with it.
+         * @description Member. To `parentId`, or the `root` of an area, after the sibling `afterId` (none means first). The guard checks the new place; its children go with it.
          */
         post: operations["moveDoc"];
         delete?: never;
@@ -753,7 +753,7 @@ export interface paths {
         put?: never;
         /**
          * Add the next Daily NN to a cycle
-         * @description Member. The cycle's next daily, from the daily template, placed before Review (FR-2.2.4).
+         * @description Member. The cycle's next daily, from the daily template, placed before Review.
          */
         post: operations["createDaily"];
         delete?: never;
@@ -773,7 +773,7 @@ export interface paths {
         put?: never;
         /**
          * Ratify a Draft chain doc
-         * @description The Gate 0 owner ratifies pillars, strategies, tactics and plans; the Gate 1 owner ratifies cycles (FR-2.2.10). Anyone else gets 403 `ratify.not_gate_owner`. A "Ratified" version is saved (FR-2.5.5). Any later edit returns the doc to Draft (FR-2.2.11).
+         * @description The Gate 0 owner ratifies pillars, strategies, tactics and plans; the Gate 1 owner ratifies cycles. Anyone else gets 403 `ratify.not_gate_owner`. A "Ratified" version is saved. Any later edit returns the doc to Draft.
          */
         post: operations["ratifyDoc"];
         delete?: never;
@@ -793,7 +793,7 @@ export interface paths {
         put?: never;
         /**
          * Archive a doc and its children
-         * @description Member. The doc and every doc under it leave the tree, become read-only and are listed in Archive (FR-2.5.8). Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
+         * @description Member. The doc and every doc under it leave the tree, become read-only and are listed in Archive. Fixed cycle sub-docs go with their cycle (422 `guard.fixed_subdoc`).
          */
         post: operations["archiveDoc"];
         delete?: never;
@@ -813,7 +813,7 @@ export interface paths {
         put?: never;
         /**
          * Bring an archived doc and its children back to the tree
-         * @description Member. Only the doc that was archived (the root of what went to Archive) can be brought back; its children come with it (FR-2.5.8). 409 `doc.parent_archived` while its parent is still archived.
+         * @description Member. Only the doc that was archived (the root of what went to Archive) can be brought back; its children come with it. 409 `doc.parent_archived` while its parent is still archived.
          */
         post: operations["unarchiveDoc"];
         delete?: never;
@@ -831,7 +831,7 @@ export interface paths {
         };
         /**
          * Archived docs
-         * @description Guest. The docs that were archived, each with what went with it (FR-2.5.8).
+         * @description Guest. The docs that were archived, each with what went with it.
          */
         get: operations["listArchive"];
         put?: never;
@@ -851,14 +851,14 @@ export interface paths {
         };
         /**
          * Docs in Trash
-         * @description Owner or Admin. Each deleted doc with what went with it and when it is erased: 7 days after deletion (FR-2.5.9, FR-2.5.10), and each deleted story (FR-3.1.10).
+         * @description Owner or Admin. Each deleted doc with what went with it and when it is erased: 7 days after deletion, and each deleted story.
          */
         get: operations["listTrash"];
         put?: never;
         post?: never;
         /**
          * Empty Trash now
-         * @description Owner or Admin. Erases every doc in Trash with its versions and snapshots (FR-2.5.9), and every story (FR-3.1.10).
+         * @description Owner or Admin. Erases every doc in Trash with its versions and snapshots, and every story.
          */
         delete: operations["emptyTrash"];
         options?: never;
@@ -877,7 +877,7 @@ export interface paths {
         put?: never;
         /**
          * Restore a doc from Trash
-         * @description Owner or Admin. The doc and what went to Trash with it return to their place (FR-2.5.9). 409 `trash.parent_deleted` while its parent is itself in Trash.
+         * @description Owner or Admin. The doc and what went to Trash with it return to their place. 409 `trash.parent_deleted` while its parent is itself in Trash.
          */
         post: operations["restoreFromTrash"];
         delete?: never;
@@ -895,13 +895,13 @@ export interface paths {
         };
         /**
          * A doc's versions, newest first
-         * @description Guest. Named versions and the automatic "Ratified" and "Before restore" ones; never snapshots (FR-2.5.2).
+         * @description Guest. Named versions and the automatic "Ratified" and "Before restore" ones; never snapshots.
          */
         get: operations["listVersions"];
         put?: never;
         /**
          * Save a named version
-         * @description Member. Stores the full doc, its title and its author, with an optional note (FR-2.5.1).
+         * @description Member. Stores the full doc, its title and its author, with an optional note.
          */
         post: operations["saveVersion"];
         delete?: never;
@@ -919,7 +919,7 @@ export interface paths {
         };
         /**
          * One version, as Markdown
-         * @description Guest (FR-2.5.2).
+         * @description Guest.
          */
         get: operations["getVersion"];
         put?: never;
@@ -941,7 +941,7 @@ export interface paths {
         put?: never;
         /**
          * Restore a version
-         * @description Owner, Admin or Member. The live doc becomes the version for everyone at once; the state before is saved first as "Before restore" (FR-2.5.4). Open editors reload.
+         * @description Owner, Admin or Member. The live doc becomes the version for everyone at once; the state before is saved first as "Before restore". Open editors reload.
          */
         post: operations["restoreVersion"];
         delete?: never;
@@ -959,7 +959,7 @@ export interface paths {
         };
         /**
          * Compare two versions, or a version and the live doc
-         * @description Guest. Word by word, as parts kept, added and removed (FR-2.5.3).
+         * @description Guest. Word by word, as parts kept, added and removed.
          */
         get: operations["diffDoc"];
         put?: never;
@@ -979,7 +979,7 @@ export interface paths {
         };
         /**
          * A doc's daily snapshots, newest first
-         * @description Owner or Admin. One a day for a day the doc changed, kept 30 days (FR-2.5.6, FR-2.5.7).
+         * @description Owner or Admin. One a day for a day the doc changed, kept 30 days.
          */
         get: operations["listSnapshots"];
         put?: never;
@@ -999,7 +999,7 @@ export interface paths {
         };
         /**
          * One snapshot, as Markdown, to preview
-         * @description Owner or Admin (FR-2.5.7).
+         * @description Owner or Admin.
          */
         get: operations["getSnapshot"];
         put?: never;
@@ -1021,7 +1021,7 @@ export interface paths {
         put?: never;
         /**
          * Restore a snapshot
-         * @description Owner or Admin. Saves "Before restore" first, as a version restore does (FR-2.5.7).
+         * @description Owner or Admin. Saves "Before restore" first, as a version restore does.
          */
         post: operations["restoreSnapshot"];
         delete?: never;
@@ -1039,7 +1039,7 @@ export interface paths {
         };
         /**
          * The project's doc templates
-         * @description Guest. One per doc type and per cycle sub-doc kind (FR-2.2.7): the project's edited copy, or else the built-in.
+         * @description Guest. One per doc type and per cycle sub-doc kind: the project's edited copy, or else the built-in.
          */
         get: operations["listTemplates"];
         put?: never;
@@ -1060,13 +1060,13 @@ export interface paths {
         get?: never;
         /**
          * Edit a template
-         * @description Owner or Admin. Applies to docs created from now on (FR-2.2.7).
+         * @description Owner or Admin. Applies to docs created from now on.
          */
         put: operations["saveTemplate"];
         post?: never;
         /**
          * Reset a template to built-in
-         * @description Owner or Admin. The project's copy is deleted (FR-2.2.8).
+         * @description Owner or Admin. The project's copy is deleted.
          */
         delete: operations["resetTemplate"];
         options?: never;
@@ -1083,13 +1083,13 @@ export interface paths {
         };
         /**
          * A doc's comment threads
-         * @description Guest. Open and detached threads first, then resolved (FR-2.4.9). A thread whose anchored text was deleted is `detached` (FR-2.4.8).
+         * @description Guest. Open and detached threads first, then resolved. A thread whose anchored text was deleted is `detached`.
          */
         get: operations["listThreads"];
         put?: never;
         /**
          * Comment on selected text, or on the whole doc
-         * @description Guest. `anchor` names a block and Yjs relative positions for the start and end of the text; leave it out to comment on the whole doc (FR-2.4.6). Mentions in the body notify those members (FR-2.4.7).
+         * @description Guest. `anchor` names a block and Yjs relative positions for the start and end of the text; leave it out to comment on the whole doc. Mentions in the body notify those members.
          */
         post: operations["createThread"];
         delete?: never;
@@ -1129,7 +1129,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve a thread
-         * @description Guest. It leaves the margin and is listed under Resolved (FR-2.4.9).
+         * @description Guest. It leaves the margin and is listed under Resolved.
          */
         post: operations["resolveThread"];
         delete?: never;
@@ -1167,13 +1167,13 @@ export interface paths {
         };
         /**
          * Stories in rank order
-         * @description Guest. The backlog (`sprint=none`), one sprint's stories, or every story, in rank order (FR-3.3.1, FR-3.7.5). Filters narrow the list and never change the rank (FR-3.3.3). Paged with `cursor`.
+         * @description Guest. The backlog (`sprint=none`), one sprint's stories, or every story, in rank order. Filters narrow the list and never change the rank. Paged with `cursor`.
          */
         get: operations["listStories"];
         put?: never;
         /**
          * Create a story
-         * @description Member. The story starts in Idea with the next number (FR-3.1.1), at the bottom of the backlog or sprint unless `after` names a story to sit under, or `top` (FR-3.3.7). An unknown field is refused (FR-3.1.2).
+         * @description Member. The story starts in Idea with the next number, at the bottom of the backlog or sprint unless `after` names a story to sit under, or `top`. An unknown field is refused.
          */
         post: operations["createStory"];
         delete?: never;
@@ -1191,7 +1191,7 @@ export interface paths {
         };
         /**
          * The backlog as CSV
-         * @description Guest (FR-3.8.8). Columns title, description, status, assignee (handle), priority, labels, due_date, tactic and vikunja_id, in backlog order: the same columns a CSV import reads, so the file imports back.
+         * @description Guest. Columns title, description, status, assignee (handle), priority, labels, due_date, tactic and vikunja_id, in backlog order: the same columns a CSV import reads, so the file imports back.
          */
         get: operations["exportStories"];
         put?: never;
@@ -1251,21 +1251,21 @@ export interface paths {
         };
         /**
          * One story with its sub-tasks, links and description
-         * @description Guest. A story in Trash answers with `state: deleted`; an erased one is 404 (FR-3.1.11).
+         * @description Guest. A story in Trash answers with `state: deleted`; an erased one is 404.
          */
         get: operations["getStory"];
         put?: never;
         post?: never;
         /**
          * Move a story to Trash
-         * @description Owner or Admin. It can be restored for 7 days, then it is erased; its number is never reused (FR-3.1.10).
+         * @description Owner or Admin. It can be restored for 7 days, then it is erased; its number is never reused.
          */
         delete: operations["deleteStory"];
         options?: never;
         head?: never;
         /**
          * Change a story's fields
-         * @description Member. A JSON Merge Patch of `title`, `assigneeId`, `priority`, `labels` (IDs), `dueDate` and `tacticId`; null clears a field. Any other field is refused with 422 `validation.unknown_field` (FR-3.1.2). Status, sprint and rank have their own operations. Send If-Match with the story's version to refuse a stale change with 409 (FR-3.4.15).
+         * @description Member. A JSON Merge Patch of `title`, `assigneeId`, `priority`, `labels` (IDs), `dueDate` and `tacticId`; null clears a field. Any other field is refused with 422 `validation.unknown_field`. Status, sprint and rank have their own operations. Send If-Match with the story's version to refuse a stale change with 409.
          */
         patch: operations["updateStory"];
         trace?: never;
@@ -1281,7 +1281,7 @@ export interface paths {
         put?: never;
         /**
          * Bring a story back from Trash
-         * @description Owner or Admin, within 7 days of deletion; it returns with every field (FR-3.1.10).
+         * @description Owner or Admin, within 7 days of deletion; it returns with every field.
          */
         post: operations["restoreStory"];
         delete?: never;
@@ -1299,12 +1299,12 @@ export interface paths {
         };
         /**
          * Read a story's description as Markdown
-         * @description Guest. The description as Markdown, with an ETag for the next write (FR-3.7.4).
+         * @description Guest. The description as Markdown, with an ETag for the next write.
          */
         get: operations["getStoryDescription"];
         /**
          * Write a story's description as Markdown
-         * @description Member. Merged into the live description as a doc's content is (FR-3.7.4, FR-2.8.3): what people typed since the read the `If-Match` ETag names stays. 428 `etag.required` without `If-Match`; 412 `etag.expired` when the ETag is unknown or older than 24 hours; 409 `sprint.closed` in a closed sprint.
+         * @description Member. Merged into the live description as a doc's content is: what people typed since the read the `If-Match` ETag names stays. 428 `etag.required` without `If-Match`; 412 `etag.expired` when the ETag is unknown or older than 24 hours; 409 `sprint.closed` in a closed sprint.
          */
         put: operations["writeStoryDescription"];
         post?: never;
@@ -1323,7 +1323,7 @@ export interface paths {
         };
         /**
          * A story's history
-         * @description Guest. Every field change, move, gate request and decision, newest first; it cannot be changed (FR-3.6.5).
+         * @description Guest. Every field change, move, gate request and decision, newest first; it cannot be changed.
          */
         get: operations["listStoryActivity"];
         put?: never;
@@ -1345,7 +1345,7 @@ export interface paths {
         put?: never;
         /**
          * Add a sub-task
-         * @description Member. At the end of the list (FR-3.1.3).
+         * @description Member. At the end of the list.
          */
         post: operations["createSubtask"];
         delete?: never;
@@ -1373,7 +1373,7 @@ export interface paths {
         head?: never;
         /**
          * Change a sub-task
-         * @description Member. A JSON Merge Patch of `title`, `assigneeId` (null clears), `done`, and `after`: a sub-task ID to sit under, or `top` (FR-3.1.3).
+         * @description Member. A JSON Merge Patch of `title`, `assigneeId` (null clears), `done`, and `after`: a sub-task ID to sit under, or `top`.
          */
         patch: operations["updateSubtask"];
         trace?: never;
@@ -1389,7 +1389,7 @@ export interface paths {
         put?: never;
         /**
          * Link two stories
-         * @description Member. `blocks`, `blocked_by` or `relates` another story of this project, named by number or ID such as ALPHA-13. Each link shows on both stories (FR-3.1.6). A link to a story in Trash or erased shows it as deleted (FR-3.1.11).
+         * @description Member. `blocks`, `blocked_by` or `relates` another story of this project, named by number or ID such as ALPHA-13. Each link shows on both stories. A link to a story in Trash or erased shows it as deleted.
          */
         post: operations["createStoryLink"];
         delete?: never;
@@ -1427,13 +1427,13 @@ export interface paths {
         };
         /**
          * The project's labels
-         * @description Guest. By name (FR-3.1.5).
+         * @description Guest. By name.
          */
         get: operations["listLabels"];
         put?: never;
         /**
          * Create a label
-         * @description Owner or Admin (FR-3.1.5). Names are unique in the project, case ignored.
+         * @description Owner or Admin. Names are unique in the project, case ignored.
          */
         post: operations["createLabel"];
         delete?: never;
@@ -1454,14 +1454,14 @@ export interface paths {
         post?: never;
         /**
          * Delete a label
-         * @description Owner or Admin. It comes off every story (FR-3.1.5).
+         * @description Owner or Admin. It comes off every story.
          */
         delete: operations["deleteLabel"];
         options?: never;
         head?: never;
         /**
          * Rename or recolour a label
-         * @description Owner or Admin (FR-3.1.5).
+         * @description Owner or Admin.
          */
         patch: operations["updateLabel"];
         trace?: never;
@@ -1475,7 +1475,7 @@ export interface paths {
         };
         /**
          * The seven statuses and their gates
-         * @description Guest. The same fixed list in every project; there is no way to add one (FR-3.2.1).
+         * @description Guest. The same fixed list in every project; there is no way to add one.
          */
         get: operations["listStatuses"];
         put?: never;
@@ -1497,7 +1497,7 @@ export interface paths {
         put?: never;
         /**
          * Move a story to another status
-         * @description Member. Forward one step at a time (422 `status.one_step`, "Move one step at a time", FR-3.2.2). The gate's owner moves at once, logged self-approved (200, FR-3.2.6); while the gate has no owner, so do Owners and Admins (FR-3.2.8). Anyone else's forward move waits for the owner: 202 with the pending approval, and the story keeps its status (FR-3.2.4, FR-3.7.2); a second while one waits is 409 `approval.pending` (FR-3.2.13). Back to any earlier status needs a `comment` (422 `move.comment_required`) and cancels a waiting approval (FR-3.2.7, FR-3.2.14). Send If-Match with the story's version: the first of two moves wins and the other gets 409 `version.conflict` with the story as it is now (FR-3.4.15).
+         * @description Member. Forward one step at a time (422 `status.one_step`, "Move one step at a time"). The gate's owner moves at once, logged self-approved; while the gate has no owner, so do Owners and Admins. Anyone else's forward move waits for the owner: 202 with the pending approval, and the story keeps its status; a second while one waits is 409 `approval.pending`. Back to any earlier status needs a `comment` (422 `move.comment_required`) and cancels a waiting approval. Send If-Match with the story's version: the first of two moves wins and the other gets 409 `version.conflict` with the story as it is now.
          */
         post: operations["moveStory"];
         delete?: never;
@@ -1515,13 +1515,13 @@ export interface paths {
         };
         /**
          * Comment threads on a story
-         * @description Guest. Oldest first (FR-3.6.4).
+         * @description Guest. Oldest first.
          */
         get: operations["listStoryThreads"];
         put?: never;
         /**
          * Comment on a story
-         * @description Guest: anyone with comment rights (FR-3.6.4). `@handle` or `@[name](user:id)` mentions notify in the app only (FR-3.6.6).
+         * @description Guest: anyone with comment rights. `@handle` or `@[name](user:id)` mentions notify in the app only.
          */
         post: operations["createStoryThread"];
         delete?: never;
@@ -1541,7 +1541,7 @@ export interface paths {
         put?: never;
         /**
          * Reply in a story's thread
-         * @description Guest. The thread's other people are told (FR-3.6.4).
+         * @description Guest. The thread's other people are told.
          */
         post: operations["replyToStoryThread"];
         delete?: never;
@@ -1562,14 +1562,14 @@ export interface paths {
         post?: never;
         /**
          * Delete a comment
-         * @description Its author, or an Owner or Admin for anyone's (FR-3.6.9).
+         * @description Its author, or an Owner or Admin for anyone's.
          */
         delete: operations["deleteStoryComment"];
         options?: never;
         head?: never;
         /**
          * Edit my comment
-         * @description Its author only, Owners and Admins included (FR-3.6.4, FR-3.6.9).
+         * @description Its author only, Owners and Admins included.
          */
         patch: operations["editStoryComment"];
         trace?: never;
@@ -1585,7 +1585,7 @@ export interface paths {
         put?: never;
         /**
          * Re-rank a story in its own list
-         * @description Member. Exactly one of `before` (a story to sit right above), `after` (right under), or `to: top | bottom` (FR-3.3.2, FR-3.4.9). The story stays in its backlog or sprint; a story named in another list is 422 `story.rank`. A rank made under a filter places the story in the full order beside the story named (FR-3.3.3). Guests are refused (AC-3.3.3). If-Match with the story's version, as for moves (FR-3.4.15).
+         * @description Member. Exactly one of `before` (a story to sit right above), `after` (right under), or `to: top | bottom`. The story stays in its backlog or sprint; a story named in another list is 422 `story.rank`. A rank made under a filter places the story in the full order beside the story named. Guests are refused. If-Match with the story's version, as for moves.
          */
         post: operations["rankStory"];
         delete?: never;
@@ -1605,7 +1605,7 @@ export interface paths {
         put?: never;
         /**
          * Put a story in a sprint, or back in the backlog
-         * @description Member. `sprintId` names a sprint that is not closed (409 `sprint.closed`); null sends the story back to the backlog (FR-3.3.4). It goes to the bottom of its new list unless `after` names a story there, or `top`. Its status and any pending approval stay with it (FR-3.4.14).
+         * @description Member. `sprintId` names a sprint that is not closed (409 `sprint.closed`); null sends the story back to the backlog. It goes to the bottom of its new list unless `after` names a story there, or `top`. Its status and any pending approval stay with it.
          */
         post: operations["planStory"];
         delete?: never;
@@ -1623,13 +1623,13 @@ export interface paths {
         };
         /**
          * Sprints, for the calendar and Move to sprint
-         * @description Guest. Every sprint of a cycle doc that is not deleted, ordered by start date then cycle number (FR-3.4.5). Name, dates, goal and plan are the cycle doc's (FR-2.6.3).
+         * @description Guest. Every sprint of a cycle doc that is not deleted, ordered by start date then cycle number. Name, dates, goal and plan are the cycle doc's.
          */
         get: operations["listSprints"];
         put?: never;
         /**
          * New sprint, made with its cycle doc
-         * @description Member (FR-2.6.1, FR-2.6.2). Makes the plan's next cycle doc, titled "Cycle N: YYMMDD-slug", with its sub-docs, and its Planned sprint, in one transaction. A sprint is never made without a cycle doc: without a plan this is refused. The name is the YYMMDD-slug; without one it is the start date (or today) followed by "-sprint".
+         * @description Member. Makes the plan's next cycle doc, titled "Cycle N: YYMMDD-slug", with its sub-docs, and its Planned sprint, in one transaction. A sprint is never made without a cycle doc: without a plan this is refused. The name is the YYMMDD-slug; without one it is the start date (or today) followed by "-sprint".
          */
         post: operations["createSprint"];
         delete?: never;
@@ -1647,7 +1647,7 @@ export interface paths {
         };
         /**
          * A sprint's header
-         * @description Guest. Name, dates, goal and plan are the cycle doc's and read-only here (FR-3.4.1); days left, done of total and a link to the cycle doc (FR-3.4.6). `closeDefault` is where Close sends open stories unless told otherwise: the plan's next Planned sprint, else the backlog (FR-3.4.11).
+         * @description Guest. Name, dates, goal and plan are the cycle doc's and read-only here; days left, done of total and a link to the cycle doc. `closeDefault` is where Close sends open stories unless told otherwise: the plan's next Planned sprint, else the backlog.
          */
         get: operations["getSprint"];
         put?: never;
@@ -1669,7 +1669,7 @@ export interface paths {
         put?: never;
         /**
          * Start a Planned sprint
-         * @description Owner or Admin (FR-3.4.2). The cycle doc must be Ratified (422 `sprint.not_ratified`); only a Planned sprint starts (409 `sprint.state`). Any number may be Active at once (FR-3.4.3).
+         * @description Owner or Admin. The cycle doc must be Ratified (422 `sprint.not_ratified`); only a Planned sprint starts (409 `sprint.state`). Any number may be Active at once.
          */
         post: operations["startSprint"];
         delete?: never;
@@ -1689,7 +1689,7 @@ export interface paths {
         put?: never;
         /**
          * Close an Active sprint, placing its open stories
-         * @description Owner or Admin (FR-3.4.2). Each story not Done goes where `placements` says: a sprint that is not closed, or null for the backlog; a story left out goes to `closeDefault` (FR-3.4.11). Pending approvals travel with their stories (FR-3.4.14). The sprint is read-only afterwards (FR-3.4.12).
+         * @description Owner or Admin. Each story not Done goes where `placements` says: a sprint that is not closed, or null for the backlog; a story left out goes to `closeDefault`. Pending approvals travel with their stories. The sprint is read-only afterwards.
          */
         post: operations["closeSprint"];
         delete?: never;
@@ -1707,7 +1707,7 @@ export interface paths {
         };
         /**
          * Open stories per day, and the sprint's summary
-         * @description Guest. One point per day from the start date to today (or the end date), counted at the end of each day in the project's time zone, which it follows when it changes (FR-3.5.1, FR-3.5.8). Stories that join after the start show as `added` (FR-3.5.2). A closed sprint answers with its burndown as it stood at close (FR-3.5.5). The summary has done, carried over, returned, and the average days from Ready to Done (FR-3.5.7).
+         * @description Guest. One point per day from the start date to today (or the end date), counted at the end of each day in the project's time zone, which it follows when it changes. Stories that join after the start show as `added`. A closed sprint answers with its burndown as it stood at close. The summary has done, carried over, returned, and the average days from Ready to Done.
          */
         get: operations["getBurndown"];
         put?: never;
@@ -1727,7 +1727,7 @@ export interface paths {
         };
         /**
          * The cycle's Kickoff, Daily NN and Review docs
-         * @description Guest. In tree order, with type, date, author and link (FR-3.5.4, FR-2.6.6).
+         * @description Guest. In tree order, with type, date, author and link.
          */
         get: operations["listSprintReports"];
         put?: never;
@@ -1747,7 +1747,7 @@ export interface paths {
         };
         /**
          * Stories done in the plan's last 6 closed sprints
-         * @description Guest. In date order, with the average to one decimal (FR-3.5.3).
+         * @description Guest. In date order, with the average to one decimal.
          */
         get: operations["getVelocity"];
         put?: never;
@@ -1767,7 +1767,7 @@ export interface paths {
         };
         /**
          * My board settings in this project
-         * @description Guest. Swimlanes by assignee, kept per user (FR-3.4.8).
+         * @description Guest. Swimlanes by assignee, kept per user.
          */
         get: operations["getBoardPrefs"];
         /**
@@ -1791,7 +1791,7 @@ export interface paths {
         };
         /**
          * Saved filters
-         * @description Guest. Shared by every member, by name (FR-3.3.5).
+         * @description Guest. Shared by every member, by name.
          */
         get: operations["listFilters"];
         put?: never;
@@ -1818,7 +1818,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a filter
-         * @description Member. Task list blocks that used it say the filter is gone (FR-2.3.8).
+         * @description Member. Task list blocks that used it say the filter is gone.
          */
         delete: operations["deleteFilter"];
         options?: never;
@@ -1839,7 +1839,7 @@ export interface paths {
         };
         /**
          * Gate approvals; the Waiting list
-         * @description Guest. `state=pending` (the default) is the Waiting list: gate, story, move, who asked, the owner and when it was asked (FR-3.2.9, FR-3.7.3). A blocked story's approval names its blockers (FR-3.2.15).
+         * @description Guest. `state=pending` (the default) is the Waiting list: gate, story, move, who asked, the owner and when it was asked. A blocked story's approval names its blockers.
          */
         get: operations["listApprovals"];
         put?: never;
@@ -1861,7 +1861,7 @@ export interface paths {
         put?: never;
         /**
          * Approve a waiting move
-         * @description The gate's owner; while the gate has no owner, an Owner or Admin (FR-3.2.5, FR-3.2.8). The story moves.
+         * @description The gate's owner; while the gate has no owner, an Owner or Admin. The story moves.
          */
         post: operations["approveApproval"];
         delete?: never;
@@ -1881,7 +1881,7 @@ export interface paths {
         put?: never;
         /**
          * Reject a waiting move
-         * @description The gate's owner; while the gate has no owner, an Owner or Admin. The story stays; the note is posted as the rejecter's comment on it (FR-3.2.5).
+         * @description The gate's owner; while the gate has no owner, an Owner or Admin. The story stays; the note is posted as the rejecter's comment on it.
          */
         post: operations["rejectApproval"];
         delete?: never;
@@ -1901,7 +1901,7 @@ export interface paths {
         put?: never;
         /**
          * Upload a file to import, and get its preview
-         * @description Markdown (FR-2.9): Member; one .md file, a .zip of folders and .md files, or pasted text, under a parent doc or the root of an area. CSV (FR-3.8): Owner or Admin; a Vikunja export of stories. Nothing is written but the preview, which lists what would be made and every refusal (FR-2.9.5, FR-3.8.3).
+         * @description Markdown: Member; one .md file, a .zip of folders and .md files, or pasted text, under a parent doc or the root of an area. CSV: Owner or Admin; a Vikunja export of stories. Nothing is written but the preview, which lists what would be made and every refusal.
          */
         post: operations["startImport"];
         delete?: never;
@@ -1926,7 +1926,7 @@ export interface paths {
         post?: never;
         /**
          * Cancel a preview
-         * @description Nothing is written; the import is marked cancelled (FR-2.9.5).
+         * @description Nothing is written; the import is marked cancelled.
          */
         delete: operations["cancelImport"];
         options?: never;
@@ -1944,7 +1944,7 @@ export interface paths {
         get?: never;
         /**
          * Map a CSV's columns to story fields, and see the preview again
-         * @description Owner or Admin (FR-3.8.2). Keys are story fields; values are column names.
+         * @description Owner or Admin. Keys are story fields; values are column names.
          */
         put: operations["mapImport"];
         post?: never;
@@ -1965,7 +1965,7 @@ export interface paths {
         put?: never;
         /**
          * Write the import
-         * @description All or nothing (FR-2.9.6, FR-3.8.4): any refusal, or a failing row that is not skipped, writes nothing and is named in a 422 import.refused. CSV rows can be skipped by number.
+         * @description All or nothing: any refusal, or a failing row that is not skipped, writes nothing and is named in a 422 import.refused. CSV rows can be skipped by number.
          */
         post: operations["commitImport"];
         delete?: never;
@@ -1983,7 +1983,7 @@ export interface paths {
         };
         /**
          * Search the project's docs and stories
-         * @description Guest. Full text over titles and bodies, ranked title-first, with highlighted snippets (FR-2.7.1). Vietnamese matches with or without marks. Hits are checked again against the database, so archived or deleted docs never show unless asked for (FR-2.7.2). A story ID with an old key finds the story while the key is in its 90 days (FR-3.1.12). Writes are searchable within 10 seconds (FR-2.7.3).
+         * @description Guest. Full text over titles and bodies, ranked title-first, with highlighted snippets. Vietnamese matches with or without marks. Hits are checked again against the database, so archived or deleted docs never show unless asked for. A story ID with an old key finds the story while the key is in its 90 days. Writes are searchable within 10 seconds.
          */
         get: operations["search"];
         put?: never;
@@ -2003,13 +2003,13 @@ export interface paths {
         };
         /**
          * The files attached to a doc or story
-         * @description Guest. Newest first; detached files are not listed (FR-2.7.5, FR-3.1.9).
+         * @description Guest. Newest first; detached files are not listed.
          */
         get: operations["listFiles"];
         put?: never;
         /**
          * Start an upload to a doc or story
-         * @description Member. Records a pending file and returns a URL, valid 15 minutes, where the browser PUTs the bytes straight to private object storage with the given headers; the app never sees them and sets no size limit (card #221, FR-2.7.5, FR-3.1.9). Then POST /files/{file}/complete. A slot never completed is dropped with its object.
+         * @description Member. Records a pending file and returns a URL, valid 15 minutes, where the browser PUTs the bytes straight to private object storage with the given headers; the app never sees them and sets no size limit. Then POST /files/{file}/complete. A slot never completed is dropped with its object.
          */
         post: operations["createUploadSlot"];
         delete?: never;
@@ -2027,14 +2027,14 @@ export interface paths {
         };
         /**
          * Where to read the file
-         * @description Guest. After the access check, a 302 to a storage URL valid 5 minutes; 404 for anyone who may not read the project, so storage is never linked to (FR-2.7.6). Images and PDFs are shown inline, other files download.
+         * @description Guest. After the access check, a 302 to a storage URL valid 5 minutes; 404 for anyone who may not read the project, so storage is never linked to. Images and PDFs are shown inline, other files download.
          */
         get: operations["downloadFile"];
         put?: never;
         post?: never;
         /**
          * Detach a file
-         * @description Member. The Orphan files job erases it 30 days later (FR-2.7.10).
+         * @description Member. The Orphan files job erases it 30 days later.
          */
         delete: operations["detachFile"];
         options?: never;
@@ -2137,7 +2137,7 @@ export interface components {
             labels?: string[];
             newLabels?: string[];
             error?: string;
-            /** @description A live story already has this title (FR-3.8.9) */
+            /** @description A live story already has this title */
             duplicate: boolean;
         };
         ImportMapping: {
@@ -2234,7 +2234,7 @@ export interface components {
         };
         StoryMove: {
             toStatus: components["schemas"]["StoryStatus"];
-            /** @description Why; required to move back (FR-3.2.7) */
+            /** @description Why; required to move back */
             comment?: string;
         };
         Approval: {
@@ -2256,7 +2256,7 @@ export interface components {
             decidedAt?: string;
             note?: string;
             blocked?: boolean;
-            /** @description Stories not yet Done that block this one (FR-3.2.15) */
+            /** @description Stories not yet Done that block this one */
             blockedBy?: components["schemas"]["StoryBrief"][];
             /** @description The caller may approve or reject it */
             canDecide?: boolean;
@@ -2310,7 +2310,7 @@ export interface components {
             goal?: string;
             /** @description The cycle doc is Ratified, so the sprint may start */
             ratified?: boolean;
-            /** @description The cycle doc was ratified, then edited back to Draft; the sprint goes on (FR-2.6.10) */
+            /** @description The cycle doc was ratified, then edited back to Draft; the sprint goes on */
             changedSinceRatified?: boolean;
             /** @description Days from today (project time) to the end date; absent once closed or without an end date */
             daysLeft?: number;
@@ -2408,7 +2408,7 @@ export interface components {
         SprintList: {
             items: components["schemas"]["Sprint"][];
         };
-        /** @description The same filters as the story list (FR-3.3.3); label, assignee and tactic take IDs, names or `none` */
+        /** @description The same filters as the story list; label, assignee and tactic take IDs, names or `none` */
         SavedFilterQuery: {
             status?: components["schemas"]["StoryStatus"][];
             priority?: components["schemas"]["StoryPriority"][];
@@ -2440,7 +2440,7 @@ export interface components {
             approval?: components["schemas"]["Approval"];
         };
         /**
-         * @description The seven fixed statuses, in order (FR-3.2.1)
+         * @description The seven fixed statuses, in order
          * @enum {string}
          */
         StoryStatus: "idea" | "refining" | "ready" | "specifying" | "implementing" | "review" | "done";
@@ -2460,7 +2460,7 @@ export interface components {
             name?: string;
             color?: string;
         };
-        /** @description A wiki doc a story links to, with its state, so an archived or deleted one is marked (FR-3.1.8) */
+        /** @description A wiki doc a story links to, with its state, so an archived or deleted one is marked */
         DocLinkRef: {
             /** Format: uuid */
             id: string;
@@ -2469,7 +2469,7 @@ export interface components {
             /** @enum {string} */
             state: "active" | "archived" | "deleted";
         };
-        /** @description Another story as a link shows it; `title` is absent once it is erased (FR-3.1.11) */
+        /** @description Another story as a link shows it; `title` is absent once it is erased */
         StoryBrief: {
             /** Format: uuid */
             id: string;
@@ -2485,7 +2485,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /**
-             * @description Read from this story's side; "blocked_by" is the other side of "blocks" (FR-3.1.6)
+             * @description Read from this story's side; "blocked_by" is the other side of "blocks"
              * @enum {string}
              */
             kind: "blocks" | "blocked_by" | "relates";
@@ -2517,7 +2517,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             number: number;
-            /** @description `<KEY>-<n>` with the current key (FR-3.1); old keys still resolve (FR-3.1.12) */
+            /** @description `<KEY>-<n>` with the current key; old keys still resolve */
             ref: string;
             title: string;
             status: components["schemas"]["StoryStatus"];
@@ -2532,7 +2532,7 @@ export interface components {
             priority: components["schemas"]["StoryPriority"];
             /** Format: date */
             dueDate?: string;
-            /** @description Past its due date and not Done (FR-3.1.2) */
+            /** @description Past its due date and not Done */
             overdue?: boolean;
             tactic?: components["schemas"]["DocLinkRef"];
             labels: components["schemas"]["Label"][];
@@ -2551,17 +2551,17 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
             subtasksDone: number;
-            /** @description "done of total" on cards and rows (FR-3.1.4) */
+            /** @description "done of total" on cards and rows */
             subtasksTotal: number;
-            /** @description A story that blocks this one is not Done (FR-3.1.7) */
+            /** @description A story that blocks this one is not Done */
             blocked: boolean;
             /** @description In order; on a single story only */
             subtasks?: components["schemas"]["Subtask"][];
             /** @description On a single story only */
             links?: components["schemas"]["StoryLink"][];
-            /** @description On a single story only; docs whose body mentions it (FR-2.6.7, FR-3.6.1) */
+            /** @description On a single story only; docs whose body mentions it */
             mentionedIn?: components["schemas"]["DocLinkRef"][];
-            /** @description The description as Markdown; on a single story only (FR-3.7.4) */
+            /** @description The description as Markdown; on a single story only */
             description?: string;
             waiting?: components["schemas"]["Approval"];
             canEdit: boolean;
@@ -2591,7 +2591,7 @@ export interface components {
             /** Format: uuid */
             tacticId?: string;
         };
-        /** @description JSON Merge Patch: `title`, `assigneeId`, `priority`, `labels` (label IDs), `dueDate` and `tacticId`; null clears. Any other field is refused (FR-3.1.2). */
+        /** @description JSON Merge Patch: `title`, `assigneeId`, `priority`, `labels` (label IDs), `dueDate` and `tacticId`; null clears. Any other field is refused. */
         StoryPatch: {
             [key: string]: unknown;
         };
@@ -2625,7 +2625,7 @@ export interface components {
             items: components["schemas"]["StoryActivity"][];
             nextCursor?: string;
         };
-        /** @description RFC 9457 problem details with a stable code clients switch on (TD-3 Auth and errors). */
+        /** @description RFC 9457 problem details with a stable code clients switch on. */
         Problem: {
             /** @description <base>/errors/<code> */
             type: string;
@@ -2656,7 +2656,7 @@ export interface components {
             email?: string;
             avatarUrl?: string;
             siteAdmin: boolean;
-            /** @description True for the break-glass admin from .env (FR-1.3) */
+            /** @description True for the break-glass admin from .env */
             bootstrap: boolean;
             /** @description Send as X-CSRF-Token on cookie calls that change data */
             csrfToken: string;
@@ -2674,7 +2674,7 @@ export interface components {
             handle: string;
             displayName: string;
             avatarUrl?: string;
-            /** @description The account is disabled; its content stays under its name (FR-1.2.6) */
+            /** @description The account is disabled; its content stays under its name */
             deactivated: boolean;
         };
         MeUpdate: {
@@ -2692,7 +2692,7 @@ export interface components {
             name: string;
             state: components["schemas"]["ProjectState"];
             role?: components["schemas"]["Role"];
-            /** @description True when a site admin who is not a member is looking, read-only (FR-1.4.7) */
+            /** @description True when a site admin who is not a member is looking, read-only */
             siteAdminView?: boolean;
             lastTab?: string;
             timeZone: string;
@@ -2729,7 +2729,7 @@ export interface components {
             timeZone?: string;
         };
         ProjectDelete: {
-            /** @description The project key, typed to confirm (FR-1.6.3) */
+            /** @description The project key, typed to confirm */
             confirmKey: string;
         };
         Member: {
@@ -2789,7 +2789,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            /** @description The visible start, e.g. rox_ab12cd34 (FR-1.7.4) */
+            /** @description The visible start, e.g. rox_ab12cd34 */
             prefix: string;
             /** @enum {string} */
             access: "read" | "read_write";
@@ -2800,12 +2800,12 @@ export interface components {
             createdAt: string;
             /**
              * Format: date-time
-             * @description Absent for a token with no expiry, which the list flags (FR-1.7.5)
+             * @description Absent for a token with no expiry, which the list flags
              */
             expiresAt?: string;
             /** Format: date-time */
             lastUsedAt?: string;
-            /** @description Expires within 7 days by the server's clock; Profile names it in a warning (FR-1.7.10) */
+            /** @description Expires within 7 days by the server's clock; Profile names it in a warning */
             expiresSoon?: boolean;
         };
         TokenList: {
@@ -2814,7 +2814,7 @@ export interface components {
         TokenCreate: {
             name: string;
             /**
-             * @description Leave out for no expiry; the app preselects 90 (FR-1.7.5)
+             * @description Leave out for no expiry; the app preselects 90
              * @enum {integer}
              */
             expiresInDays?: 30 | 90 | 365;
@@ -2859,7 +2859,7 @@ export interface components {
             /** @enum {string} */
             actorType: "user" | "token" | "bootstrap" | "system";
             actor?: components["schemas"]["UserBrief"];
-            /** @description The token's name when the action came through a token (FR-1.7.8) */
+            /** @description The token's name when the action came through a token */
             viaToken?: string;
             action: string;
             targetType?: string;
@@ -2924,7 +2924,7 @@ export interface components {
             title: string;
             slug: string;
             /**
-             * @description Chain docs only (FR-2.2.9)
+             * @description Chain docs only
              * @enum {string}
              */
             status?: "draft" | "ratified";
@@ -3002,7 +3002,7 @@ export interface components {
             snapshot: components["schemas"]["DocSnapshot"];
             markdown: string;
         };
-        /** @description A doc in Archive or Trash with what went with it, or a story in Trash (FR-3.1.10) */
+        /** @description A doc in Archive or Trash with what went with it, or a story in Trash */
         BinItem: {
             /** Format: uuid */
             id: string;
@@ -3054,17 +3054,17 @@ export interface components {
             /** @enum {string} */
             status?: "draft" | "ratified";
             /**
-             * @description `deleted` while the doc is in Trash: a link to it reads as deleted rather than breaking (FR-2.5.11); its content is not served.
+             * @description `deleted` while the doc is in Trash: a link to it reads as deleted rather than breaking; its content is not served.
              * @enum {string}
              */
             state: "active" | "archived" | "deleted";
             /** Format: int64 */
             version: number;
-            /** @description The ancestors, root first (FR-2.1.3) */
+            /** @description The ancestors, root first */
             path: components["schemas"]["DocCrumb"][];
             owner?: components["schemas"]["UserBrief"];
             lastEditor?: components["schemas"]["UserBrief"];
-            /** @description The token's name when the last change came through a token (FR-2.8.6) */
+            /** @description The token's name when the last change came through a token */
             lastEditVia?: string;
             /** Format: date-time */
             createdAt: string;
@@ -3076,7 +3076,7 @@ export interface components {
             draftedBy?: components["schemas"]["UserBrief"];
             /**
              * Format: date-time
-             * @description When an edit returned the ratified doc to Draft, and by whom (FR-2.2.11)
+             * @description When an edit returned the ratified doc to Draft, and by whom
              */
             draftedAt?: string;
             /** Format: date-time */
@@ -3084,9 +3084,9 @@ export interface components {
             /** Format: date-time */
             deletedAt?: string;
             canEdit: boolean;
-            /** @description The caller is an Owner or Admin, who open Snapshots (FR-2.5.7) */
+            /** @description The caller is an Owner or Admin, who open Snapshots */
             canManage?: boolean;
-            /** @description The caller owns the gate that ratifies this doc (FR-2.2.10) */
+            /** @description The caller owns the gate that ratifies this doc */
             canRatify?: boolean;
             cycle?: components["schemas"]["CycleFields"];
         };
@@ -3101,7 +3101,7 @@ export interface components {
             type?: components["schemas"]["DocType"];
             /** @description For a plan, an optional name after "Plan N"; for a cycle, the YYMMDD-slug after "Cycle N:" */
             title?: string;
-            /** @description The body; without it the doc starts from its type's template (FR-2.2.1) */
+            /** @description The body; without it the doc starts from its type's template */
             markdown?: string;
             cycle?: components["schemas"]["CycleFields"];
         };
@@ -3110,7 +3110,7 @@ export interface components {
             type?: components["schemas"]["DocType"];
             cycle?: components["schemas"]["CycleFields"];
         };
-        /** @description A cycle doc's dates and goal, which its sprint reads (FR-2.6.3). Cycles only. On update the object replaces all three; a missing field clears it. */
+        /** @description A cycle doc's dates and goal, which its sprint reads. Cycles only. On update the object replaces all three; a missing field clears it. */
         CycleFields: {
             /** Format: date */
             start?: string;
@@ -3231,7 +3231,7 @@ export interface components {
         SnapshotId: string;
         CommentId: string;
         ThreadId: string;
-        /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+        /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
         DocRef: string;
     };
     requestBodies: never;
@@ -4155,7 +4155,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4184,7 +4184,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4212,7 +4212,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4248,7 +4248,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4284,7 +4284,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4320,7 +4320,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4356,7 +4356,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4382,7 +4382,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4413,7 +4413,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4442,7 +4442,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4470,7 +4470,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4597,7 +4597,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4623,7 +4623,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4656,7 +4656,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 version: components["parameters"]["VersionId"];
             };
@@ -4683,7 +4683,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 version: components["parameters"]["VersionId"];
             };
@@ -4717,7 +4717,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4744,7 +4744,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4771,7 +4771,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 snapshot: components["parameters"]["SnapshotId"];
             };
@@ -4799,7 +4799,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 snapshot: components["parameters"]["SnapshotId"];
             };
@@ -4909,7 +4909,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4935,7 +4935,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
             };
             cookie?: never;
@@ -4967,7 +4967,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 thread: components["parameters"]["ThreadId"];
             };
@@ -5000,7 +5000,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 thread: components["parameters"]["ThreadId"];
             };
@@ -5028,7 +5028,7 @@ export interface operations {
             path: {
                 /** @description The project key; an old key resolves to the project with Deprecation and Link headers */
                 key: components["parameters"]["Key"];
-                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root (FR-2.8.5) */
+                /** @description A doc ID, a slug, or a URL-encoded path of titles from the root */
                 doc: components["parameters"]["DocRef"];
                 thread: components["parameters"]["ThreadId"];
             };

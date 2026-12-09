@@ -86,7 +86,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_prototype_keys() {
+    fn known_keys() {
         assert_eq!(between(None, None), "V");
         assert_eq!(between(Some("V"), None), "W");
         assert_eq!(between(Some("z"), None), "z1");

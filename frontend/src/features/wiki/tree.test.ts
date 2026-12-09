@@ -17,7 +17,7 @@ const nodes: DocNode[] = [
 ];
 
 describe('wiki tree', () => {
-  it('builds two roots with siblings in byte order (FR-2.1.1, FR-2.1.6)', () => {
+  it('builds two roots with siblings in byte order', () => {
     const f = buildForest(nodes);
     expect(f.chain.map((x) => x.id)).toEqual(['p']);
     // "Z" sorts before "b" as bytes, as the server's collate "C" does
@@ -25,7 +25,7 @@ describe('wiki tree', () => {
     expect(f.byId.get('c14')!.children.map((x) => x.id)).toEqual(['brief', 'scope']);
   });
 
-  it('filters by title and opens the ancestors of every match (FR-2.1.4)', () => {
+  it('filters by title and opens the ancestors of every match', () => {
     const f = buildForest(nodes);
     const r = filterForest(f, 'scope')!;
     expect([...r.show].sort()).toEqual(['c14', 'p', 's', 'scope']);

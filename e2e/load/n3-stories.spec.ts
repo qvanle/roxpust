@@ -17,7 +17,7 @@ const RUNS = 20;
 const LATER = new Set((process.env.ROX_LOAD_LATER ?? '').split(',').filter(Boolean));
 
 function psql(sql: string): string {
-  return execFileSync('docker-compose', ['-f', '../deploy/compose.yaml', '--env-file', '../deploy/compose.env', 'exec', '-T', 'postgres',
+  return execFileSync('docker-compose', ['-f', '../deploy/dev/compose.yaml', '--env-file', '../deploy/dev/compose.env', 'exec', '-T', 'postgres',
     'psql', '-v', 'ON_ERROR_STOP=1', '-q', '-At', '-U', 'roxpust', '-d', 'roxpust', '-c', sql], { stdio: 'pipe' }).toString().trim();
 }
 

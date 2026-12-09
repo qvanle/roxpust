@@ -6,7 +6,7 @@ export type Role = Schemas['Role'];
 export type Project = Schemas['Project'];
 export type ProjectSummary = Schemas['ProjectSummary'];
 
-/** Every project I am in, archived included; the switcher groups them (FR-1.4.8, FR-1.4.10). */
+/** Every project I am in, archived included; the switcher groups them. */
 export function useMyProjects() {
   return useQuery({
     queryKey: ['projects'],
@@ -32,7 +32,7 @@ export function useCreateProject() {
   });
 }
 
-/** Remembers the tab I was on, so <base>/<key> reopens it (FR-1.4.4) and the switcher orders by visit. */
+/** Remembers the tab I was on, so <base>/<key> reopens it and the switcher orders by visit. */
 export async function rememberVisit(key: string, lastTab: Schemas['ProjectPrefs']['lastTab']) {
   await api.PUT('/v1/me/prefs/{key}', { params: { path: { key } }, body: { lastTab } });
 }
@@ -43,13 +43,13 @@ export const canWrite = (role: Role | null | undefined) => canManage(role) || ro
 
 export const ROLE_LABEL: Record<Role, string> = { owner: 'Owner', admin: 'Admin', member: 'Member', guest: 'Guest' };
 
-/** A key suggestion from a name: lowercase letters, digits and hyphens, starting with a letter (FR-1.4.2). */
+/** A key suggestion from a name: lowercase letters, digits and hyphens, starting with a letter. */
 export function suggestKey(name: string): string {
   const k = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^[^a-z]+/, '').replace(/-+$/, '');
   return k.slice(0, 32).replace(/-+$/, '');
 }
 
-/** The rules the server checks, so the dialog can say which one is broken before sending (FR-1.4.2). */
+/** The rules the server checks, so the dialog can say which one is broken before sending. */
 export function keyProblem(key: string): string | null {
   if (key.length < 2 || key.length > 32) return 'A key is 2 to 32 characters';
   if (key !== key.toLowerCase()) return 'Use lowercase letters';

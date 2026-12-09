@@ -1,5 +1,5 @@
-//! A line-by-line port of roxpro's helper/src/markdown.ts. The parser is roxpro's own, not CommonMark, so no
-//! Markdown library can give the same output.
+//! A line-by-line port of helper/src/markdown.ts, which the browser runs. The parser is the app's own, not CommonMark,
+//! so no Markdown library can give the same output.
 use regex::Regex;
 use serde_json::{Map, Value, json};
 use std::sync::LazyLock;

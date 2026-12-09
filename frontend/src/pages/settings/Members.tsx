@@ -18,14 +18,14 @@ type Member = Schemas['Member'];
 type Invite = Schemas['Invite'];
 const ROLES: Role[] = ['owner', 'admin', 'member', 'guest'];
 
-/** Which roles I may hand out or take away: Owners all, Admins all but Owner (FR-1.5 role matrix). */
+/** Which roles I may hand out or take away: Owners all, Admins all but Owner. */
 function mayManage(mine: Role | null | undefined, theirs: Role): boolean {
   if (mine === 'owner') return true;
   if (mine === 'admin') return theirs !== 'owner';
   return false;
 }
 
-/** Settings → Members: everyone sees the list (FR-1.5.7); Owners and Admins change it (FR-1.5.1 to FR-1.5.4). */
+/** Settings → Members: everyone sees the list; Owners and Admins change it. */
 export function Members({ project }: { project: Project }) {
   const key = project.key;
   const me = useMe();
@@ -57,7 +57,7 @@ export function Members({ project }: { project: Project }) {
     mutationFn: (userId: string) => call(api.DELETE('/v1/projects/{key}/members/{userId}', { params: { path: { key, userId } } })),
     onSuccess: async (_, userId) => {
       if (userId === me.data?.id) {
-        // wait for the project list to refetch, or home opens the project just left from the cache (AC-1.5.4)
+        // wait for the project list to refetch, or home opens the project just left from the cache
         await qc.invalidateQueries({ queryKey: ['projects'] });
         toast(`You left ${project.name}`);
         navigate('/');

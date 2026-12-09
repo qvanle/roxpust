@@ -10,8 +10,8 @@ import { docKeys } from './api';
 import s from './Wiki.module.css';
 
 /**
- * Markdown import (FR-2.9): a .md file, a .zip of folders and .md files, or pasted text, under a parent or an area. A
- * preview lists every doc and refusal before anything is written; the user confirms or cancels (FR-2.9.5).
+ * Markdown import: a .md file, a .zip of folders and .md files, or pasted text, under a parent or an area. A
+ * preview lists every doc and refusal before anything is written; the user confirms or cancels.
  */
 export function ImportDialog({ projectKey, place, placeLabel, onClose }: {
   projectKey: string; place: { parentId?: string; root?: 'chain' | 'free' }; placeLabel: string; onClose: () => void;

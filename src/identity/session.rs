@@ -121,7 +121,7 @@ pub fn clear_cookie(config: &Config) -> (header::HeaderName, HeaderValue) {
 }
 
 pub fn csrf_token(session: Uuid) -> String {
-    URL_SAFE_NO_PAD.encode(Sha256::digest(format!("roxpro-csrf-v1:{session}")))
+    URL_SAFE_NO_PAD.encode(Sha256::digest(format!("roxpust-csrf-v1:{session}")))
 }
 
 /// Compared as digests, so the time taken says nothing about how much of the token was right.

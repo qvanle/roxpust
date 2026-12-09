@@ -1,4 +1,4 @@
-/* Task page (FR-3): a header of tabs over the backlog, sprints, calendar or Waiting list; the story drawer slides over it. */
+/* Task page: a header of tabs over the backlog, sprints, calendar or Waiting list; the story drawer slides over it. */
 .task { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .head { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s5) 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .tabs { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; }
@@ -31,7 +31,7 @@
 .waitingFor::before { content: ""; width: 7px; height: 7px; border: 1.5px solid currentColor; border-radius: 50%; }
 .overdue { color: var(--st-red-t); font-weight: 600; }
 
-/* Backlog (FR-3.3) */
+/* Backlog */
 .listHead { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; margin-bottom: var(--s3); }
 .listHead .title { margin: 0; }
 .listHead form { margin-left: auto; }
@@ -58,7 +58,7 @@
 .table td { white-space: nowrap; }
 .table td:nth-child(3) { white-space: normal; }
 
-/* Sprints (FR-3.4) */
+/* Sprints */
 .views { display: flex; gap: 4px; margin: var(--s3) 0; }
 .view, .viewOn { padding: 4px 12px; border-radius: var(--r-pill); font-size: 13px; text-decoration: none; color: var(--text-2); border: 1px solid var(--border); }
 .viewOn { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
@@ -82,7 +82,7 @@
 .cardTop { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
 .cardMeta { display: flex; flex-wrap: wrap; gap: 6px; color: var(--text-2); font-size: 12px; }
 
-/* Calendar (FR-3.4.5) */
+/* Calendar */
 .segmented { display: inline-flex; gap: 4px; }
 .calendar { position: relative; display: flex; flex-direction: column; gap: 8px; padding-top: 28px; border-top: 1px solid var(--border); }
 .calScale { position: absolute; inset: 0 0 auto 0; height: 24px; }
@@ -101,7 +101,7 @@
 .closeTable select { width: 170px; }
 .calBar span:last-child { overflow: hidden; text-overflow: ellipsis; }
 
-/* Reports (FR-3.5) */
+/* Reports */
 .report { display: flex; flex-direction: column; gap: var(--s5); max-width: 900px; }
 .reportBlock { display: flex; flex-direction: column; gap: var(--s2); }
 .h2 { font-size: 16px; font-weight: 600; margin: 0; }
@@ -123,7 +123,7 @@
 .tip { position: absolute; transform: translate(-50%, -130%); background: var(--ink); color: var(--canvas); font-size: 12px; padding: 4px 8px;
   border-radius: var(--r-control); white-space: nowrap; pointer-events: none; }
 
-/* CSV import (FR-3.8) */
+/* CSV import */
 .importMap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
 .importMap > p { grid-column: 1 / -1; }
 .importRows { max-height: 360px; overflow: auto; }

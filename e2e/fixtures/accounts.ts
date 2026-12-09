@@ -5,9 +5,9 @@ import { expect, type Page } from '@playwright/test';
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 type KcUser = { id: string; username: string; email: string; credentials: { value: string }[] };
-const realm = (file: string) => JSON.parse(readFileSync(here(`../../deploy/keycloak/${file}`), 'utf8')) as { users: KcUser[] };
+const realm = (file: string) => JSON.parse(readFileSync(here(`../../deploy/dev/keycloak/${file}`), 'utf8')) as { users: KcUser[] };
 
-/** Test-realm users; passwords live only in the realm fixture (deploy/keycloak). */
+/** Test-realm users; passwords live only in the realm fixture (deploy/dev/keycloak). */
 export function account(username: string, realmFile = 'realm-test.json') {
   const u = realm(realmFile).users.find((x) => x.username === username);
   if (!u) throw new Error(`no fixture user ${username}`);
@@ -38,7 +38,7 @@ export async function signInWith(page: Page, username: string, password: string,
   await page.waitForURL((u) => u.host === 'localhost:8080');
 }
 
-/** The bootstrap admin's form sign-in at <base>/admin/login (FR-1.3.2). */
+/** The bootstrap admin's form sign-in at <base>/admin/login. */
 export async function signInBootstrap(page: Page) {
   await page.goto(p('/admin/login'));
   await page.fill('input[name=username]', bootstrapAdmin.user);

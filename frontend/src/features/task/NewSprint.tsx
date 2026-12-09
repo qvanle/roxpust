@@ -12,7 +12,7 @@ import { CycleNameFields, cycleName } from '../wiki/CycleName';
 import { sprintKeys } from './api';
 
 /**
- * New sprint (FR-2.6.1, FR-2.6.2): a sprint is always made with its cycle doc, under a plan; the dialog makes both in
+ * New sprint: a sprint is always made with its cycle doc, under a plan; the dialog makes both in
  * one step and opens the new sprint.
  */
 export function NewSprintDialog({ projectKey, onClose }: { projectKey: string; onClose: () => void }) {

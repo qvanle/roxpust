@@ -8,8 +8,8 @@ import { NewProjectDialog } from './NewProjectDialog';
 import s from './Pages.module.css';
 
 /**
- * <base>/ opens the project I visited last (FR-1.4.9); otherwise my projects, or the empty state with
- * New project for someone in none (AC-1.4.10).
+ * <base>/ opens the project I visited last; otherwise my projects, or the empty state with
+ * New project for someone in none.
  */
 export function Home() {
   const me = useMe();

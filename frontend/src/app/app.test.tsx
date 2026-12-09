@@ -47,7 +47,7 @@ describe('app shell', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => vi.unstubAllGlobals());
 
-  it('shows the three tabs and marks Agent In development (AC-1.4.12)', async () => {
+  it('shows the three tabs and marks Agent In development', async () => {
     fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] }, 'GET /v1/projects/alpha': project('alpha'), 'PUT /v1/me/prefs/alpha': { status: 204, body: null } });
     renderAt('/alpha/agent');
     expect(await screen.findByRole('link', { name: 'Wiki' })).toHaveAttribute('href', '/alpha/wiki');
@@ -55,19 +55,19 @@ describe('app shell', () => {
     expect(await screen.findByText('@member1')).toBeInTheDocument();
   });
 
-  it('a project key alone opens the tab used last there (AC-1.4.4)', async () => {
+  it('a project key alone opens the tab used last there', async () => {
     fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] }, 'GET /v1/projects/alpha': project('alpha', { lastTab: 'task' }), 'PUT /v1/me/prefs/alpha': { status: 204, body: null } });
     renderAt('/alpha');
     expect(await screen.findByRole('navigation', { name: 'Task views' })).toBeInTheDocument();
   });
 
-  it('remembers the tab opened, for the next visit (FR-1.4.4)', async () => {
+  it('remembers the tab opened, for the next visit', async () => {
     const calls = fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] }, 'GET /v1/projects/alpha': project('alpha'), 'PUT /v1/me/prefs/alpha': { status: 204, body: null } });
     renderAt('/alpha/wiki');
     await waitFor(() => expect(calls.find((c) => c.method === 'PUT')?.body).toEqual({ lastTab: 'wiki' }));
   });
 
-  it('saves the tab only once /v1/me has given the CSRF token, however late (FR-1.4.4)', async () => {
+  it('saves the tab only once /v1/me has given the CSRF token, however late', async () => {
     const table: Record<string, unknown> = { 'GET /v1/me': { ...ME, csrfToken: 'late' }, 'GET /v1/projects/alpha': project('alpha'), 'GET /v1/projects': { items: [] } };
     const sent: (string | null)[] = [];
     vi.stubGlobal('fetch', vi.fn(async (req: Request) => {
@@ -84,7 +84,7 @@ describe('app shell', () => {
     await waitFor(() => expect(sent).toEqual(['late']));
   });
 
-  it('lists the project I am in first, even when the list was read before the visit was saved (AC-1.4.9)', async () => {
+  it('lists the project I am in first, even when the list was read before the visit was saved', async () => {
     const mine = (key: string, name: string) => ({ key, name, state: 'active', role: 'member' });
     fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [mine('beta', 'Beta'), mine('alpha', 'Alpha')] }, 'GET /v1/projects/alpha': project('alpha'), 'PUT /v1/me/prefs/alpha': { status: 204, body: null } });
     renderAt('/alpha/agent');
@@ -93,13 +93,13 @@ describe('app shell', () => {
     expect(options.map((o) => o.textContent)).toEqual(['Alphaalpha', 'Betabeta']);
   });
 
-  it('an old key moves to the current one (AC-1.4.5)', async () => {
+  it('an old key moves to the current one', async () => {
     fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] }, 'GET /v1/projects/old': project('alpha'), 'GET /v1/projects/alpha': project('alpha'), 'PUT /v1/me/prefs/alpha': { status: 204, body: null } });
     renderAt('/old/wiki/x');
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/alpha/wiki/x'));
   });
 
-  it('a stranger and an unknown key see the same page (AC-1.4.7)', async () => {
+  it('a stranger and an unknown key see the same page', async () => {
     fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] } });
     const { unmount } = renderAt('/alpha/wiki');
     expect(await screen.findByRole('heading', { name: 'Project not found' })).toBeInTheDocument();
@@ -110,13 +110,13 @@ describe('app shell', () => {
     expect(screen.getByRole('main').textContent).toBe(first);
   });
 
-  it('a site admin outside the project sees a banner (AC-1.4.8)', async () => {
+  it('a site admin outside the project sees a banner', async () => {
     fakeApi({ 'GET /v1/me': { ...ME, siteAdmin: true }, 'GET /v1/projects': { items: [] }, 'GET /v1/projects/alpha': project('alpha', { role: undefined, siteAdminView: true }) });
     renderAt('/alpha/wiki');
     expect(await screen.findByText(/viewing this project as a site admin/)).toBeInTheDocument();
   });
 
-  it('home opens the project visited last (AC-1.4.10)', async () => {
+  it('home opens the project visited last', async () => {
     fakeApi({
       'GET /v1/me': ME,
       'GET /v1/projects': { items: [{ key: 'alpha', name: 'Alpha', state: 'active', role: 'member', lastVisitedAt: '2026-12-05T00:00:00Z' }] },
@@ -127,14 +127,14 @@ describe('app shell', () => {
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/alpha/wiki'));
   });
 
-  it('home offers New project to someone in no project (AC-1.4.10)', async () => {
+  it('home offers New project to someone in no project', async () => {
     fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] } });
     renderAt('/');
     expect(await screen.findByText(/not in any project yet/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New project' })).toBeInTheDocument();
   });
 
-  it('the switcher filters as I type and keeps archived projects apart (AC-1.4.9, AC-1.4.11)', async () => {
+  it('the switcher filters as I type and keeps archived projects apart', async () => {
     fakeApi({
       'GET /v1/me': ME,
       'GET /v1/projects': { items: [
@@ -160,7 +160,7 @@ describe('app shell', () => {
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/gamma'));
   });
 
-  it('New project names the broken key rule, and shows the server refusal (AC-1.4.2, AC-1.4.3)', async () => {
+  it('New project names the broken key rule, and shows the server refusal', async () => {
     fakeApi({
       'GET /v1/me': ME,
       'GET /v1/projects': { items: [] },
@@ -185,7 +185,7 @@ describe('app shell', () => {
     await waitFor(() => expect(within(dialog).getByRole('alert')).toHaveTextContent('reserved'));
   });
 
-  it('a new token is shown once, then only its prefix (AC-1.7.1)', async () => {
+  it('a new token is shown once, then only its prefix', async () => {
     const secret = 'rox_abcd2345_' + 'x'.repeat(43);
     fakeApi({
       'GET /v1/me': ME,
@@ -205,7 +205,7 @@ describe('app shell', () => {
     expect(screen.queryByText(secret)).toBeNull();
   });
 
-  it('a 401 sends the browser to sign in, then back (FR-1.1.5)', async () => {
+  it('a 401 sends the browser to sign in, then back', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ code: 'auth.required' }), { status: 401 })));
     const assign = vi.spyOn(navigation, 'assign').mockImplementation(() => {});
     renderAt('/alpha/wiki');
@@ -213,7 +213,7 @@ describe('app shell', () => {
     expect(assign.mock.calls[0][0]).toContain('/auth/login?return=');
   });
 
-  it('the theme toggle switches, is remembered and saved to the profile (FR-1.2.4)', async () => {
+  it('the theme toggle switches, is remembered and saved to the profile', async () => {
     const calls = fakeApi({ 'GET /v1/me': ME, 'GET /v1/projects': { items: [] }, 'PATCH /v1/me': ME });
     renderAt('/');
     await screen.findByText('@member1');

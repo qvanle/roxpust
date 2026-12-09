@@ -1,5 +1,5 @@
-//! Files on docs and stories (card #221; AC-2.7.4 to 2.7.6, AC-2.7.9, AC-3.1.11), ported from the prototype's FilesIT
-//! for signed uploads and downloads. These need Postgres and the stack's MinIO on localhost:9000; without MinIO they
+//! Files on docs and stories,
+//! with signed uploads and downloads. These need Postgres and the stack's MinIO on localhost:9000; without MinIO they
 //! say so and pass, unless ROX_IT_STACK=required (as `make it` sets).
 mod common;
 use axum::http::Method;
@@ -214,7 +214,7 @@ async fn ac_2_7_5_the_bytes_go_to_storage_with_no_size_limit(pool: PgPool) {
         return;
     }
     let f = setup(pool).await;
-    // over the prototype's 100 MiB: the app never sees the body, so it sets no limit
+    // over 100 MiB: the app never sees the body, so it sets no limit
     let big = vec![7u8; 101 * 1024 * 1024];
     let slot = f.slot(&f.member, "doc", &f.doc, "big.bin", "", big.len()).await;
     assert_eq!(slot.status, 201, "{}", slot.body);

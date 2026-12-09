@@ -3,7 +3,7 @@ import type { DocNode } from './api';
 export type TreeNode = DocNode & { children: TreeNode[] };
 export type Forest = { chain: TreeNode[]; free: TreeNode[]; byId: Map<string, TreeNode> };
 
-/** Flat nodes to two ordered trees, Chain and Free area (FR-2.1.1). Siblings sort by key as bytes (FR-2.1.6). */
+/** Flat nodes to two ordered trees, Chain and Free area. Siblings sort by key as bytes. */
 export function buildForest(nodes: DocNode[]): Forest {
   const byId = new Map<string, TreeNode>();
   nodes.forEach((n) => byId.set(n.id, { ...n, children: [] }));
@@ -25,7 +25,7 @@ export function buildForest(nodes: DocNode[]): Forest {
 }
 
 /**
- * The title filter (FR-2.1.4): the ids to show — matches and their ancestors — and the ids to open so every match
+ * The title filter: the ids to show — matches and their ancestors — and the ids to open so every match
  * is visible. Null when there is no filter.
  */
 export function filterForest(f: Forest, text: string): { show: Set<string>; open: Set<string> } | null {

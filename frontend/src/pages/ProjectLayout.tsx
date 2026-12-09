@@ -16,8 +16,8 @@ function tabOf(pathname: string, key: string): Tab | null {
 }
 
 /**
- * Everything under /<key>. A stranger and an unknown key get the same page (FR-1.4.7); an old key moves to the
- * current one (FR-1.4.5); each tab opened is remembered for the next visit (FR-1.4.4).
+ * Everything under /<key>. A stranger and an unknown key get the same page; an old key moves to the
+ * current one; each tab opened is remembered for the next visit.
  */
 export function ProjectLayout() {
   const { key = '' } = useParams();
@@ -66,7 +66,7 @@ export function ProjectLayout() {
   );
 }
 
-/** /<key> alone opens the tab I used last there, or the wiki (FR-1.4.4). */
+/** /<key> alone opens the tab I used last there, or the wiki. */
 export function ProjectEntry() {
   const { key = '' } = useParams();
   const project = useProject(key);

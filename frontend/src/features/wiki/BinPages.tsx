@@ -1,4 +1,4 @@
-// Archive and Trash (FR-2.5.8, FR-2.5.9): archived docs leave the tree and are listed here, read-only; deleted docs wait
+// Archive and Trash: archived docs leave the tree and are listed here, read-only; deleted docs wait
 // 7 days in Trash, where Owners and Admins restore them or empty Trash.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';

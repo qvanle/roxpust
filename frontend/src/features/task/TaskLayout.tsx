@@ -10,8 +10,8 @@ import s from './Task.module.css';
 const tab = ({ isActive }: { isActive: boolean }) => `${s.tab} ${isActive ? s.tabOn : ''}`;
 
 /**
- * /<key>/task/*: the Task page (FR-3). Its views first (Overview, the default; Backlog; Calendar; Waiting), then every
- * Active and Planned sprint as a tab of its own, by start date (FR-3.4.3).
+ * /<key>/task/*: the Task page. Its views first (Overview, the default; Backlog; Calendar; Waiting), then every
+ * Active and Planned sprint as a tab of its own, by start date.
  */
 export function TaskLayout() {
   const { key = '' } = useParams();

@@ -1,5 +1,4 @@
-//! Comment threads, anchors that follow their words, and the notices of mentions and replies (AC-2.4.6 to 2.4.10),
-//! ported from the prototype.
+//! Comment threads, anchors that follow their words, and the notices of mentions and replies.
 mod common;
 use axum::http::Method;
 use base64::{Engine, engine::general_purpose::STANDARD};

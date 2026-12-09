@@ -19,7 +19,7 @@ import { SprintPage } from '../features/task/Sprint';
 import { StoryHost } from '../features/task/StoryHost';
 import { SearchPage } from '../features/search/SearchPage';
 
-// "settings" and "admin" are reserved keys (FR-1.4.3), so these paths never meet a project
+// "settings" and "admin" are reserved keys, so these paths never meet a project
 export const routes: RouteObject[] = [
   {
     element: <Shell />,

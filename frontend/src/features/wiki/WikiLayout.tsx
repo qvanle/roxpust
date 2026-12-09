@@ -2,7 +2,7 @@ import { Outlet, useParams } from 'react-router';
 import { Sidebar } from './Sidebar';
 import s from './Wiki.module.css';
 
-/** /<key>/wiki/*: the doc tree beside the open doc (FR-2.1). */
+/** /<key>/wiki/*: the doc tree beside the open doc. */
 export function WikiLayout() {
   const { key = '' } = useParams();
   return (

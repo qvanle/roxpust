@@ -121,7 +121,7 @@ async fn moved(state: &AppState, headers: HeaderMap, query: Option<String>, path
     Some(format!("{base}/{key}/wiki/{new}{query}"))
 }
 
-/// The prototype's headers: no sniffing, no framing, and no caching unless a response says otherwise.
+/// Security headers: no sniffing, no framing, and no caching unless a response says otherwise.
 pub async fn protect(request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     let headers = response.headers_mut();

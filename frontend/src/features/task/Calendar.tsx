@@ -1,4 +1,4 @@
-// The calendar (FR-3.4.5): every sprint as a bar on a timeline, coloured by plan, with Planned, Active or Closed shown
+// The calendar: every sprint as a bar on a timeline, coloured by plan, with Planned, Active or Closed shown
 // by word and shape. Views from a week to a year, an agenda, and custom ranges kept in the address (so a view is a
 // link) and saved by name in this browser. A sprint's dates live in its cycle doc: dragging a bar's edge edits them.
 import { useMemo, useRef, useState } from 'react';

@@ -3,7 +3,7 @@ import { p, signIn } from '../fixtures/accounts';
 import { call, expectProblem, unique } from '../fixtures/api';
 import { DOC, docRow, expectDocTitle, tree } from '../fixtures/wiki';
 
-// AC-2.2 Guard, templates and ratify, on the alpha fixtures: Gate 0 is owner1, Gate 1 is admin1 (deploy/seed/003-wiki.sql).
+// AC-2.2 Guard, templates and ratify, on the alpha fixtures: Gate 0 is owner1, Gate 1 is admin1 (deploy/dev/seed/003-wiki.sql).
 
 /** A new Draft cycle under Plan 4, so each run starts clean. */
 async function newCycle(page: Page) {

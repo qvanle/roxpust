@@ -1,4 +1,4 @@
-//! SQL over stories: one found by any of its names, ranks, and the filtered, paged list (TD-1, FR-3.3, FR-3.7.5).
+//! SQL over stories: one found by any of its names, ranks, and the filtered, paged list.
 use crate::platform::access::Actor;
 use crate::platform::error::{ApiError, Result};
 use crate::platform::sort_keys;
@@ -91,7 +91,7 @@ fn named(reference: &str) -> Option<Named> {
     Uuid::parse_str(r).ok().map(Named::Id)
 }
 
-/// The key part of ALPHA-142: this project's current key, or an old one still within its 90 days (FR-3.1.12).
+/// The key part of ALPHA-142: this project's current key, or an old one still within its 90 days.
 async fn names_project(db: &mut PgConnection, project: Uuid, key: &str, now: DateTime<Utc>) -> Result<bool> {
     Ok(sqlx::query_scalar(
         "select exists (select 1 from project_keys where project_id = $1 and key = $2::citext
@@ -191,7 +191,7 @@ pub async fn in_sprint(db: &mut PgConnection, project: Uuid, sprint: Uuid) -> Re
     .await?)
 }
 
-// ---- rank (FR-3.3.2, FR-3.4.9): one order per sprint and one for the backlog
+// ---- rank: one order per sprint and one for the backlog
 
 async fn edge(db: &mut PgConnection, project: Uuid, sprint: Option<Uuid>, max: bool) -> Result<Option<String>> {
     let sql = format!(
@@ -285,7 +285,7 @@ pub async fn update(db: &mut PgConnection, row: &StoryRow, sets: Vec<Set>, by: &
     by_id(db, row.project_id, row.id).await
 }
 
-// ---- the list (FR-3.3.1, FR-3.3.3, FR-3.7.5)
+// ---- the list
 
 /// What a list asks for, names already turned into IDs. `sprint` is `None` (every story), `Some(None)` (the backlog)
 /// or a sprint.
@@ -427,7 +427,7 @@ pub async fn labels(db: &mut PgConnection, stories: &[Uuid]) -> Result<HashMap<U
     Ok(out)
 }
 
-/// Sub-tasks done and in all, per story (FR-3.1.4).
+/// Sub-tasks done and in all, per story.
 pub async fn subtask_counts(db: &mut PgConnection, stories: &[Uuid]) -> Result<HashMap<Uuid, (i64, i64)>> {
     let rows: Vec<(Uuid, i64, i64)> = sqlx::query_as(
         "select story_id, count(*) filter (where done), count(*) from subtasks where story_id = any($1) group by story_id",
@@ -438,7 +438,7 @@ pub async fn subtask_counts(db: &mut PgConnection, stories: &[Uuid]) -> Result<H
     Ok(rows.into_iter().map(|(s, d, t)| (s, (d, t))).collect())
 }
 
-/// Stories blocked by one that is not Done (FR-3.1.7); a blocker in Trash no longer blocks.
+/// Stories blocked by one that is not Done; a blocker in Trash no longer blocks.
 pub async fn blocked(db: &mut PgConnection, stories: &[Uuid]) -> Result<HashSet<Uuid>> {
     let rows: Vec<Uuid> = sqlx::query_scalar(
         "select distinct l.to_story_id from story_links l join stories b on b.id = l.from_story_id
@@ -450,7 +450,7 @@ pub async fn blocked(db: &mut PgConnection, stories: &[Uuid]) -> Result<HashSet<
     Ok(rows.into_iter().collect())
 }
 
-/// The stories that block this one and are not Done (FR-3.1.7, FR-3.2.15).
+/// The stories that block this one and are not Done.
 pub async fn blockers(db: &mut PgConnection, project: Uuid, story: Uuid) -> Result<Vec<StoryRow>> {
     Ok(sqlx::query_as(&format!(
         "select {COLUMNS} from story_links l join stories s on s.id = l.from_story_id

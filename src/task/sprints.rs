@@ -1,5 +1,5 @@
-//! Sprints (FR-3.4): one row per cycle doc, whose name, dates, goal and plan are the doc's (FR-2.6.3). Owners and
-//! Admins start a sprint once its cycle doc is ratified, and close it, placing each open story (FR-3.4.2, FR-3.4.11).
+//! Sprints: one row per cycle doc, whose name, dates, goal and plan are the doc's. Owners and
+//! Admins start a sprint once its cycle doc is ratified, and close it, placing each open story.
 use super::store::{self, Scope, Set};
 use super::{Work, context, reports, stories};
 use crate::api::{self, BoardPrefs, SprintClose, SprintCreate, SprintList, SprintState};
@@ -44,7 +44,7 @@ impl SprintRow {
     }
 }
 
-/// A cycle doc as its sprint reads it: name, dates, goal and plan are never copied (FR-2.6.3, FR-2.6.4).
+/// A cycle doc as its sprint reads it: name, dates, goal and plan are never copied.
 #[derive(Clone, Debug, sqlx::FromRow)]
 pub struct Cycle {
     pub id: Uuid,
@@ -117,7 +117,7 @@ pub async fn cycles(db: &mut PgConnection, project: Uuid) -> Result<Vec<Cycle>> 
         .await?)
 }
 
-/// Stories Done, and in all, in a sprint (FR-3.4.6).
+/// Stories Done, and in all, in a sprint.
 pub async fn counts(db: &mut PgConnection, sprint: Uuid) -> Result<(i64, i64)> {
     Ok(sqlx::query_as(
         "select count(*) filter (where status = 'done'), count(*) from stories where sprint_id = $1 and deleted_at is null",
@@ -127,7 +127,7 @@ pub async fn counts(db: &mut PgConnection, sprint: Uuid) -> Result<(i64, i64)> {
     .await?)
 }
 
-/// A story can be put in a sprint that is not closed (FR-3.4.12).
+/// A story can be put in a sprint that is not closed.
 pub async fn require_open(db: &mut PgConnection, project: Uuid, id: Uuid) -> Result<SprintRow> {
     let sprint = require(db, project, id, false).await?;
     if sprint.closed() {
@@ -140,7 +140,7 @@ pub fn closed() -> ApiError {
     ApiError::conflict("sprint.closed").detail("The sprint is closed")
 }
 
-/// The sprint row of a new cycle doc, in the doc's transaction (FR-2.6.2).
+/// The sprint row of a new cycle doc, in the doc's transaction.
 pub async fn made_with_cycle(db: &mut PgConnection, project: Uuid, cycle: Uuid) -> Result<Uuid> {
     let id = Uuid::new_v4();
     sqlx::query("insert into sprints (id, project_id, cycle_doc_id) values ($1, $2, $3)")
@@ -152,7 +152,7 @@ pub async fn made_with_cycle(db: &mut PgConnection, project: Uuid, cycle: Uuid) 
     Ok(id)
 }
 
-/// A cycle doc whose sprint is Active is not archived or deleted, nor anything above it (FR-2.6.9).
+/// A cycle doc whose sprint is Active is not archived or deleted, nor anything above it.
 pub async fn guard(db: &mut PgConnection, project: Uuid, docs: &[Uuid], action: &str) -> Result<()> {
     if docs.is_empty() {
         return Ok(());
@@ -183,7 +183,7 @@ fn later(a: &Cycle, b: &Cycle) -> Ordering {
     when(a.start, a.number).cmp(&when(b.start, b.number))
 }
 
-/// The plan's next Planned sprint after this one, where Close sends open stories by default (FR-3.4.11).
+/// The plan's next Planned sprint after this one, where Close sends open stories by default.
 fn next_planned(r: &SprintRow, c: &Cycle, cycles: &HashMap<Uuid, Cycle>, all: &[SprintRow]) -> Option<Uuid> {
     all.iter()
         .filter(|o| o.id != r.id && o.state == "planned")
@@ -209,7 +209,7 @@ async fn known(db: &mut PgConnection, project: Uuid, now: DateTime<Utc>) -> Resu
     })
 }
 
-/// A sprint and what its header shows (FR-3.4.6).
+/// A sprint and what its header shows.
 async fn view(db: &mut PgConnection, actor: &Actor, project: &ProjectRef, r: &SprintRow, k: &Known) -> Result<api::Sprint> {
     let c = k.cycles.get(&r.cycle_doc_id).ok_or_else(ApiError::not_found)?;
     let (done, total) = match (r.closed(), &r.burndown_final) {
@@ -314,7 +314,7 @@ pub async fn get(
     Ok(Json(view(&mut db, &actor, &project, &r, &k).await?))
 }
 
-// ---- new (FR-2.6.1, FR-2.6.2): never without its cycle doc
+// ---- new: never without its cycle doc
 
 pub async fn create(
     State(state): State<AppState>,
@@ -354,7 +354,7 @@ pub async fn create(
     Ok((StatusCode::CREATED, Json(v)).into_response())
 }
 
-// ---- start (FR-3.4.2, FR-2.6.9)
+// ---- start
 
 pub async fn start(
     State(state): State<AppState>,
@@ -404,7 +404,7 @@ pub async fn start(
     Ok(Json(v))
 }
 
-// ---- close (FR-3.4.11, FR-3.4.12, FR-3.4.14)
+// ---- close
 
 pub async fn close(
     State(state): State<AppState>,
@@ -450,7 +450,7 @@ pub async fn close(
     {
         require_open(&mut work.tx, project, d).await?;
     }
-    // the burndown as it stands, before open stories leave (FR-3.5.5)
+    // the burndown as it stands, before open stories leave
     let frozen = reports::freeze(&mut work.tx, project, &r, &cycle, work.now).await?;
     let (mut carried, mut returned) = (0i64, 0i64);
     let mut carried_to: Vec<(Uuid, i64)> = Vec::new();
@@ -501,7 +501,7 @@ pub async fn close(
     Ok(Json(v))
 }
 
-/// The summary a close adds to the cycle's Review sub-doc (FR-2.6.12): done, carried over, velocity.
+/// The summary a close adds to the cycle's Review sub-doc: done, carried over, velocity.
 #[allow(clippy::too_many_arguments)]
 async fn review(
     work: &mut Work,
@@ -547,7 +547,7 @@ async fn review(
     Ok(out)
 }
 
-// ---- my board settings (FR-3.4.8)
+// ---- my board settings
 
 pub async fn board_prefs(State(state): State<AppState>, actor: Actor, Path(key): Path<String>) -> Result<Json<BoardPrefs>> {
     let (project, mut db) = stories::reading(&state, &actor, &key, Action::Read).await?;

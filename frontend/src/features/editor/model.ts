@@ -1,4 +1,4 @@
-// The editor's content model (TD-4, FR-2.3): a flat list of blocks, each a top-level ProseMirror node carrying its
+// The editor's content model: a flat list of blocks, each a top-level ProseMirror node carrying its
 // block id and attributes. A text block's content is the Yjs delta of its own Y.Text "t": marks are attributes
 // (bold, italic, strike, code, highlight, link) and a mention is an embed counting as one position, exactly as in PM.
 import type { Mark, Node as PMNode, Schema } from '@tiptap/pm/model';
@@ -27,7 +27,7 @@ export type YOp = { retain?: number; insert?: string | object; delete?: number; 
 
 // ---- ids
 
-/** A UUID v7: time-ordered, chosen by the client for every new block, so a re-sent insert is idempotent (TD-4 F2). */
+/** A UUID v7: time-ordered, chosen by the client for every new block, so a re-sent insert is idempotent. */
 export function uuidv7(now = Date.now()): string {
   const b = new Uint8Array(16);
   crypto.getRandomValues(b);

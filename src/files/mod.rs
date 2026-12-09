@@ -1,4 +1,4 @@
-//! Files on docs and stories (card #221, FR-2.7.5, FR-2.7.6, FR-3.1.9). The bytes go straight between the browser and
+//! Files on docs and stories. The bytes go straight between the browser and
 //! private object storage through short-lived signed URLs; the app keeps the rows and checks access before signing.
 pub mod attachments;
 pub mod jobs;

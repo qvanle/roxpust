@@ -8,7 +8,7 @@ export type DocType = Schemas['DocType'];
 
 /**
  * Wiki queries live under [key, 'doc', …], so any doc.* event on the project's stream refetches them
- * (app/events.ts): the tree, open docs and Recent stay current without a reload (FR-2.1.6, FR-2.8.8).
+ * (app/events.ts): the tree, open docs and Recent stay current without a reload.
  */
 export const docKeys = {
   all: (key: string) => [key, 'doc'] as const,
@@ -34,7 +34,7 @@ export function useRecentDocs(key: string, enabled: boolean) {
   });
 }
 
-/** One doc's metadata, as JSON (the same operation serves Markdown to API clients that ask for it, FR-2.8.2). */
+/** One doc's metadata, as JSON (the same operation serves Markdown to API clients that ask for it). */
 export function getDoc(key: string, doc: string): Promise<Doc> {
   return call(api.GET('/v1/projects/{key}/docs/{doc}', { params: { path: { key, doc } }, headers: { Accept: 'application/json' } })) as Promise<Doc>;
 }
@@ -85,7 +85,7 @@ export const TYPE_LABEL: Record<DocType, string> = {
   pillar: 'Pillar', strategy: 'Strategy', tactic: 'Tactic', plan: 'Plan', cycle: 'Cycle', subdoc: 'Cycle sub-doc', free: 'Free doc',
 };
 
-/** The type a new doc gets under this parent (FR-2.2 table); null when only the cycle's own buttons add children. */
+/** The type a new doc gets under this parent; null when only the cycle's own buttons add children. */
 export function childType(parent: DocNode | { type: 'root-chain' } | { type: 'root-free' }): DocType | null {
   switch (parent.type) {
     case 'root-chain': return 'pillar';

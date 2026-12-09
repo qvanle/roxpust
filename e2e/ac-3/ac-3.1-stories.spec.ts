@@ -47,7 +47,7 @@ test('AC-3.1.11 member1 attaches 101mb.bin to ALPHA-1: it goes straight to stora
   const puts: string[] = [];
   page.on('request', (r) => { if (r.method() === 'PUT' && r.url().startsWith('http://localhost:9000/')) puts.push(r.url()); });
 
-  // over the prototype's 100 MB limit: there is none now (card #221)
+  // over 100 MB: there is no limit
   await input.setInputFiles(await zeros(info.outputPath('101mb.bin'), 101));
   const item = section.getByRole('list', { name: 'Attachments' }).getByRole('listitem').filter({ hasText: '101mb.bin' });
   await expect(item).toBeVisible({ timeout: 90_000 });

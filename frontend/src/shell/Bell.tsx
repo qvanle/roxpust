@@ -8,7 +8,7 @@ import { formatDate } from '../app/projects';
 import s from './Bell.module.css';
 
 /**
- * In-app notices: project lifecycle, token expiry, mentions, replies and approvals (FR-1.6.8, FR-1.7.10, FR-2.4.7),
+ * In-app notices: project lifecycle, token expiry, mentions, replies and approvals,
  * and how many approvals wait on me. Live from my own event stream (pma #168); a slow refetch covers a stream that
  * cannot connect.
  */

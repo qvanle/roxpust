@@ -22,7 +22,7 @@ export const TABS = [
 
 const LIVE_WORD: Record<LiveState, string> = { connecting: 'Connecting', live: 'Live', offline: 'Offline' };
 
-/** Sign-out is a real form POST, so the browser follows the redirect to the provider's end-session page (FR-1.1.6). */
+/** Sign-out is a real form POST, so the browser follows the redirect to the provider's end-session page. */
 function signOut() {
   const f = document.createElement('form');
   f.method = 'post';
@@ -45,7 +45,7 @@ export function Shell() {
   const [creating, setCreating] = useState(false);
   const user = me.data && !me.data.bootstrap ? me.data : null;
 
-  // The theme lives in the profile (FR-1.2.4); localStorage only avoids a flash before it loads
+  // The theme lives in the profile; localStorage only avoids a flash before it loads
   const synced = useRef(false);
   useEffect(() => {
     if (!synced.current && user?.theme) {

@@ -1,5 +1,5 @@
-//! A story's description: co-edited like a doc's body (FR-3.6.2, TD-4), and read and written as Markdown through the API
-//! (FR-3.7.4). The story row is the structure lock; a story in Trash or in a closed sprint takes no text (FR-3.4.12).
+//! A story's description: co-edited like a doc's body, and read and written as Markdown through the API.
+//! The story row is the structure lock; a story in Trash or in a closed sprint takes no text.
 use super::store::{self, Scope, StoryRow};
 use super::{Work, context, stories};
 use crate::api::{DocContentWrite, DocContentWriteSkippedItem};
@@ -68,7 +68,7 @@ pub async fn lock_for_edit(db: &mut PgConnection, actor: &Actor, owner: &Owner) 
     stories::require_editable(db, &row).await
 }
 
-/// Stamps the last editor, without touching the version that field edits and moves quote (FR-3.4.15), and tells open
+/// Stamps the last editor, without touching the version that field edits and moves quote, and tells open
 /// views; only when something visible changes: another editor, or 30 seconds since the last stamp.
 pub async fn changed(db: &mut PgConnection, owner: &Owner, by: &Actor, now: DateTime<Utc>) -> Result<()> {
     let via = by.token.as_ref().map(|t| t.name.clone());

@@ -5,7 +5,7 @@ import { call, type Schemas } from '../../api/call';
 export type SearchHit = Schemas['SearchHit'];
 export type SearchFilters = { type?: string; author?: string; status?: string; archived?: boolean };
 
-/** Full-text search over the project's docs and stories (FR-2.7.1, FR-2.7.2). */
+/** Full-text search over the project's docs and stories. */
 export function useSearch(key: string, q: string, f: SearchFilters) {
   return useQuery({
     queryKey: [key, 'doc', 'search', q, f] as const,

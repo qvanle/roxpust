@@ -1,4 +1,4 @@
-//! The three-way Markdown merge (the prototype's helper/src/plan.ts). `base` is the blocks as the reader got them,
+//! The three-way Markdown merge (the browser's helper/src/plan.ts). `base` is the blocks as the reader got them,
 //! `theirs` the Markdown they send back, `live` the text as it is now. The result is the editor's own changes that turn
 //! base into theirs, so what people typed since the read stays. Text is compared by word and placed on the live text
 //! through a character comparison, so a delete only removes characters the reader saw.

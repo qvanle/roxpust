@@ -37,7 +37,7 @@ def check(name, got, want):
     print(f"PASS {name}")
 
 
-users = json.load(open("deploy/keycloak/realm-test.json"))["users"]
+users = json.load(open("deploy/dev/keycloak/realm-test.json"))["users"]
 password = next(u["credentials"][0]["value"] for u in users if u["username"] == "member1")
 
 _, start, _ = send(f"{APP}/auth/login?return=/alpha/wiki")

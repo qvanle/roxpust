@@ -127,7 +127,7 @@ pub async fn write(
     Ok((tagged(&written.etag), Json(body)).into_response())
 }
 
-/// Adds `text` at the end of a cycle's Review sub-doc, as a Markdown write from what it says now (FR-2.6.12). A cycle
+/// Adds `text` at the end of a cycle's Review sub-doc, as a Markdown write from what it says now. A cycle
 /// without a live Review is left alone.
 pub async fn append_review(
     db: &mut PgConnection,

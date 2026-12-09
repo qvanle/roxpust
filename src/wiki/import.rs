@@ -1,8 +1,8 @@
-//! Markdown import (FR-2.9), the manual move from Outline. One .md file, pasted text, or a .zip: folders become parent
+//! Markdown import, the manual move from Outline. One .md file, pasted text, or a .zip: folders become parent
 //! docs, a folder's same-named .md beside it becomes its body, other .md files become docs. Front matter `title` and
-//! `type` are read (FR-2.9.8); otherwise a doc is Free and titled after its file. The guard is asked about every doc
-//! before anything is written (FR-2.9.4, FR-2.9.5). Relative links to other imported files become doc links, and to
-//! images and files become attachments; links that lead nowhere are listed (FR-2.9.3, FR-2.9.7).
+//! `type` are read; otherwise a doc is Free and titled after its file. The guard is asked about every doc
+//! before anything is written. Relative links to other imported files become doc links, and to
+//! images and files become attachments; links that lead nowhere are listed.
 use super::commands::{self, Change, MAX_MARKDOWN, New};
 use super::{guard, mentions, slugs};
 use crate::api::{DocType, ImportCreated, ImportDoc, ImportProblem};
@@ -245,7 +245,7 @@ fn plan(file_name: &str, bytes: &[u8], root_parent: Option<DocType>, root_area: 
     }
     let mut folders: Vec<String> = folder_set.iter().cloned().collect();
     folders.sort_by(by_name);
-    // `Ops.md` beside `Ops/` is Ops's body (FR-2.9.2)
+    // `Ops.md` beside `Ops/` is Ops's body
     let mut items: Vec<String> = folders.clone();
     for f in &md_files {
         if !folder_set.contains(strip_ext(f)) {

@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// One folder per AC doc; each test is titled with its AC ID so a failure names the scenario (TD-5).
+// One folder per AC doc; each test is titled with its AC ID so a failure names the scenario.
 // ROX_BASE_PATH picks the build under test: /pma (default) or / for the root build (AC-1.8).
 const base = process.env.ROX_BASE_PATH ?? '/pma';
 const origin = process.env.ROX_ORIGIN ?? 'http://localhost:8080';

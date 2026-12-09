@@ -1,5 +1,5 @@
-//! Sprint reports (FR-3.5). The burndown is replayed from each story's history, so the days follow the project's time
-//! zone even after it changes (FR-3.5.8); at close it is frozen into the sprint (FR-3.5.5).
+//! Sprint reports. The burndown is replayed from each story's history, so the days follow the project's time
+//! zone even after it changes; at close it is frozen into the sprint.
 use super::sprints::{self, Cycle, SprintRow};
 use super::{context, stories};
 use crate::api::{Burndown, BurndownPoint, SprintReport, SprintReportList, SprintSummary, Velocity, VelocityBar};
@@ -351,7 +351,7 @@ pub async fn burndown(
     }))
 }
 
-/// The cycle's kickoff, daily and review sub-docs (FR-3.5.4).
+/// The cycle's kickoff, daily and review sub-docs.
 pub async fn list(
     State(state): State<AppState>,
     actor: Actor,
@@ -389,7 +389,7 @@ pub async fn list(
     Ok(Json(SprintReportList { items }))
 }
 
-/// The last six closed sprints of a plan and their average (FR-3.5.3).
+/// The last six closed sprints of a plan and their average.
 pub async fn velocity_of(db: &mut PgConnection, project: Uuid, plan: Uuid) -> Result<Velocity> {
     let is_plan: bool =
         sqlx::query_scalar("select exists (select 1 from docs where project_id = $1 and id = $2 and type = 'plan')")

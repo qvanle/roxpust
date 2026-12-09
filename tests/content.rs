@@ -1,5 +1,5 @@
-//! The doc API for tokens: Markdown read with an ETag, merged writes, addressing and events (AC-2.8), ported from the
-//! prototype's `MarkdownApiIT`.
+//! The doc API for tokens: Markdown read with an ETag, merged writes, addressing and
+//! events.
 mod common;
 use axum::http::Method;
 use chrono::Duration;
@@ -205,7 +205,7 @@ async fn writes_need_a_fresh_etag_and_merge_into_the_live_doc(pool: PgPool) {
     assert_eq!(skipped, json!([]));
     assert_eq!(content(&a.read(&a.member, &id).await.text), wanted);
 
-    // AC-2.8.7 (API half): the change is recorded as made through the token
+    // the change is recorded as made through the token
     let doc = a.w.get(&a.member, &format!("{BASE}/docs/{id}")).await.body;
     assert_eq!(doc["lastEditVia"], "ci");
     assert_eq!(doc["lastEditor"]["id"], a.member_id.to_string());

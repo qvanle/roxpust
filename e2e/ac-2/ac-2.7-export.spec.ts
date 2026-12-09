@@ -5,7 +5,7 @@ import { p, signIn } from '../fixtures/accounts';
 import { PNG, attachFile, call, expectProblem, unique } from '../fixtures/api';
 import { DOC } from '../fixtures/wiki';
 
-// AC-2.7 export (FR-2.7.8, FR-2.7.9) of the shared "Notes" doc and its child "Meeting 1". The zip's entry names are
+// AC-2.7 export of the shared "Notes" doc and its child "Meeting 1". The zip's entry names are
 // read from its central directory; the PDF is checked for its text layer's fonts and an embedded image.
 
 async function as(browser: Browser, user: string) {

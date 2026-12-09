@@ -20,7 +20,7 @@ function useCurrentRef(projectKey: string): string | undefined {
 }
 
 /**
- * The doc tree (FR-2.1): two roots, a title filter that keeps ancestors open, per-user expanded nodes, Recent,
+ * The doc tree: two roots, a title filter that keeps ancestors open, per-user expanded nodes, Recent,
  * drag to move or reorder, and a Move to… menu for the keyboard. The server's guard decides every move.
  */
 export function Sidebar({ projectKey }: { projectKey: string }) {
@@ -40,7 +40,7 @@ export function Sidebar({ projectKey }: { projectKey: string }) {
   const toast = useToast();
   const current = useCurrentRef(projectKey);
 
-  // the saved open nodes arrive with the tree, once (FR-2.1.7)
+  // the saved open nodes arrive with the tree, once
   useEffect(() => {
     if (tree.data && expanded === null) setExpanded(new Set(tree.data.expanded));
   }, [tree.data, expanded]);

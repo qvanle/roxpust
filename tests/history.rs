@@ -1,4 +1,4 @@
-//! Versions, compare, restore, snapshots and their jobs, and the Trash purge (AC-2.5), ported from the prototype.
+//! Versions, compare, restore, snapshots and their jobs, and the Trash purge.
 mod common;
 use axum::http::Method;
 use chrono::{Duration, Timelike};

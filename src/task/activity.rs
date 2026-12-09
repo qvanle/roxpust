@@ -1,4 +1,4 @@
-//! A story's append-only history (FR-3.2.11, FR-3.6.5): written in the change's transaction, never changed.
+//! A story's append-only history: written in the change's transaction, never changed.
 use super::{store, stories};
 use crate::api::{StoryActivity, StoryActivityPage};
 use crate::identity::users;

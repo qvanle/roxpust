@@ -1,4 +1,4 @@
-// Versions and snapshots of a doc (FR-2.5.1 to FR-2.5.7): save, list, open read-only, compare, restore.
+// Versions and snapshots of a doc: save, list, open read-only, compare, restore.
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseMarkdown, type Block, type Delta } from '@rox/markdown';
@@ -20,7 +20,7 @@ const versionKeys = (key: string, doc: string) => [key, 'doc', 'versions', doc] 
 
 const KIND: Record<Version['kind'], string> = { named: 'Saved', ratified: 'Ratified', before_restore: 'Automatic' };
 
-/** Save version: a name and an optional note (FR-2.5.1). */
+/** Save version: a name and an optional note. */
 export function SaveVersionDialog({ projectKey, doc, onClose }: { projectKey: string; doc: Doc; onClose: () => void }) {
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
@@ -50,7 +50,7 @@ export function SaveVersionDialog({ projectKey, doc, onClose }: { projectKey: st
   );
 }
 
-/** The Versions panel: newest first, each opens read-only; compare any two or one with the live doc; restore (FR-2.5.2 to 2.5.4). */
+/** The Versions panel: newest first, each opens read-only; compare any two or one with the live doc; restore. */
 export function VersionsDrawer({ projectKey, doc, canRestore, onClose }: { projectKey: string; doc: Doc; canRestore: boolean; onClose: () => void }) {
   const versions = useQuery({
     queryKey: versionKeys(projectKey, doc.id),
@@ -140,7 +140,7 @@ function VersionView({ projectKey, doc, v, onBack, restore, compareLive }: {
   );
 }
 
-/** Added and removed text, word by word (FR-2.5.3). */
+/** Added and removed text, word by word. */
 function CompareView({ projectKey, doc, from, to, label, onBack }: { projectKey: string; doc: Doc; from: string; to: string; label: string; onBack: () => void }) {
   const diff = useQuery({
     queryKey: [...versionKeys(projectKey, doc.id), 'diff', from, to],
@@ -162,7 +162,7 @@ function CompareView({ projectKey, doc, from, to, label, onBack }: { projectKey:
   );
 }
 
-/** Snapshots for Owners and Admins: preview a day, restore it (FR-2.5.7). */
+/** Snapshots for Owners and Admins: preview a day, restore it. */
 export function SnapshotsDrawer({ projectKey, doc, onClose }: { projectKey: string; doc: Doc; onClose: () => void }) {
   const list = useQuery({
     queryKey: [projectKey, 'doc', 'snapshots', doc.id],

@@ -1,4 +1,4 @@
-// Comment threads beside the editor (FR-2.4.6 to FR-2.4.9). A thread on selected text is anchored by Yjs relative
+// Comment threads beside the editor. A thread on selected text is anchored by Yjs relative
 // positions in its block, so it follows the words while anyone types; its words are highlighted in the doc. A thread
 // whose words were deleted shows as detached. Guests comment, reply and resolve.
 import { useEffect, useRef, useState } from 'react';

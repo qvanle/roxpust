@@ -134,7 +134,7 @@ test('AC-1.4.12 the Agent tab says In development and there is no Plugin tab', a
   expect((await me(page)).handle).toBe('member1');
 });
 
-test('FR-3.2.3 an Admin sets gate owners in Settings → Gates; owners must be members', async ({ page }) => {
+test('an Admin sets gate owners in Settings → Gates; owners must be members', async ({ page }) => {
   await signIn(page, 'owner1');
   const key = await newProject(page, 'g');
   expectProblem(await call(page, 'POST', `/v1/projects/${key}/members`, { handle: 'member1', role: 'member' }), 201);

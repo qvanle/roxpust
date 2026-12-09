@@ -1,4 +1,4 @@
-// The client side of the block sync protocol (TD-4): one socket per open doc, one Y.Doc per text block.
+// The client side of the block sync protocol: one socket per open doc, one Y.Doc per text block.
 // Text is sent as Yjs updates, batched per block every 50 ms; structure messages carry a cid and wait for ack or reject.
 // On reconnect the client says what it holds (hello with versions and state vectors) and sends exactly the text the
 // server lacks (spike F3): no operation log is needed.
@@ -52,11 +52,11 @@ export type Listener = {
   doc?: (id: string, doc: Y.Doc) => void;
   /** Another editor's text; return true to hold it (a block frozen by a pending split or join). */
   text?: (id: string, update: Uint8Array) => boolean;
-  /** Another editor's cursor, or that they left (FR-2.4.2). */
+  /** Another editor's cursor, or that they left. */
   presence?: (p: Presence) => void;
-  /** Anything worth keeping changed: blocks, text or pending structure (offline, TD-4 step 3). */
+  /** Anything worth keeping changed: blocks, text or pending structure. */
   changed?: () => void;
-  /** A version or snapshot replaced the doc's blocks (FR-2.5.4): what is held here is stale; load afresh. */
+  /** A version or snapshot replaced the doc's blocks: what is held here is stale; load afresh. */
   reset?: (by: string | null) => void;
 };
 
@@ -64,7 +64,7 @@ export type Listener = {
 export type Spot = { b: string; p: string | null };
 export type Presence = { origin: string; user: string | null; handle: string; at?: { anchor: Spot; head: Spot }; gone?: boolean };
 
-/** What is kept in IndexedDB for one doc: enough to show it and resume after the tab closed offline (TD-4, F3). */
+/** What is kept in IndexedDB for one doc: enough to show it and resume after the tab closed offline. */
 export type Saved = { metas: Meta[]; states: Record<string, string>; pending: Structure[]; canEdit: boolean };
 
 export class SyncClient {
@@ -113,7 +113,7 @@ export class SyncClient {
     };
   }
 
-  /** The browser lost or regained the network (FR-2.4.4). */
+  /** The browser lost or regained the network. */
   networkChanged(online: boolean) {
     if (this.closed) return;
     if (!online) { this.ws?.close(); this.setStatus('offline'); }
@@ -142,7 +142,7 @@ export class SyncClient {
     return d;
   }
 
-  /** Structure waiting for its ack, plus text not yet sent or still in the socket's buffer: "Saved" waits for all (FR-2.4.3). */
+  /** Structure waiting for its ack, plus text not yet sent or still in the socket's buffer: "Saved" waits for all. */
   pending() {
     return this.waiting.size + (this.textQueue.size ? 1 : 0) + ((this.ws?.bufferedAmount ?? 0) > 0 ? 1 : 0);
   }

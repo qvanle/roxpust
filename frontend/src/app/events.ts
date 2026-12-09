@@ -7,7 +7,7 @@ export type LiveState = 'connecting' | 'live' | 'offline';
 const TOPICS = ['doc', 'story', 'sprint', 'approval', 'member', 'project', 'notification'] as const;
 
 /**
- * The project's live notices (TD-3 Live channels). Each event names a topic; queries under [key, topic] are
+ * The project's live notices. Each event names a topic; queries under [key, topic] are
  * refetched. The browser reconnects by itself with Last-Event-ID, so nothing is missed.
  */
 export function useProjectEvents(key: string | undefined): LiveState {

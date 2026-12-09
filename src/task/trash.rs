@@ -1,5 +1,5 @@
-//! Stories in the project Trash (FR-3.1.10): listed and emptied with docs, erased 7 days after deletion. Erasing keeps
-//! the row's number, so it is never reused and links to it show "deleted" (FR-3.1.11).
+//! Stories in the project Trash: listed and emptied with docs, erased 7 days after deletion. Erasing keeps
+//! the row's number, so it is never reused and links to it show "deleted".
 use super::context;
 use crate::api::{BinItem, BinItemKind};
 use crate::blocks;
@@ -122,7 +122,7 @@ pub async fn empty(db: &mut PgConnection, project: Uuid, by: &Actor, now: DateTi
     Ok(n)
 }
 
-/// Stories in Trash are erased 7 days after deletion (FR-3.1.10), each in its own transaction.
+/// Stories in Trash are erased 7 days after deletion, each in its own transaction.
 pub async fn purge(state: AppState) -> Result<u64> {
     let now = state.clock.now();
     let cutoff = now - PURGE_AFTER;

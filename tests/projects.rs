@@ -68,7 +68,7 @@ async fn a_new_project_has_its_creator_as_owner_and_seven_gates(pool: PgPool) {
         (made.body["name"].as_str(), made.body["role"].as_str()),
         (Some("Alpha"), Some("owner"))
     );
-    assert_eq!(made.body["timeZone"], "Asia/Ho_Chi_Minh");
+    assert_eq!(made.body["timeZone"], "UTC");
 
     let gates = ok(
         &w,

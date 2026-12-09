@@ -25,3 +25,6 @@ values ('10000000-0000-4000-8000-0000000000b1', 'http://keycloak.localhost:8081/
 insert into invites (id, project_id, email, role, invited_by, created_at, expires_at)
 values ('30000000-0000-4000-8000-0000000000a1', '20000000-0000-4000-8000-0000000000a1', 'late@example.test', 'member',
         '10000000-0000-4000-8000-0000000000a2', now() - interval '15 days', now() - interval '1 day');
+
+-- the test fixtures count days in Ho Chi Minh City (UTC+7), so day boundaries never fall on UTC midnight
+update projects set time_zone = 'Asia/Ho_Chi_Minh';

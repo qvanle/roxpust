@@ -1,6 +1,6 @@
 //! The attachments table and its endpoints. An upload is a pending row with a signed PUT URL; completing it checks
 //! storage has the object and makes the row ready. Only ready rows are listed or served. A detached file stays readable
-//! for its 30 days, so undo and old versions keep working, then the Orphan files job erases it (FR-2.7.10).
+//! for its 30 days, so undo and old versions keep working, then the Orphan files job erases it.
 use super::storage::{self, Storage};
 use crate::api::{Attachment, AttachmentList, FileOwnerType, UploadSlot, UploadSlotCreate, UploadSlotMethod};
 use crate::identity::users;

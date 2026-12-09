@@ -1,4 +1,4 @@
-// The Waiting list (FR-3.2.9): every move that waits for a gate owner, with approve and reject for whoever decides it.
+// The Waiting list: every move that waits for a gate owner, with approve and reject for whoever decides it.
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -45,7 +45,7 @@ export function useDecide(key: string) {
   });
 }
 
-/** Approve, or reject with a note that becomes a comment on the story (FR-3.2.5). */
+/** Approve, or reject with a note that becomes a comment on the story. */
 export function Decide({ projectKey, approval }: { projectKey: string; approval: Approval }) {
   const decide = useDecide(projectKey);
   const [rejecting, setRejecting] = useState(false);

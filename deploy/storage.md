@@ -1,4 +1,4 @@
-# File storage (card #221)
+# File storage
 
 Files live in a private S3-compatible bucket. Browsers send and fetch the bytes themselves, through URLs the app signs
 after its access check: a PUT valid 15 minutes, a GET valid 5 minutes. The app reaches storage itself only to make the
@@ -43,5 +43,3 @@ host they reach.
 - `upload-expiry`, every 5 minutes: slots not completed in 15 minutes go, with any object that arrived.
 - `orphan-files`, 03:40 UTC: doc files nothing names are marked, files orphaned for 30 days are erased, and objects
   no row names are removed once storage has held them an hour.
-
-Moving roxpro's existing files into R2 is part of the P5 switch-over.

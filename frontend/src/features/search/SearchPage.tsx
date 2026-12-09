@@ -13,7 +13,7 @@ const TYPES: [string, string][] = [
 const STATUSES: [string, string][] = [['', 'Any status'], ['draft', 'Draft'], ['ratified', 'Ratified'],
   ...Object.entries(STATUS_LABEL) as [string, string][]];
 
-/** Search results with filters (FR-2.7.1, FR-2.7.2); the query and filters live in the URL, so a search can be shared. */
+/** Search results with filters; the query and filters live in the URL, so a search can be shared. */
 export function SearchPage() {
   const { key = '' } = useParams();
   const [params, setParams] = useSearchParams();

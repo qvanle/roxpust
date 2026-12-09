@@ -1,4 +1,4 @@
-// The editor's ProseMirror schema (FR-2.3.1, FR-2.3.2) as TipTap extensions. Every top-level node is one block
+// The editor's ProseMirror schema as TipTap extensions. Every top-level node is one block
 // with `id` (its block id) and `data` (its attributes as the server stores them: level, indent, checked, language…).
 import { Extension, InputRule, Mark, Node, mergeAttributes, type Editor } from '@tiptap/core';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
@@ -54,7 +54,7 @@ export const Code = Node.create({
   renderHTML: ({ node }) => ['pre', { 'data-block': 'code', 'data-language': String(dataOf(node).language ?? ''), style: `--indent:${indentOf(node)}` }, ['code', 0]],
 });
 
-/** A check-list item; its box is a real checkbox the keyboard can reach (FR-2.3.12). */
+/** A check-list item; its box is a real checkbox the keyboard can reach. */
 export const Check = Node.create({
   name: 'check',
   group: 'block',
@@ -98,7 +98,7 @@ export const Check = Node.create({
   },
 });
 
-/** Blocks with no text: their content is their attributes (FR-2.3.1, FR-2.3.7, FR-2.3.8). Their views come from the editor. */
+/** Blocks with no text: their content is their attributes. Their views come from the editor. */
 function atomBlock(name: string, parse: string[] = []) {
   return Node.create({
     name,
@@ -119,7 +119,7 @@ export const File = atomBlock('file');
 export const DocLink = atomBlock('doc_link');
 export const TaskList = atomBlock('task_list');
 
-/** An @ chip: a member, doc or story. Its label is looked up live, so it follows renames (FR-2.3.4). */
+/** An @ chip: a member, doc or story. Its label is looked up live, so it follows renames. */
 export const MentionNode = Node.create({
   name: 'mention',
   group: 'inline',
@@ -185,7 +185,7 @@ export function setBlock(editor: Editor, type: string, data: Record<string, unkn
   return true;
 }
 
-/** Markdown shortcuts typed at the start of a block (FR-2.3.5). */
+/** Markdown shortcuts typed at the start of a block. */
 function blockRule(find: RegExp, type: string, data: (m: RegExpMatchArray) => Record<string, unknown> = () => ({})) {
   return new InputRule({
     find,
@@ -293,7 +293,7 @@ export const Shortcuts = Extension.create<Record<string, never>, { released: boo
   },
 });
 
-/** Inline mark shortcuts: **bold**, _italic_, ~~strike~~, `code`, ==highlight== (FR-2.3.5). */
+/** Inline mark shortcuts: **bold**, _italic_, ~~strike~~, `code`, ==highlight==. */
 export const MarkShortcuts = Extension.create({
   name: 'roxMarkShortcuts',
   addInputRules() {
