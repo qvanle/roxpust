@@ -1,7 +1,9 @@
 # roxpust: make build | test | lint | it | e2e | run | up | seed | down
 SHELL := /bin/bash
 BASE ?= /pma
-COMPOSE := ROX_BASE_PATH=$(BASE) docker-compose -f deploy/dev/compose.yaml --env-file deploy/dev/compose.env
+# DOCKER_COMPOSE ?= docker-compose for the standalone v1 binary
+DOCKER_COMPOSE ?= docker compose
+COMPOSE := ROX_BASE_PATH=$(BASE) $(DOCKER_COMPOSE) -f deploy/dev/compose.yaml --env-file deploy/dev/compose.env
 # the stack's Postgres as seen from this machine
 HOST_DB := postgresql://roxpust:roxpust-local@localhost:5432/roxpust
 
