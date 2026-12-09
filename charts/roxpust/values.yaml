@@ -1,0 +1,117 @@
+# Roxpust. Every setting here maps to an ROX_* variable (see the configuration reference in the docs).
+# Secrets never go in this file: point each *ExistingSecret at a Secret you create, or set the value once for a trial.
+
+image:
+  repository: ghcr.io/qvanle/roxpust
+  # defaults to the chart's appVersion
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# all: one Deployment serves and runs jobs (small installs).
+# split: a web Deployment (scales with traffic) and a worker Deployment (runs the schedule and the search indexer).
+mode: all
+replicaCount: 1
+split:
+  web:
+    replicaCount: 2
+  worker:
+    replicaCount: 1
+
+# Where people reach Roxpust. The chart derives ROX_PUBLIC_ORIGIN and ROX_COOKIE_SECURE from the ingress host.
+publicOrigin: ""          # e.g. https://roxpust.example.com; empty derives it from ingress.host
+basePath: /               # served at the root; set /roxpust to serve under a sub-path
+logFormat: ecs            # ecs (JSON) or text
+
+ingress:
+  enabled: true
+  className: ""
+  host: roxpust.example.com
+  # serves https; the cookies are Secure and the public origin is https:// when this is true
+  tls: true
+  annotations: {}
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Prometheus scrapes /api/actuator/prometheus on the management port.
+serviceMonitor:
+  enabled: false
+  interval: 30s
+
+database:
+  url: postgresql://postgres.example.internal:5432/roxpust?sslmode=require
+  user: roxpust
+  poolSize: 10
+  # the Secret's key 'password' holds the database password
+  existingSecret: ""
+  password: ""            # trial installs only: the chart makes a Secret from this
+
+search:
+  # Meilisearch is required for search; leave url empty to turn search off (search answers 503)
+  url: ""
+  index: roxpust
+  indexer: true
+  existingSecret: ""      # key 'masterKey'
+  masterKey: ""
+
+storage:
+  # external: an S3-compatible bucket you run or rent. none: files are off.
+  provider: none
+  endpoint: ""            # reached by the app
+  publicEndpoint: ""      # reached by browsers; must be the host they use
+  bucket: roxpust
+  region: us-east-1
+  existingSecret: ""      # keys 'accessKey' and 'secretKey'
+  accessKey: ""
+  secretKey: ""
+  # the bucket needs a CORS rule that allows the public origin with PUT, GET and HEAD.
+
+auth:
+  local:
+    enabled: true
+    # invite: only people a site admin invites can make an account. open: anyone can.
+    signup: invite
+  oidc:
+    # set issuer to enable single sign-on
+    issuer: ""
+    clientId: ""
+    clientSecretExistingSecret: ""   # key 'clientSecret'
+    clientSecret: ""
+    allowedDomains: ""               # comma separated, empty allows any
+  # the break-glass site admin from the environment; set a hash, never a plain password
+  bootstrapAdmin:
+    user: ""
+    passwordHash: ""                 # bcrypt or argon2 hash
+
+trustedProxies: "10.0.0.0/8"         # the ingress controller's address range
+extraEnv: []

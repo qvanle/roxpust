@@ -1,0 +1,17 @@
+Roxpust {{ .Chart.AppVersion }} is installed as {{ .Release.Name }}.
+
+Open {{ include "roxpust.publicOrigin" . }}{{ if ne .Values.basePath "/" }}{{ .Values.basePath }}{{ end }}
+
+The first start, while no account exists, logs a one-time link for the first site admin:
+
+  kubectl logs deploy/{{ include "roxpust.fullname" . }} | grep "make the first site admin"
+
+Make a new one at any time with:
+
+  kubectl exec deploy/{{ include "roxpust.fullname" . }} -- roxpust setup-link
+
+{{- if not .Values.database.existingSecret }}
+
+Note: the database password is in a Secret made from values. For production, create your own Secret and set
+database.existingSecret.
+{{- end }}

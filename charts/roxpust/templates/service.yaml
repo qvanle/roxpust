@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "roxpust.fullname" . }}
+  labels:
+    {{- include "roxpust.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+  selector:
+    {{- include "roxpust.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: {{ ternary "web" "all" (eq .Values.mode "split") }}

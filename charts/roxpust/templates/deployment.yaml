@@ -1,0 +1,85 @@
+{{- /* mode all: one Deployment that serves and runs the jobs. mode split: web and worker, scaled apart. */ -}}
+{{- $roles := list }}
+{{- if eq .Values.mode "split" }}
+{{- $roles = list (dict "role" "web" "replicas" .Values.split.web.replicaCount) (dict "role" "worker" "replicas" .Values.split.worker.replicaCount) }}
+{{- else }}
+{{- $roles = list (dict "role" "all" "replicas" .Values.replicaCount) }}
+{{- end }}
+{{- range $r := $roles }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "roxpust.fullname" $ }}{{ if ne $r.role "all" }}-{{ $r.role }}{{ end }}
+  labels:
+    {{- include "roxpust.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $r.role }}
+spec:
+  replicas: {{ $r.replicas }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "roxpust.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $r.role }}
+  template:
+    metadata:
+      labels:
+        {{- include "roxpust.selectorLabels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $r.role }}
+    spec:
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      terminationGracePeriodSeconds: 30
+      {{- with $.Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: roxpust
+          image: {{ include "roxpust.image" $ }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: management
+              containerPort: 9090
+          env:
+            - name: ROX_ROLE
+              value: {{ $r.role | quote }}
+            - name: ROX_PORT
+              value: "8080"
+            - name: ROX_MANAGEMENT_PORT
+              value: "9090"
+            {{- include "roxpust.env" $ | nindent 12 }}
+          # migrations run at start: the startup probe gives them up to five minutes
+          startupProbe:
+            httpGet: {path: /api/actuator/health/liveness, port: management}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /api/actuator/health/readiness, port: management}
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /api/actuator/health/liveness, port: management}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{- end }}
