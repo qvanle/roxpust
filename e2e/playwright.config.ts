@@ -23,5 +23,6 @@ export default defineConfig({
       ...(process.env.PW_HOST_RULES ? { args: [`--host-resolver-rules=${process.env.PW_HOST_RULES}`] } : {}),
     },
   },
-  outputDir: 'report/artifacts',
+  // not inside the HTML report folder: Playwright refuses that
+  outputDir: 'test-results',
 });

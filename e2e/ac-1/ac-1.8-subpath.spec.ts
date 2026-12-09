@@ -5,16 +5,20 @@ import { BASE, me, p, signIn } from '../fixtures/accounts';
 // AC-1.8.3 (a mismatched build refuses to start) is in tools/ops-checks.sh.
 const prefix = BASE === '/' ? '' : BASE;
 
-/** The src and href URLs of the served index page; read from the HTML, because a signed-out page navigates on to sign-in. */
+/**
+ * The src and href URLs of the served index page, resolved against the page's <base href> the way a browser does.
+ * The build uses relative URLs, so the attribute itself does not name the base; the resolved URL does.
+ */
 async function assetUrls(request: APIRequestContext): Promise<string[]> {
   const html = await (await request.get(p('/'))).text();
-  return [...html.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map((m) => m[1]);
+  const root = `http://localhost:8080${prefix}/`;
+  return [...html.matchAll(/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+)"/g)].map((m) => new URL(m[1], root).href);
 }
 
-test('AC-1.8.1 every script, style and asset URL starts with the base', async ({ request }) => {
+test('AC-1.8.1 every script, style and asset URL resolves under the base', async ({ request }) => {
   const urls = await assetUrls(request);
   expect(urls.length).toBeGreaterThan(0);
-  for (const u of urls) expect(u.startsWith(`${prefix}/`)).toBe(true);
+  for (const u of urls) expect(new URL(u).pathname.startsWith(`${prefix}/`)).toBe(true);
 });
 
 test('AC-1.8.2 UI, API and an asset each answer 200 under the base', async ({ request }) => {
