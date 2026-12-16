@@ -42,7 +42,7 @@ services:
 
   meilisearch:
     # search; 512 MiB is the measured floor (256 MiB was killed during a full re-index)
-    image: getmeili/meilisearch:v1.60.0
+    image: getmeili/meilisearch:v1.60.1
     environment:
       MEILI_ENV: production
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?set MEILI_MASTER_KEY in .env}
